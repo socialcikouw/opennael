@@ -1,9 +1,9 @@
 import type { NasabahLama } from "@opennael/contracts";
-import { type JenisPinjaman, rincianPokok, syaratAkad, tenorTunggal } from "@opennael/domain";
+import { type JenisPinjaman, syaratAkad, tenorTunggal } from "@opennael/domain";
 import { LABEL_JENIS, rupiah, tanggalBertahun } from "@opennael/format";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import { ruteJenis } from "@/fitur/mode";
 import { g } from "@/komponen/ui/gaya-bersama";
@@ -193,22 +193,6 @@ export function LayarAkad() {
     }
   };
 
-  // SELANJUTNYA di langkah Pokok → peringatan Batal / Yakin dulu (pokok & yang dicairkan),
-  // baru server memeriksa akad & kamera terbuka — sama dengan Bayar & Gulung (29 Nov 2026).
-  const yakinPokok = () => {
-    if (!jenis || memeriksa) return;
-    const r = cobaAturan(() => rincianPokok(jenis, pokok)).hasil;
-    if (!r) return;
-    Alert.alert(
-      "Konfirmasi Pokok",
-      `Yakin pokok pinjaman ${LABEL_JENIS[jenis].toLowerCase()} ${rupiah(pokok)}?\n\nDicairkan ke nasabah: ${rupiah(r.pencairan)}\n\nSesudah ini kamera serah terima terbuka.`,
-      [
-        { text: "Batal", style: "cancel" },
-        { text: "Yakin", onPress: () => void serahkan() },
-      ],
-    );
-  };
-
   const cairkan = () => {
     if (!jenis || !fotoCocok || !fotoMasihBerlaku(fotoCocok) || tenor === null) return;
     if (!nasabahIsi || !syaratSah) return;
@@ -273,9 +257,9 @@ export function LayarAkad() {
             memuat={memeriksa}
             galat={galatPeriksa}
             onTekan={tekanPapan}
-            // Selanjutnya = peringatan Batal / Yakin, lalu server memeriksa akad & kamera serah
-            // terima (bukan Periksa). Kembali ke Periksa tanpa peringatan (Periksa menampilkannya).
-            onLanjut={kePeriksa ? kembaliKePeriksa : yakinPokok}
+            // Selanjutnya = server memeriksa akad, lalu kamera serah terima (tanpa peringatan —
+            // pemilik 29 Nov 2026; Periksa menampilkan semua angka sebelum Cairkan).
+            onLanjut={kePeriksa ? kembaliKePeriksa : () => void serahkan()}
           />
         );
       case "periksa":
