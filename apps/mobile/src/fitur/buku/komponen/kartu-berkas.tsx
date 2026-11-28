@@ -37,7 +37,9 @@ const TINGGI_LINGKARAN = 32;
  *   Rp 1.000.000                       Rp 50.000
  *
  * Lingkaran = angsuran yang sudah lunas (pekat terakota selama pinjaman hidup, abu bila
- * selesai). Gridnya disusun di sini (memo) dari peristiwa pinjaman ini + kalender kantor.
+ * diputihkan); lunas & digulung berisi huruf jenis H/M/T (hitam hangat, huruf coral) —
+ * angsuran ke-nya sudah ada di keterangan penutup. Gridnya disusun di sini (memo) dari
+ * peristiwa pinjaman ini + kalender kantor.
  */
 export const KartuBerkas = memo(function KartuBerkas(props: {
   vm: KartuBerkasVM;
@@ -56,14 +58,24 @@ export const KartuBerkas = memo(function KartuBerkas(props: {
   return (
     <View style={[gaya.kartu, { width: props.lebar }]}>
       <View style={gaya.kepala}>
-        <View style={[gaya.lingkaran, hidup ? gaya.lingkaranHidup : gaya.lingkaranSelesai]}>
+        {/* Lunas / digulung: angsuran ke- sudah ada di keterangan penutup — lingkaran berisi
+            huruf jenis (H/M/T), hitam hangat berhuruf coral supaya mencolok. */}
+        <View
+          style={[
+            gaya.lingkaran,
+            vm.penutup ? gaya.lingkaranJenis : hidup ? gaya.lingkaranHidup : gaya.lingkaranSelesai,
+          ]}
+        >
           <Text
-            style={[gaya.lingkaranTeks, { color: hidup ? AKSEN.teksIsi : WARNA.teksKedua }]}
+            style={[
+              gaya.lingkaranTeks,
+              { color: vm.penutup ? AKSEN.isi : hidup ? AKSEN.teksIsi : WARNA.teksKedua },
+            ]}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.6}
           >
-            {vm.angsuranKe}
+            {vm.penutup ? vm.pinjaman.jenis.charAt(0).toUpperCase() : vm.angsuranKe}
           </Text>
         </View>
         <View style={gaya.kolomNama}>
@@ -150,6 +162,7 @@ const gaya = StyleSheet.create({
   },
   lingkaranHidup: { backgroundColor: AKSEN.isi },
   lingkaranSelesai: { backgroundColor: WARNA.isiNetralTegas },
+  lingkaranJenis: { backgroundColor: WARNA.latarSorot },
   lingkaranTeks: { ...HURUF.base, fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
   kolomNama: { flex: 1, minWidth: 0 },
   barisNama: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
