@@ -1,9 +1,9 @@
 /**
  * PERFORMA TAGIHAN MURNI di layar Performa (Mode Rekap) — deret harian dari `GET /ringkasan/performa`
  * (aturan-usaha N: setoran murni harian ÷ patokan; hanya pinjaman harian)
- * disaring ke HARI TAGIH. Server memberi satu baris untuk setiap tanggal, termasuk
- * Minggu dan libur kantor — di sana setoran memang nol, dan menampilkannya sebagai
- * 0% akan menyesatkan.
+ * disaring ke HARI YANG DINILAI (N5): hari tagih kantor yang bukan hari kolektor tidak kerja.
+ * Server memberi satu baris untuk setiap tanggal, termasuk Minggu, libur kantor, dan hari cuti
+ * — di sana setoran memang nol, dan menampilkannya sebagai 0% akan menyesatkan.
  */
 
 export interface BarisPerforma {
@@ -42,6 +42,8 @@ export function susunPerforma(
   deret: readonly BarisPerforma[],
   hariTagih: readonly string[] | undefined,
   hariIni: string,
+  /** Hari kolektor tidak kerja (absen `tidak_kerja`) — tak dinilai (N5, seperti aplikasi lama). */
+  tidakKerja: ReadonlySet<string> = new Set(),
 ): RingkasPerforma {
   if (!hariTagih) {
     return {
@@ -54,7 +56,10 @@ export function susunPerforma(
     };
   }
   const tagih = new Set(hariTagih);
-  const baris = deret.filter((b) => b.tanggal <= hariIni && tagih.has(b.tanggal));
+  // N5: hari tagih kantor, bukan hari kolektor tidak kerja (cuti tak dihitung 0%).
+  const baris = deret.filter(
+    (b) => b.tanggal <= hariIni && tagih.has(b.tanggal) && !tidakKerja.has(b.tanggal),
+  );
   // Hari tanpa patokan (0: tak ada angsuran jatuh tagih, lazim untuk mingguan dan tempoan)
   // tak jadi batang; patokan null (harian belum berpotret) tetap tampil sebagai tonggak kosong.
   const titik = baris

@@ -140,3 +140,21 @@ describe("tingkat performa (lima tingkat aplikasi lama)", () => {
     ]);
   });
 });
+
+describe("N5: hari kolektor tidak kerja tak dinilai", () => {
+  test("cuti tak jadi 0% — tak ikut grafik, rata-rata, maupun jumlah hari", () => {
+    const deret = [
+      baris("2026-11-02", 900, 1_000, 90),
+      baris("2026-11-03", 0, 1_000, 0),
+      baris("2026-11-04", 1_000, 1_000, 100),
+    ];
+    const tagih = ["2026-11-02", "2026-11-03", "2026-11-04"];
+    const hari = "2026-11-05";
+    expect(susunPerforma(deret, tagih, hari).rataRata).toBe(63); // (90 + 0 + 100) / 3
+    const r = susunPerforma(deret, tagih, hari, new Set(["2026-11-03"]));
+    expect(r.rataRata).toBe(95);
+    expect(r.hariDinilai).toBe(2);
+    expect(r.titik.map((t) => t.tanggal)).toEqual(["2026-11-02", "2026-11-04"]);
+    expect(r.sorotan.terendah?.tanggal).toBe("2026-11-02");
+  });
+});

@@ -513,6 +513,17 @@ persentase(D) = setoran murni jenis itu hari D ÷ patokan(D) × 100
 patokan harian yang kosong (belum ada potret) dihitung nol. Persentase kosong
 bila jumlah patokan ≤ 0.
 
+**N5. Hari yang dinilai** *(29 Nov 2026, disamakan dengan aplikasi lama)*: hanya
+hari tagih kantor yang **sudah lewat** — bukan Minggu, bukan libur kantor, bukan
+hari ini — dan **bukan hari kolektor tidak kerja** (absen `tidak_kerja`: cuti,
+sakit). Hari-hari itu tidak ikut grafik, riwayat, maupun rata-rata (bukan
+dihitung 0%), berlaku untuk semua jenis. Rata-rata bulan = rata-rata persentase
+harian hari yang dinilai (bukan Σ murni ÷ Σ patokan); hari tanpa persentase
+dilewati.
+
+> Contoh: Oktober punya 26 hari tagih; kolektor tidak kerja tanggal 7 dan 21.
+> Yang dinilai 24 hari — tanggal 7 & 21 tidak tercatat 0% "Rusak".
+
 ---
 
 ## Keputusan pemilik (23 Okt 2026)
