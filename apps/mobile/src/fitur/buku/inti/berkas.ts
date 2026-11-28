@@ -82,7 +82,7 @@ function seninDari(t: string): string {
 /**
  * Grid setoran SEUMUR satu pinjaman — dari pekan akad sampai pekan selesai (atau pekan ini
  * bila masih hidup). Isi sel sama dengan grid kartu tagih: setoran tercatat menang, libur
- * kantor "—", hari akad (bukan salinan) kosong, hari tagih yang terlewat "·". Hari tagih:
+ * kantor "-", hari akad (bukan salinan) kosong, hari tagih yang terlewat "•". Hari tagih:
  * harian = hari kerja kantor; mingguan = akad + 7k; tempoan = jatuh tempo. Salinan buku lama:
  * setoran sebelum disalin tak tercatat — sebelum setoran pertamanya dibiarkan kosong.
  */
@@ -127,7 +127,7 @@ export function susunGridRiwayat(
       const ada = perTanggal.get(t);
       if (ada) sel.push(selPeristiwa(ada, iniHariIni));
       else if (kalender.liburKantor.has(t))
-        sel.push({ teks: "—", kategori: "liburKantor", hariIni: iniHariIni });
+        sel.push({ teks: "-", kategori: "liburKantor", hariIni: iniHariIni });
       else if (
         t < awalTercatat ||
         (t === p.tanggalAkad && p.asal !== "migrasi") ||
@@ -135,7 +135,7 @@ export function susunGridRiwayat(
         !hariTagih(t)
       )
         sel.push({ ...HAMPA, hariIni: iniHariIni });
-      else sel.push({ teks: "·", kategori: "bolos", hariIni: false });
+      else sel.push({ teks: "•", kategori: "bolos", hariIni: false });
     }
     baris.push({
       nomor: baris.length + 1,

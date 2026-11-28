@@ -89,10 +89,10 @@ describe("grid setoran sebulan", () => {
       },
     );
     const pekanIni = susunGrid(bahan, p)[4]?.sel.map((s) => s.teks);
-    expect(pekanIni).toEqual(["50k", "X", "—", "", "", ""]);
+    expect(pekanIni).toEqual(["50k", "X", "-", "", "", ""]);
     expect(susunGrid(bahan, p)[4]?.sel[3]?.hariIni).toBe(true);
     // Hari tagih lampau tanpa catatan = bolos.
-    expect(susunGrid(bahan, p)[3]?.sel[0]).toMatchObject({ teks: "·", kategori: "bolos" });
+    expect(susunGrid(bahan, p)[3]?.sel[0]).toMatchObject({ teks: "•", kategori: "bolos" });
     expect(nominalK(1_250_000)).toBe("1.250k");
   });
 

@@ -32,7 +32,7 @@ const KOSONG: KalenderBerkas = { hariTagih: new Map(), liburKantor: new Set() };
 const teks = (b: { sel: { teks: string }[] }) => b.sel.map((s) => s.teks || "_").join(" ");
 
 describe("grid setoran seumur pinjaman", () => {
-  test("harian: akad kosong, setoran 50k, terlewat ·, libur kantor —, berlabel bulan", () => {
+  test("harian: akad kosong, setoran 50k, terlewat •, libur kantor -, berlabel bulan", () => {
     // Senin 5 Okt akad; Selasa bayar; Rabu terlewat; Kamis libur kantor; Jumat bayar; Sabtu lunas.
     const g = susunGridRiwayat(
       pinjaman({}),
@@ -42,7 +42,7 @@ describe("grid setoran seumur pinjaman", () => {
     );
     expect(g).toHaveLength(1);
     expect(g[0]?.judul).toBe("Oktober 2026");
-    expect(teks(g[0] as never)).toBe("_ 50k · — 50k 50k");
+    expect(teks(g[0] as never)).toBe("_ 50k • - 50k 50k");
     expect(g[0]?.sel[5]?.kategori).toBe("lunas");
   });
 
@@ -56,7 +56,7 @@ describe("grid setoran seumur pinjaman", () => {
     expect(g.map((b) => b.judul)).toEqual(["Oktober 2026", "November 2026"]);
     expect(g[1]?.berjalan).toBe(true);
     expect(g[1]?.sel[1]).toMatchObject({ teks: "", hariIni: true });
-    expect(teks(g[1] as never)).toBe("· _ _ _ _ _");
+    expect(teks(g[1] as never)).toBe("• _ _ _ _ _");
   });
 
   test("mingguan hanya ditagih akad + 7k; salinan kosong sebelum setoran pertamanya", () => {
@@ -66,14 +66,14 @@ describe("grid setoran seumur pinjaman", () => {
       KOSONG,
       "2026-11-29",
     );
-    expect(m.map(teks)).toEqual(["_ _ _ _ _ _", "_ _ · _ _ _", "_ _ 50k _ _ _"]);
+    expect(m.map(teks)).toEqual(["_ _ _ _ _ _", "_ _ • _ _ _", "_ _ 50k _ _ _"]);
     const s = susunGridRiwayat(
       pinjaman({ asal: "migrasi", tanggalAkad: "2026-10-05", tanggalSelesai: "2026-10-10" }),
       [setor("2026-10-08"), setor("2026-10-10", "pelunasan")],
       KOSONG,
       "2026-11-29",
     );
-    expect(teks(s[0] as never)).toBe("_ _ _ 50k · 50k");
+    expect(teks(s[0] as never)).toBe("_ _ _ 50k • 50k");
   });
 });
 

@@ -5,8 +5,8 @@ import { geserTanggal, hariPekanDari } from "@opennael/domain";
  * GRID SETORAN SEBULAN di kartu nasabah harian — Senin–Sabtu × pekan bulan
  * berjalan, berhenti di pekan ini (pekan yang belum tiba tak digambar: kartu
  * tumbuh sepanjang bulan, jujur dengan isinya). Sel berupa TEKS seperti buku
- * tulis kolektor: nominal setoran "50k", libur "X", libur kantor "—", hari
- * tagih yang terlewat "·". Semua dihitung di sini; komponen hanya mencetak.
+ * tulis kolektor: nominal setoran "50k", libur "X", libur kantor "-", hari
+ * tagih yang terlewat "•" (sama dengan keterangan Buku, 29 Nov 2026). Semua dihitung di sini; komponen hanya mencetak.
  */
 
 export type KategoriSel =
@@ -96,7 +96,7 @@ function selPeristiwa(p: Peristiwa, hariIni: boolean): Sel {
 /** Bahan grid bersama SATU daftar: kerangka, peristiwa per pinjaman, kalender kantor. */
 export interface BahanGrid {
   kerangka: KerangkaGrid;
-  /** null = riwayat bulan ini belum diketahui (masih dimuat): sel dicetak kosong, bukan "·". */
+  /** null = riwayat bulan ini belum diketahui (masih dimuat): sel dicetak kosong, bukan "•". */
   peristiwa: ReadonlyMap<string, ReadonlyMap<string, Peristiwa>> | null;
   hariTagih: ReadonlySet<string> | null;
   liburKantor: ReadonlySet<string>;
@@ -150,12 +150,12 @@ export function susunGrid(
       const ada = milik?.get(tanggal);
       // Yang benar-benar tercatat selalu menang, walau tanggalnya libur kantor.
       if (ada) return selPeristiwa(ada, hariIni);
-      if (bahan.liburKantor.has(tanggal)) return { teks: "—", kategori: "liburKantor", hariIni };
+      if (bahan.liburKantor.has(tanggal)) return { teks: "-", kategori: "liburKantor", hariIni };
       if (tanggal === p.tanggalAkad && p.asal !== "migrasi") return { ...SEL_HAMPA, hariIni };
       if (bahan.hariTagih && !bahan.hariTagih.has(tanggal)) return { ...SEL_HAMPA, hariIni };
       // Hari ini yang belum dicatat belum bolos — masih bisa ditagih.
       if (hariIni) return { ...SEL_HAMPA, hariIni };
-      return { teks: "·", kategori: "bolos", hariIni };
+      return { teks: "•", kategori: "bolos", hariIni };
     }),
   }));
 }

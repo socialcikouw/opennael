@@ -27,7 +27,8 @@ import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
  * Satu bacaan `GET /nasabah/:id/buku` (semua pinjaman + peristiwa) dan kalender kantor bulan
  * yang dilalui (libur kantor, hari tagih) untuk grid. Isi di `inti/berkas.ts` (diuji).
  */
-/** Arti isi grid (29 Nov 2026, kata-kata pemilik): tanda besar berwarna, rata kiri. */
+/** Arti isi grid (29 Nov 2026, kata-kata pemilik): tanda besar berwarna, rata kiri — sama
+ * persis dengan yang dicetak grid (Buku & kartu Kerja). */
 const KETERANGAN = [
   { tanda: "K", arti: "000 (ribu)", warna: AKSEN.teks },
   { tanda: "X", arti: "Libur (nasabah tidak setor)", warna: WARNA.bahaya },
