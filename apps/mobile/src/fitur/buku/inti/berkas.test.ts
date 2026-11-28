@@ -78,7 +78,7 @@ describe("grid setoran seumur pinjaman", () => {
 });
 
 describe("susun berkas", () => {
-  test("terbaru dulu, batal disisihkan, jumlah & sejak", () => {
+  test("terbaru dulu, batal disisihkan", () => {
     const b = susunBerkas(
       [
         pinjaman({ id: "a", pinjamanKe: 1, tanggalAkad: "2026-09-02" }),
@@ -97,7 +97,6 @@ describe("susun berkas", () => {
       () => "14.10",
     );
     expect(b.kartu.map((k) => k.id)).toEqual(["b", "a"]);
-    expect(b).toMatchObject({ jumlah: 2, sejak: "Sep 26" });
     expect(b.kartu[0]).toMatchObject({
       angsuranKe: 17,
       nama: "budi",

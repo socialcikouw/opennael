@@ -185,9 +185,6 @@ export interface KartuBerkasVM {
 export interface BerkasVM {
   /** Terbaru dulu (kiri karusel); yang batal tak ikut. */
   kartu: KartuBerkasVM[];
-  jumlah: number;
-  /** "Sep 26" — akad pertama. */
-  sejak: string | null;
 }
 
 /** "Jumat, 20 Okt 26". */
@@ -252,11 +249,8 @@ export function susunBerkas(
         pinjaman: p,
       }),
     );
-  const pertama = [...sah].sort((a, b) => a.tanggalAkad.localeCompare(b.tanggalAkad))[0];
   return {
     kartu,
-    jumlah: sah.length,
-    sejak: pertama ? tanggalBertahun(pertama.tanggalAkad).split(" ").slice(1).join(" ") : null,
   };
 }
 
