@@ -5,6 +5,7 @@ import {
   namaBulan,
   tampilKampung,
   tampilNama,
+  tanggal,
   tanggalBertahun,
 } from "@opennael/format";
 
@@ -169,6 +170,11 @@ export interface KartuBerkasVM {
   /** "HARIAN" / "MINGGUAN" / "TEMPOAN". */
   jenisTeks: string;
   saldo: number;
+  /**
+   * Pinjaman yang ditutup (lunas / digulung): ganti Sisa Saldo Rp 0 dengan kapan & di angsuran
+   * ke berapa ia ditutup. null = masih hidup (atau diputihkan — saldonya tetap berarti).
+   */
+  penutup: { judul: string; waktu: string; angsuranKe: number | null } | null;
   pokok: number;
   angsuran: number;
   /** Label angsuran: tempoan dibayar sekali. */
@@ -187,8 +193,42 @@ export interface BerkasVM {
   macet: boolean;
 }
 
+/** "Jumat, 20 Okt 26". */
+function hariTanggal(t: string): string {
+  return `${tanggal(t, "panjang").split(",")[0]}, ${tanggalBertahun(t)}`;
+}
+
+/**
+ * Penutup pinjaman lunas / digulung dari transaksi penutupnya (pelunasan / gulung): waktu
+ * dicatat & angsuran ke- saat itu. Digulung = angsuran yang sudah lunas sebelum digulung
+ * (sama dengan lingkaran kartu Kerja); lunas = termasuk setoran murni pelunasan (tanpa bagian
+ * tabungan); tempoan tanpa angsuran ke-. Tanpa transaksi penutup (salinan): tanggal saja.
+ */
+function penutupDari(
+  p: KartuPinjaman,
+  peristiwa: readonly Peristiwa[],
+  jam: (iso: string) => string,
+): KartuBerkasVM["penutup"] {
+  if (p.status !== "lunas" && p.status !== "digulung") return null;
+  const judul = p.status === "lunas" ? "Lunas pada" : "Digulung pada";
+  const kategori = p.status === "lunas" ? "pelunasan" : "gulung";
+  const t = [...peristiwa].reverse().find((x) => x.kategori === kategori);
+  const tgl = t?.tanggal ?? p.tanggalSelesai;
+  if (!tgl) return null;
+  const waktu = t ? `${hariTanggal(tgl)} • ${jam(t.dibuatAt)}` : hariTanggal(tgl);
+  if (!t || p.jenis === "tempoan" || p.angsuran <= 0) return { judul, waktu, angsuranKe: null };
+  const saldoSebelum = t.setoranMurni + t.setoranPelunasan;
+  const tertutup = p.totalKembali - saldoSebelum + (p.status === "lunas" ? t.setoranMurni : 0);
+  return {
+    judul,
+    waktu,
+    angsuranKe: Math.max(0, Math.min(p.tenor, Math.floor(tertutup / p.angsuran))),
+  };
+}
+
 export function susunBerkas(
   pinjaman: readonly KartuPinjaman[],
+  peristiwa: ReadonlyMap<string, readonly Peristiwa[]>,
   /** "14.10" dari waktu akad ISO (jam dinding kantor). */
   jam: (iso: string) => string,
 ): BerkasVM {
@@ -208,6 +248,7 @@ export function susunBerkas(
           : tanggalBertahun(p.tanggalAkad),
         jenisTeks: LABEL_JENIS[p.jenis].toUpperCase(),
         saldo: p.saldo,
+        penutup: penutupDari(p, peristiwa.get(p.id) ?? [], jam),
         pokok: p.pokok,
         angsuran: p.angsuran,
         labelAngsuran: p.jenis === "tempoan" ? "Sekali Bayar" : "Angsuran",

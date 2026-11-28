@@ -56,6 +56,7 @@ export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail
     return { hariTagih, liburKantor };
   }, [tandaKalender, bulan]);
 
+  const peristiwa = useMemo(() => peristiwaPerPinjaman(buku.data?.peristiwa ?? []), [buku.data]);
   const zona = useZonaKantor();
   const berkas = useMemo(() => {
     if (!buku.data) return null;
@@ -65,9 +66,8 @@ export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail
       const dua = (x: number) => String(x).padStart(2, "0");
       return `${dua(Math.floor(menit / 60))}.${dua(menit % 60)}`;
     };
-    return susunBerkas(buku.data.pinjaman, jam);
-  }, [buku.data, zona]);
-  const peristiwa = useMemo(() => peristiwaPerPinjaman(buku.data?.peristiwa ?? []), [buku.data]);
+    return susunBerkas(buku.data.pinjaman, peristiwa, jam);
+  }, [buku.data, peristiwa, zona]);
 
   if (buku.isPending || !hariIni) return <Kerangka jenis="rincian" teks="Memuat buku nasabah…" />;
   if (!buku.data || !berkas) {

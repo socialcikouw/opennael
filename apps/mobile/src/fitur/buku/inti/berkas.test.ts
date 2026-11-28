@@ -93,6 +93,7 @@ describe("susun berkas", () => {
           waktuAkad: "2026-10-05T06:10:00Z",
         }),
       ],
+      new Map(),
       () => "14.10",
     );
     expect(b.kartu.map((k) => k.id)).toEqual(["b", "a"]);
@@ -107,6 +108,47 @@ describe("susun berkas", () => {
       labelAngsuran: "Angsuran",
     });
     expect(b.kartu[1]?.akadTeks).toBe("2 Sep 26");
+  });
+
+  test("lunas / digulung: kapan & di angsuran ke berapa, bukan Sisa Saldo Rp 0", () => {
+    const tutup = (kategori: Peristiwa["kategori"], murni: number, pelunasan: number) =>
+      ({
+        pinjamanId: "p1",
+        tanggal: "2026-10-16",
+        kategori,
+        setoranMurni: murni,
+        setoranPelunasan: pelunasan,
+        dibuatAt: "2026-10-16T03:40:00Z",
+      }) as Peristiwa;
+    // Digulung saat sisa 315.000 dari 875.000, angsuran 35.000 → sudah 16 kali.
+    const g = susunBerkas(
+      [
+        pinjaman({
+          status: "digulung",
+          totalKembali: 875_000,
+          angsuran: 35_000,
+          tanggalSelesai: "2026-10-16",
+        }),
+      ],
+      new Map([["p1", [tutup("gulung", 0, 315_000)]]]),
+      () => "10.40",
+    ).kartu[0];
+    expect(g?.penutup).toEqual({
+      judul: "Digulung pada",
+      waktu: "Jumat, 16 Okt 26 • 10.40",
+      angsuranKe: 16,
+    });
+    // Lunas harian biasa: sisa 2 angsuran, satu dari tabungan → angsuran ke-24.
+    const l = susunBerkas(
+      [pinjaman({})],
+      new Map([["p1", [tutup("pelunasan", 50_000, 50_000)]]]),
+      () => "10.40",
+    ).kartu[0];
+    expect(l?.penutup).toMatchObject({ judul: "Lunas pada", angsuranKe: 24 });
+    // Masih berjalan: tetap Sisa Saldo.
+    expect(
+      susunBerkas([pinjaman({ status: "berjalan" })], new Map(), () => "").kartu[0]?.penutup,
+    ).toBeNull();
   });
 
   test("bulan kalender yang dilalui", () => {

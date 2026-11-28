@@ -31,8 +31,8 @@ const TINGGI_LINGKARAN = 32;
  *        KEBON KOPI 1 Okt 26 • 14.10
  *   HARIAN
  *   grid setoran seumur pinjaman, berlabel bulan
- *                  Sisa Saldo
- *                  Rp 750.000
+ *                  Sisa Saldo                 ← lunas / digulung: "Digulung pada
+ *                  Rp 750.000                    Jumat, 20 Okt 26 • 10.40 / ketika angsuran ke-16"
  *   Pokok                              Angsuran
  *   Rp 1.000.000                       Rp 50.000
  *
@@ -85,17 +85,32 @@ export const KartuBerkas = memo(function KartuBerkas(props: {
 
       {baris.length > 0 ? <GridRiwayat baris={baris} /> : null}
 
-      <View style={gaya.saldo}>
-        <Text style={gaya.saldoLabel}>Sisa Saldo</Text>
-        <Text
-          style={[gaya.saldoNilai, vm.status === "macet" ? { color: WARNA.bahayaTeks } : null]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-        >
-          {rupiah(vm.saldo)}
-        </Text>
-      </View>
+      {vm.penutup ? (
+        // Lunas / digulung: Sisa Saldo Rp 0 tak berarti — tampilkan kapan & di angsuran ke berapa.
+        <View style={gaya.saldo}>
+          <Text style={gaya.saldoLabel}>{vm.penutup.judul}</Text>
+          <Text style={gaya.penutupWaktu} numberOfLines={1}>
+            {vm.penutup.waktu}
+          </Text>
+          {vm.penutup.angsuranKe !== null ? (
+            <Text style={gaya.penutupKe}>
+              ketika angsuran <Text style={gaya.penutupKeTegas}>ke-{vm.penutup.angsuranKe}</Text>
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <View style={gaya.saldo}>
+          <Text style={gaya.saldoLabel}>Sisa Saldo</Text>
+          <Text
+            style={[gaya.saldoNilai, vm.status === "macet" ? { color: WARNA.bahayaTeks } : null]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {rupiah(vm.saldo)}
+          </Text>
+        </View>
+      )}
 
       <View style={gaya.bawah}>
         <View style={gaya.kolomKiri}>
@@ -165,6 +180,14 @@ const gaya = StyleSheet.create({
     color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
+  penutupWaktu: {
+    ...HURUF.base,
+    fontWeight: TEBAL.ekstra,
+    color: WARNA.teks,
+    fontVariant: ["tabular-nums"],
+  },
+  penutupKe: { ...HURUF.xs, color: WARNA.teksKedua },
+  penutupKeTegas: { fontWeight: TEBAL.ekstra, color: WARNA.teks },
   bawah: {
     flexDirection: "row",
     gap: RUANG[3],
