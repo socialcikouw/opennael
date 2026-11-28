@@ -29,11 +29,10 @@ const TINGGI_LINGKARAN = 32;
  *
  *   (12) budi                              Berjalan
  *        KEBON KOPI 1 Okt 26 • 14.10
- *   HARIAN
  *   grid setoran seumur pinjaman, berlabel bulan
  *                  Sisa Saldo                 ← lunas / digulung: "Digulung pada
  *                  Rp 750.000                    Jumat, 20 Okt 26 • 10.40 / ketika angsuran ke-16"
- *   Pokok                              Angsuran
+ *   Pokok [HARIAN]                     Angsuran
  *   Rp 1.000.000                       Rp 50.000
  *
  * Lingkaran = angsuran yang sudah lunas (pekat terakota selama pinjaman hidup, abu bila
@@ -93,8 +92,6 @@ export const KartuBerkas = memo(function KartuBerkas(props: {
         </View>
       </View>
 
-      <Text style={gaya.jenis}>{vm.jenisTeks}</Text>
-
       {baris.length > 0 ? <GridRiwayat baris={baris} /> : null}
 
       {vm.penutup ? (
@@ -126,7 +123,11 @@ export const KartuBerkas = memo(function KartuBerkas(props: {
 
       <View style={gaya.bawah}>
         <View style={gaya.kolomKiri}>
-          <Text style={gaya.label}>Pokok</Text>
+          {/* Jenis pinjaman berlencana kecil di samping label Pokok (29 Nov 2026). */}
+          <View style={gaya.barisPokok}>
+            <Text style={gaya.label}>Pokok</Text>
+            <Text style={gaya.jenis}>{vm.jenisTeks}</Text>
+          </View>
           <Text style={gaya.nilai} numberOfLines={1}>
             {rupiah(vm.pokok)}
           </Text>
@@ -176,12 +177,17 @@ const gaya = StyleSheet.create({
   status: { ...HURUF.xs, fontWeight: TEBAL.ekstra },
   akad: { ...HURUF["3xs"], color: WARNA.redup, fontVariant: ["tabular-nums"] },
   kampung: { fontWeight: TEBAL.tebal, letterSpacing: 0.3, color: WARNA.teksKedua },
+  barisPokok: { flexDirection: "row", alignItems: "center", gap: RUANG[1.5] },
   jenis: {
-    ...HURUF["2xs"],
-    marginBottom: -RUANG[1],
+    ...HURUF["4xs"],
+    paddingHorizontal: RUANG[1.5],
+    paddingVertical: 1,
+    borderRadius: SUDUT.bulat,
+    overflow: "hidden",
     fontWeight: TEBAL.ekstra,
-    letterSpacing: 1,
+    letterSpacing: 0.6,
     color: AKSEN.teks,
+    backgroundColor: AKSEN.lembut,
   },
   saldo: { alignItems: "center", gap: 2, paddingTop: RUANG[1] },
   saldoLabel: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.redup },
