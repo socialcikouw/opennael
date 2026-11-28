@@ -13,7 +13,7 @@ import { Tombol } from "@/komponen/ui/tombol";
 import { kueri } from "@/lib/api";
 import { useZonaKantor } from "@/lib/kantor";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
-import { AKSEN, HURUF, RUANG, WARNA } from "@/tema";
+import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 import { bulanBerkas, type KalenderBerkas, peristiwaPerPinjaman, susunBerkas } from "./inti/berkas";
 import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
 
@@ -27,13 +27,13 @@ import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
  * Satu bacaan `GET /nasabah/:id/buku` (semua pinjaman + peristiwa) dan kalender kantor bulan
  * yang dilalui (libur kantor, hari tagih) untuk grid. Isi di `inti/berkas.ts` (diuji).
  */
-/** Arti isi grid (29 Nov 2026, kata-kata pemilik); tanda sama persis dengan yang dicetak grid. */
+/** Arti isi grid (29 Nov 2026, kata-kata pemilik): tanda besar berwarna, rata kiri. */
 const KETERANGAN = [
-  "K : 000 (ribu)",
-  "X : Libur (nasabah tidak setor)",
-  "· : Tidak Absen (kolektor tidak bekerja)",
-  "— : Tanggal Merah (libur kantor)",
-];
+  { tanda: "K", arti: "000 (ribu)", warna: AKSEN.teks },
+  { tanda: "X", arti: "Libur (nasabah tidak setor)", warna: WARNA.bahaya },
+  { tanda: "•", arti: "Tidak Absen (kolektor tidak bekerja)", warna: WARNA.waspada },
+  { tanda: "-", arti: "Tanggal merah (libur kantor)", warna: WARNA.teks },
+] as const;
 
 export function LayarBerkas({ id }: { id: string }) {
   const bawah = useSafeAreaInsets().bottom;
@@ -111,12 +111,14 @@ export function LayarBerkas({ id }: { id: string }) {
         <Text style={[g.teksRedup, gaya.tepi]}>Nasabah ini belum punya pinjaman.</Text>
       )}
 
-      {/* Keterangan satu kalimat per baris, kecil (29 Nov 2026). */}
+      {/* Keterangan grid: satu tanda per baris, rata kiri. */}
       <View style={gaya.catatan}>
+        <Text style={gaya.catatanJudul}>Keterangan:</Text>
         {KETERANGAN.map((k) => (
-          <Text key={k} style={gaya.catatanTeks}>
-            {k}
-          </Text>
+          <View key={k.tanda} style={gaya.catatanBaris}>
+            <Text style={[gaya.catatanTanda, { color: k.warna }]}>{k.tanda}</Text>
+            <Text style={gaya.catatanTeks}>: {k.arti}</Text>
+          </View>
         ))}
       </View>
     </ScrollView>
@@ -128,6 +130,10 @@ const gaya = StyleSheet.create({
   // Tanpa bantalan samping: karusel menjulur dari tepi ke tepi; blok lain memakai `tepi`.
   isi: { gap: RUANG[4], paddingTop: RUANG[4] },
   tepi: { paddingHorizontal: RUANG[5] },
-  catatan: { gap: RUANG[0.5], paddingHorizontal: RUANG[6], alignItems: "center" },
-  catatanTeks: { ...HURUF["3xs"], color: WARNA.redup, textAlign: "center" },
+  catatan: { gap: RUANG[0.5], paddingHorizontal: RUANG[5] },
+  catatanJudul: { ...HURUF.xs, fontWeight: TEBAL.tebal, color: WARNA.teksKedua },
+  catatanBaris: { flexDirection: "row", alignItems: "center" },
+  // Tanda besar & berwarna dalam kolom selebar tetap supaya titik dua sejajar.
+  catatanTanda: { ...HURUF.lg, width: 20, fontWeight: TEBAL.ekstra, textAlign: "center" },
+  catatanTeks: { ...HURUF["2xs"], color: WARNA.redup },
 });
