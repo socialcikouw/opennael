@@ -27,7 +27,6 @@ import {
 import { AksiCepat } from "./komponen/aksi-cepat";
 import { FotoSerahTerima } from "./komponen/foto-nasabah";
 import { KepalaNasabah } from "./komponen/kepala-nasabah";
-import { TombolBuku } from "./komponen/tombol-buku";
 
 /** Buka tautan luar (telepon, peta); gagal → pemberitahuan, bukan crash. */
 function buka(url: string, gagal: string) {
@@ -48,7 +47,7 @@ function bukaWhatsApp(nomorLengkap: string) {
  *   2. kartu identitas — nama, kampung, Sisa Saldo, Tabungan & Hutang (tersembunyi sampai
  *      ikon mata diketuk; hutang = sisa saldo − tabungan), nomor HP, NIK;
  *   3. aksi cepat — Telepon, WhatsApp (bila nomor HP tercatat), Peta (bila titik rumah ada);
- *   4. tombol Buku Pinjaman → berkas nasabah (karusel kartu semua pinjaman, 29 Nov 2026;
+ *   3b. Buku di deret aksi cepat → berkas nasabah (karusel kartu semua pinjaman, 29 Nov 2026;
  *      pengganti daftar kartu pinjaman di layar ini).
  * Titik rumah direkam otomatis saat akad (tak diganti lagi); tombol rekam manual hanya
  * muncul selama nasabah belum punya titik. Nama, kampung, tabungan, dan foto langsung
@@ -124,34 +123,39 @@ export function LayarNasabah({ id }: { id: string }) {
         nik={n?.nik ?? null}
       />
 
-      {nomorHp || lokasi ? (
-        <View style={g.baris2}>
-          {nomorHp ? (
-            <AksiCepat
-              ikon="phone"
-              label="Telepon"
-              petunjuk={`Telepon ${nomorHp}`}
-              onPress={() => buka(tautanTelepon(nomorHp), "Aplikasi telepon tidak tersedia.")}
-            />
-          ) : null}
-          {nomorWa ? (
-            <AksiCepat
-              ikon="message-circle"
-              label="WhatsApp"
-              petunjuk={`Chat WhatsApp ${nomorHp}`}
-              onPress={() => bukaWhatsApp(nomorWa)}
-            />
-          ) : null}
-          {lokasi ? (
-            <AksiCepat
-              ikon="map-pin"
-              label="Peta"
-              petunjuk="Buka titik rumah di Google Maps"
-              onPress={() => buka(tautanPeta(lokasi), "Aplikasi peta tidak tersedia.")}
-            />
-          ) : null}
-        </View>
-      ) : null}
+      {/* Aksi cepat sebaris: Telepon · WhatsApp · Peta (bila ada) · Buku (selalu, 29 Nov 2026). */}
+      <View style={g.baris2}>
+        {nomorHp ? (
+          <AksiCepat
+            ikon="phone"
+            label="Telepon"
+            petunjuk={`Telepon ${nomorHp}`}
+            onPress={() => buka(tautanTelepon(nomorHp), "Aplikasi telepon tidak tersedia.")}
+          />
+        ) : null}
+        {nomorWa ? (
+          <AksiCepat
+            ikon="message-circle"
+            label="WhatsApp"
+            petunjuk={`Chat WhatsApp ${nomorHp}`}
+            onPress={() => bukaWhatsApp(nomorWa)}
+          />
+        ) : null}
+        {lokasi ? (
+          <AksiCepat
+            ikon="map-pin"
+            label="Peta"
+            petunjuk="Buka titik rumah di Google Maps"
+            onPress={() => buka(tautanPeta(lokasi), "Aplikasi peta tidak tersedia.")}
+          />
+        ) : null}
+        <AksiCepat
+          ikon="file-text"
+          label="Buku"
+          petunjuk="Buka buku pinjaman nasabah"
+          onPress={() => router.push({ pathname: "/kolektor/buku/[id]", params: { id } })}
+        />
+      </View>
 
       {n && !lokasi ? (
         <Tombol
@@ -162,11 +166,6 @@ export function LayarNasabah({ id }: { id: string }) {
           onPress={rekamTitik}
         />
       ) : null}
-
-      <TombolBuku
-        jumlah={pinjaman.data ? pinjaman.data.filter((x) => x.status !== "batal").length : null}
-        onPress={() => router.push({ pathname: "/kolektor/buku/[id]", params: { id } })}
-      />
     </Gulir>
   );
 }
