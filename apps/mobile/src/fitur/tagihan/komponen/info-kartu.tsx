@@ -22,18 +22,22 @@ export const CABANG_INFO = 1 + ISIAN_KOTAK + TINGGI_LINGKARAN / 2;
  * nasabah di judul kelompok yang abu).
  * Baris nama bisa diketuk: membuka detail nasabah (`onBuka`); `onSiap` dipanggil
  * saat jari menekan, supaya datanya sudah mulai diambil. Lunasi (`onLunasi`) ditawarkan
- * di sini sebagai aksi aksesibilitas pembaca layar (di layar: geser kartu ke kiri).
+ * di sini sebagai aksi aksesibilitas pembaca layar, juga Libur (`onLibur`). Di layar:
+ * Lunasi = geser kartu ke kanan, Libur = geser ke kiri.
  */
 export function InfoKartu({
   vm,
   aksen,
   onLunasi,
+  onLibur = null,
   onBuka,
   onSiap,
 }: {
   vm: KartuVM;
   aksen: WarnaAksen;
   onLunasi: (() => void) | null;
+  /** Libur: di layar lewat geser kartu ke kiri; di sini aksi pembaca layar. */
+  onLibur?: (() => void) | null;
   onBuka: () => void;
   onSiap: () => void;
 }) {
@@ -47,9 +51,13 @@ export function InfoKartu({
         accessibilityRole="button"
         accessibilityHint="Buka detail nasabah"
         accessibilityLabel={`${vm.namaTampil}, angsuran ke-${vm.p.angsuranKe}, akad ${vm.akadTeks}`}
-        accessibilityActions={onLunasi ? [{ name: "lunasi", label: "Lunasi pinjaman" }] : []}
+        accessibilityActions={[
+          ...(onLunasi ? [{ name: "lunasi", label: "Lunasi pinjaman" }] : []),
+          ...(onLibur ? [{ name: "libur", label: "Tandai libur" }] : []),
+        ]}
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === "lunasi") onLunasi?.();
+          if (e.nativeEvent.actionName === "libur") onLibur?.();
         }}
       >
         <View style={[gaya.lingkaran, { backgroundColor: aksen.isi }]}>

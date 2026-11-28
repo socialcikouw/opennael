@@ -7,7 +7,7 @@ import { StempelBerhasil } from "@/komponen/ui/stempel-berhasil";
 import { RUANG, SUDUT, WARNA, type WarnaAksen } from "@/tema";
 import type { KartuVM } from "../inti/kartu";
 import { AngkaKartu } from "./angka-kartu";
-import { GeserKartu } from "./geser-kartu";
+import { type AksiGeser, GeserKartu } from "./geser-kartu";
 import { GridBulan } from "./grid-bulan";
 import { CABANG_INFO, InfoKartu, ISIAN_KOTAK } from "./info-kartu";
 import { InfoTempo } from "./info-tempo";
@@ -38,10 +38,9 @@ export interface AksiKartu {
  * KARTU NASABAH — anak dari rel pohon kelompoknya (judul kampung di atas),
  * satu kotak: lingkaran angsuran ke- + nama + jam akad, Pinjaman Ke- +
  * lencana + Tabungan rahasia, grid sebulan, Pokok Pinjaman · Sisa Saldo,
- * sinyal gulung, lalu tombol Libur · Gulung dan Bayar. Lunasi harian & mingguan: GESER
- * KARTU KE KIRI → tombol LUNASI di belakangnya (`GeserKartu`, 28 Nov 2026; dulu tahan
- * lama); tempoan lewat tombol Lunasi di kaki. Kartu tanpa aksi (droping, baru tercatat)
- * tak punya tombol maupun geser.
+ * sinyal gulung, lalu tombol Gulung dan Bayar. Harian & mingguan (29 Nov 2026): GESER KE
+ * KIRI -> LIBUR, GESER KE KANAN -> LUNASI (`GeserKartu`); tempoan: geser kiri -> JANJI BESOK,
+ * Lunasi di kaki. Kartu tanpa aksi (droping, baru tercatat) tak punya tombol maupun geser.
  */
 export const KartuNasabah = memo(function KartuNasabah(props: {
   vm: KartuVM;
@@ -60,12 +59,31 @@ export const KartuNasabah = memo(function KartuNasabah(props: {
   // kartu tak melompat; sibuk hanya mematikan geser Lunasi dan menutup tombol dengan selubung.
   const bisaAksi = vm.aksi && props.stempel === null;
   const lunasi = bisaAksi && !props.sibuk ? () => props.aksi.lunas(vm) : null;
-  // Geser kiri → LUNASI hanya harian & mingguan; tempoan punya tombol Lunasi sendiri di kaki.
-  const geser = lunasi && !vm.sekaliBayar ? lunasi : null;
-  // Tempoan sejak jatuh tempo: JANJI BESOK di belakang kartu (geser kiri); tombol LUNASI di kaki.
-  const janji =
-    bisaAksi && !props.sibuk && vm.sekaliBayar && vm.tampilkanLibur
-      ? () => props.aksi.libur(vm)
+  // Geser kiri -> LIBUR (harian & mingguan) / JANJI BESOK (tempoan sejak jatuh tempo);
+  // geser kanan -> LUNASI (harian & mingguan; tempoan punya tombol Lunasi di kaki). 29 Nov 2026.
+  const libur = bisaAksi && !props.sibuk && vm.tampilkanLibur ? () => props.aksi.libur(vm) : null;
+  const geserKanan: AksiGeser | null = libur
+    ? {
+        judul: vm.labelLibur,
+        keterangan: null,
+        ikon: vm.sekaliBayar ? "calendar-clock" : "circle-pause",
+        latar: vm.alasanLibur ? WARNA.redup : WARNA.waspada,
+        aksesLabel: vm.alasanLibur
+          ? `${vm.labelLibur}, tidak tersedia. ${vm.alasanLibur}`
+          : vm.labelLibur,
+        onPress: libur,
+      }
+    : null;
+  const geserKiri: AksiGeser | null =
+    lunasi && !vm.sekaliBayar
+      ? {
+          judul: "LUNASI",
+          keterangan: vm.saldoRp,
+          ikon: "check-check",
+          latar: WARNA.bahayaBingkai,
+          aksesLabel: `Lunasi, sisa saldo ${vm.saldoRp}`,
+          onPress: lunasi,
+        }
       : null;
 
   // Tempoan yang masih ditagih: kepala khusus (hitung mundur & jatuh tempo, tanpa angsuran ke-,
@@ -90,6 +108,7 @@ export const KartuNasabah = memo(function KartuNasabah(props: {
         vm={vm}
         aksen={props.aksen}
         onLunasi={lunasi}
+        onLibur={libur}
         onBuka={() => props.aksi.nasabah(vm)}
         onSiap={() => props.aksi.siapNasabah(vm)}
       />
@@ -114,34 +133,10 @@ export const KartuNasabah = memo(function KartuNasabah(props: {
   return (
     <View style={gaya.wadah}>
       <BarisRel cabang={CABANG_INFO} akhir={props.terakhir} jarak={JARAK_KARTU}>
-        {geser ? (
-          // Aksi Lunasi untuk pembaca layar tetap di baris nama (aksi aksesibilitas).
-          <GeserKartu
-            judul="LUNASI"
-            keterangan={vm.saldoRp}
-            ikon="check-check"
-            latar={WARNA.bahayaBingkai}
-            aksesLabel={`Lunasi, sisa saldo ${vm.saldoRp}`}
-            onPress={geser}
-          >
-            {kotak}
-          </GeserKartu>
-        ) : janji ? (
-          <GeserKartu
-            judul="JANJI BESOK"
-            keterangan={null}
-            ikon="calendar-clock"
-            latar={vm.alasanLibur ? WARNA.redup : WARNA.waspada}
-            aksesLabel={
-              vm.alasanLibur ? `Janji besok, tidak tersedia. ${vm.alasanLibur}` : "Janji besok"
-            }
-            onPress={janji}
-          >
-            {kotak}
-          </GeserKartu>
-        ) : (
-          kotak
-        )}
+        {/* Aksi Lunasi & Libur untuk pembaca layar tetap di baris nama (aksi aksesibilitas). */}
+        <GeserKartu kiri={geserKiri} kanan={geserKanan}>
+          {kotak}
+        </GeserKartu>
       </BarisRel>
     </View>
   );

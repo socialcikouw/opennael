@@ -21,17 +21,8 @@ export function tutupGeser() {
   terbuka = null;
 }
 
-/**
- * GESER KARTU KE KIRI → TOMBOL AKSI di belakang kartu (keputusan pemilik 28 Nov 2026):
- *   - harian & mingguan: LUNASI merah + sisa saldo (menggantikan tahan lama kartu);
- *   - tempoan sejak jatuh tempo: JANJI BESOK amber (tombol LUNASI tetap di kartu); bila janji
- *     sudah habis tombolnya abu dan ketukan menampilkan alasannya.
- * Ketuk tombol = aksi kartu seperti biasa (konfirmasi tetap ditanya); kartu menutup lagi. Geser
- * ke kiri (bukan kanan): sisi kiri kartu adalah rel kampung, dan usapan dari tepi kiri Android
- * = "kembali". Kartu baru ikut bergerak sesudah jari bergeser 24 pt; getar halus saat terbuka;
- * hanya satu kartu terbuka sekaligus.
- */
-export function GeserKartu(props: {
+/** Satu tombol aksi di belakang kartu. */
+export interface AksiGeser {
   judul: string;
   /** Baris kecil di bawah judul (mis. sisa saldo); null = tanpa. */
   keterangan: string | null;
@@ -40,15 +31,59 @@ export function GeserKartu(props: {
   latar: string;
   aksesLabel: string;
   onPress: () => void;
+}
+
+/**
+ * GESER KARTU -> TOMBOL AKSI di belakang kartu, dua arah (keputusan pemilik 29 Nov 2026):
+ *   - geser KE KIRI (`kanan`, tombol muncul di kanan): LIBUR harian & mingguan; JANJI BESOK
+ *     tempoan sejak jatuh tempo. Abu bila belum boleh; ketukan menampilkan alasannya;
+ *   - geser KE KANAN (`kiri`, tombol muncul di kiri): LUNASI harian & mingguan + sisa saldo.
+ * Ketuk tombol = aksi kartu seperti biasa (konfirmasi tetap ditanya); kartu menutup lagi. Kartu
+ * baru ikut bergerak sesudah jari bergeser 24 pt; getar halus saat tombol terbuka; hanya satu
+ * kartu terbuka sekaligus (dan menutup begitu daftar digulir).
+ */
+export function GeserKartu(props: {
+  kiri: AksiGeser | null;
+  kanan: AksiGeser | null;
   children: ReactNode;
 }) {
   const ref = useRef<SwipeableMethods>(null);
+  const { kiri, kanan } = props;
+  if (!kiri && !kanan) return <>{props.children}</>;
+  const tombol = (a: AksiGeser) => (
+    <Tekan
+      accessibilityRole="button"
+      accessibilityLabel={a.aksesLabel}
+      onPress={() => {
+        ref.current?.close();
+        a.onPress();
+      }}
+      style={({ pressed }) => [
+        gaya.aksi,
+        { backgroundColor: a.latar },
+        pressed ? gaya.ditekan : null,
+      ]}
+    >
+      <Ikon nama={a.ikon} ukuran={20} warna={WARNA.teksAtasBahaya} />
+      <Text style={gaya.judul} numberOfLines={2}>
+        {a.judul}
+      </Text>
+      {a.keterangan ? (
+        <Text style={gaya.saldo} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+          {a.keterangan}
+        </Text>
+      ) : null}
+    </Tekan>
+  );
   return (
     <ReanimatedSwipeable
       ref={ref}
       friction={1.5}
+      leftThreshold={LEBAR_AKSI / 2}
       rightThreshold={LEBAR_AKSI / 2}
+      dragOffsetFromLeft={24}
       dragOffsetFromRight={-24}
+      overshootLeft={false}
       overshootRight={false}
       containerStyle={gaya.wadah}
       onSwipeableWillOpen={() => {
@@ -59,31 +94,8 @@ export function GeserKartu(props: {
       onSwipeableClose={() => {
         if (terbuka === ref.current) terbuka = null;
       }}
-      renderRightActions={() => (
-        <Tekan
-          accessibilityRole="button"
-          accessibilityLabel={props.aksesLabel}
-          onPress={() => {
-            ref.current?.close();
-            props.onPress();
-          }}
-          style={({ pressed }) => [
-            gaya.aksi,
-            { backgroundColor: props.latar },
-            pressed ? gaya.ditekan : null,
-          ]}
-        >
-          <Ikon nama={props.ikon} ukuran={20} warna={WARNA.teksAtasBahaya} />
-          <Text style={gaya.judul} numberOfLines={2}>
-            {props.judul}
-          </Text>
-          {props.keterangan ? (
-            <Text style={gaya.saldo} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-              {props.keterangan}
-            </Text>
-          ) : null}
-        </Tekan>
-      )}
+      renderLeftActions={kiri ? () => tombol(kiri) : undefined}
+      renderRightActions={kanan ? () => tombol(kanan) : undefined}
     >
       {props.children}
     </ReanimatedSwipeable>

@@ -7,16 +7,14 @@ import type { KartuVM } from "../inti/kartu";
 import type { AksiKartu } from "./kartu-nasabah";
 
 /**
- * Kaki kartu — dua baris (sinyal gulung kini di DALAM tombol Gulung, bukan baris sendiri);
- * kartu MACET satu baris [ LIBUR ][ BAYAR  Rp … ] tanpa Gulung (macet tak bisa digulung):
- *   [ LIBUR ]   [ GULUNG            ]
- *               [ Bisa Digulung     ]   ← hijau bisa · merah belum · abu macet
+ * Kaki kartu (29 Nov 2026: Libur pindah ke geser kartu ke kiri, Lunasi ke geser ke kanan):
+ *   [ GULUNG - Bisa Digulung            ]   <- hijau bisa, merah belum
  *   [ BAYAR                  Rp 15.000 ]
- * Libur & Gulung tonal; mati beserta alasannya bila belum boleh (tetap bisa
- * diketuk untuk membacanya). Bayar — satu-satunya bidang berwarna pekat,
- * selebar kartu — mencetak nominalnya. Tempoan hanya Janji Besok & Lunasi (keputusan
- * pemilik 26 Nov 2026): Lunasi seharga saldo; Janji Besok sejak jatuh tempo, mati pada batas
- * lunas (G1); tanpa Gulung (E5). Lunasi harian & mingguan dan Janji Besok tempoan: geser kartu ke kiri.
+ * Kartu MACET hanya [ BAYAR ] (macet tak bisa digulung).
+ * Gulung tonal; mati beserta alasannya bila belum boleh (tetap bisa diketuk untuk
+ * membacanya). Bayar — satu-satunya bidang berwarna pekat, selebar kartu — mencetak
+ * nominalnya. Tempoan: kaki hanya LUNASI seharga saldo, tanpa Gulung (E5); Janji Besok di
+ * geser kartu ke kiri sejak jatuh tempo.
  */
 export function KakiKartu({
   vm,
@@ -33,21 +31,8 @@ export function KakiKartu({
   // Sebelum jatuh tempo tempoan tak ada Janji Besok — baris tonal hilang.
   const macet = vm.p.status === "macet";
   const gulung = !vm.sekaliBayar && !macet;
-  // Tempoan: JANJI BESOK pindah ke belakang kartu (geser ke kiri, 28 Nov 2026) — kaki hanya
-  // LUNASI selebar kartu. Macet: Libur sebaris dengan Bayar.
-  const liburDiKaki = vm.tampilkanLibur && !vm.sekaliBayar;
-  const sebaris = macet && liburDiKaki;
-  const libur = liburDiKaki ? (
-    <TombolTonal
-      label={vm.labelLibur}
-      ikon={vm.sekaliBayar ? "calendar-clock" : "circle-pause"}
-      sorot={false}
-      mati={vm.alasanLibur ? "merah" : null}
-      alasan={vm.alasanLibur}
-      sinyal={null}
-      onPress={() => aksi.libur(vm)}
-    />
-  ) : null;
+  // LIBUR (harian & mingguan) dan JANJI BESOK (tempoan) di belakang kartu: geser ke kiri
+  // (29 Nov 2026). Kaki tinggal [GULUNG] + [BAYAR]; macet & tempoan hanya BAYAR / LUNASI.
   const bayar = (
     <Tekan
       accessibilityRole="button"
@@ -57,7 +42,6 @@ export function KakiKartu({
       onPress={() => (vm.sekaliBayar ? aksi.lunas(vm) : aksi.bayar(vm))}
       style={({ pressed }) => [
         gaya.bayar,
-        sebaris ? gaya.bayarSebaris : null,
         { backgroundColor: aksen.isi },
         pressed ? gaya.ditekan : null,
       ]}
@@ -65,7 +49,7 @@ export function KakiKartu({
       <View style={gaya.bayarKiri}>
         <Ikon
           nama={vm.sekaliBayar ? "circle-check" : "hand-coins"}
-          ukuran={sebaris ? 16 : 20}
+          ukuran={20}
           warna={aksen.teksIsi}
         />
         <Text style={[gaya.bayarLabel, { color: aksen.teksIsi }]}>
@@ -77,31 +61,18 @@ export function KakiKartu({
       </Text>
     </Tekan>
   );
-  if (sebaris) {
-    return (
-      <View style={gaya.barisTonal}>
-        {libur}
-        {bayar}
-      </View>
-    );
-  }
   return (
     <View style={gaya.kaki}>
-      {liburDiKaki || gulung ? (
-        <View style={gaya.barisTonal}>
-          {libur}
-          {gulung ? (
-            <TombolTonal
-              label="GULUNG"
-              ikon="repeat"
-              sorot={status === "boleh"}
-              mati={status === "belum" ? "merah" : status === "terkunci" ? "abu" : null}
-              alasan={vm.progres?.petunjuk ?? null}
-              sinyal={vm.progres?.sinyal ?? null}
-              onPress={() => aksi.gulung(vm)}
-            />
-          ) : null}
-        </View>
+      {gulung ? (
+        <TombolTonal
+          label="GULUNG"
+          ikon="repeat"
+          sorot={status === "boleh"}
+          mati={status === "belum" ? "merah" : status === "terkunci" ? "abu" : null}
+          alasan={vm.progres?.petunjuk ?? null}
+          sinyal={vm.progres?.sinyal ?? null}
+          onPress={() => aksi.gulung(vm)}
+        />
       ) : null}
       {bayar}
     </View>
@@ -177,7 +148,6 @@ function TombolTonal(props: {
 const gaya = StyleSheet.create({
   ditekan: { opacity: 0.8 },
   kaki: { gap: RUANG[1.5] },
-  barisTonal: { flexDirection: "row", gap: RUANG[1.5] },
   tonal: {
     flex: 1,
     height: SENTUH.kecil,
@@ -197,8 +167,6 @@ const gaya = StyleSheet.create({
     paddingHorizontal: RUANG[3],
     borderRadius: SUDUT.sedang,
   },
-  // Sebaris dengan LIBUR (kartu macet): dua kali lebar Libur, setinggi tombol tonal.
-  bayarSebaris: { flex: 2, height: SENTUH.kecil, paddingHorizontal: RUANG[2.5] },
   bayarKiri: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   bayarLabel: { ...HURUF.sm, fontWeight: TEBAL.ekstra, letterSpacing: 0.5 },
   bayarNominal: { ...HURUF.sm, fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
