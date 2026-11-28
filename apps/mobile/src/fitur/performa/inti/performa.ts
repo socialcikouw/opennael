@@ -34,7 +34,7 @@ export interface RingkasPerforma {
   rataMurni: number | null;
   /** Banyaknya hari yang ikut rata-rata (hari tagih lewat yang bernilai). */
   hariDinilai: number;
-  /** Hari terbaik & terendah, dan banyaknya hari ≥ 90% (Sempurna & Luar Biasa) — hari lewat. */
+  /** Hari terbaik & terendah, dan banyaknya hari ≥ 90% (Baik & Penuh = kena target) — hari lewat. */
   sorotan: { terbaik: TitikPerforma | null; terendah: TitikPerforma | null; hariTarget: number };
 }
 

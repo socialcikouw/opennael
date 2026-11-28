@@ -72,6 +72,8 @@ export const WARNA = {
   suksesMuda: emerald[100],
   suksesLembut: emerald[50],
   suksesGaris: emerald[200],
+  /** Isi batang & cincin tingkat performa Baik (hijau sedang — Penuh = `sukses` lebih tua). */
+  suksesSedang: emerald[400],
 
   /** Teks & ikon merah (galat, libur, belum boleh). */
   bahaya: red[700],

@@ -1,6 +1,7 @@
 import { rupiah, tanggalPendek } from "@opennael/format";
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
@@ -42,10 +43,12 @@ export const RiwayatPerforma = memo(function RiwayatPerforma(props: {
                 ]}
               />
             </View>
-            <View style={[gaya.kapsul, { backgroundColor: w.lembut }]}>
-              <Text style={[gaya.kapsulTeks, { color: w.teks }]}>
-                {t.persentase === null ? "—" : `${Math.round(t.persentase)}%`}
-              </Text>
+            <View style={gaya.kapsul}>
+              <KapsulTingkat
+                kunci={tingkatDari(t.persentase).kunci}
+                teks={t.persentase === null ? "—" : `${Math.round(t.persentase)}%`}
+                kecil
+              />
             </View>
           </View>
         );
@@ -93,12 +96,6 @@ const gaya = StyleSheet.create({
     backgroundColor: WARNA.isiNetral,
   },
   isiRel: { height: 6, borderRadius: 3 },
-  kapsul: {
-    minWidth: 52,
-    alignItems: "center",
-    paddingHorizontal: RUANG[2],
-    paddingVertical: RUANG[1],
-    borderRadius: SUDUT.bulat,
-  },
-  kapsulTeks: { ...HURUF.xs, fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
+  // Lebar tetap supaya bar mini sejajar; isinya `KapsulTingkat`.
+  kapsul: { minWidth: 60, alignItems: "flex-end" },
 });

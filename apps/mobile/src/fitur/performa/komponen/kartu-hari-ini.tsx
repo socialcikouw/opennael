@@ -1,5 +1,6 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
@@ -23,9 +24,7 @@ export function KartuHariIni(props: {
     <View style={gaya.kartu}>
       <View style={gaya.kepala}>
         <Text style={gaya.judul}>HARI INI</Text>
-        <View style={[gaya.kapsul, { backgroundColor: w.lembut }]}>
-          <Text style={[gaya.kapsulTeks, { color: w.teks }]}>{t.label}</Text>
-        </View>
+        <KapsulTingkat kunci={t.kunci} teks={t.label} />
       </View>
       <View style={gaya.utama}>
         <Text style={[gaya.persen, { color: w.teks }]}>
@@ -75,8 +74,6 @@ const gaya = StyleSheet.create({
   },
   kepala: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   judul: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, letterSpacing: 0.8, color: WARNA.redup },
-  kapsul: { paddingHorizontal: RUANG[2.5], paddingVertical: 2, borderRadius: SUDUT.bulat },
-  kapsulTeks: { ...HURUF.xs, fontWeight: TEBAL.ekstra },
   utama: { flexDirection: "row", alignItems: "center", gap: RUANG[4] },
   persen: { ...HURUF["3xl"], fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
   penjelas: { ...HURUF.xs, flex: 1, color: WARNA.teksKedua },

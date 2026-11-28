@@ -120,23 +120,23 @@ describe("rata-rata murni & sorotan bulan", () => {
   });
 });
 
-describe("tingkat performa (lima tingkat aplikasi lama)", () => {
+describe("tingkat performa (empat tingkat, 29 Nov 2026)", () => {
   test("ambang dibaca pada angka yang dibulatkan", () => {
-    expect(tingkatDari(45.6).label).toBe("Buruk"); // tampil 46%
-    expect(tingkatDari(45.4).label).toBe("Rusak");
-    expect(tingkatDari(69.5).label).toBe("Baik");
-    expect(tingkatDari(100).label).toBe("Sempurna");
-    expect(tingkatDari(100.6).label).toBe("Luar Biasa");
+    expect(tingkatDari(69.4).label).toBe("Buruk");
+    expect(tingkatDari(69.5).label).toBe("Kurang"); // tampil 70%
+    expect(tingkatDari(89.6).label).toBe("Baik"); // tampil 90% = kena target
+    expect(tingkatDari(99.4).label).toBe("Baik");
+    expect(tingkatDari(99.5).label).toBe("Penuh"); // tampil 100%
+    expect(tingkatDari(135).label).toBe("Penuh"); // > 100% tetap Penuh
     expect(tingkatDari(null)).toEqual({ kunci: "kosong", label: "Belum Ada" });
   });
 
-  test("legenda lima tingkat, tertinggi dulu", () => {
+  test("legenda empat tingkat, tertinggi dulu", () => {
     expect(LEGENDA_TINGKAT.map((t) => `${t.label} ${t.rentang}`)).toEqual([
-      "Luar Biasa >100%",
-      "Sempurna 90–100%",
-      "Baik 70–89%",
-      "Buruk 46–69%",
-      "Rusak ≤45%",
+      "Penuh ≥100%",
+      "Baik 90–99%",
+      "Kurang 70–89%",
+      "Buruk <70%",
     ]);
   });
 });

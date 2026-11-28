@@ -1,8 +1,9 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
-import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
+import { HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 
 /**
  * PERFORMA HARI INI di layar Tagihan Harian, tepat di bawah segmen Berjalan · Macet · Droping
@@ -11,7 +12,7 @@ import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
  *   Tagihan Murni Rp 1.000.000 [100%] dari Patokan Rp 1.000.000
  *
  * Rumus aturan-usaha N1 (sama dengan layar Performa). Nominal murni & kapsul persen berwarna
- * tingkatnya (Sempurna terakota, Baik hijau, Buruk amber, Rusak merah, Luar Biasa tinta);
+ * tingkatnya (Penuh hijau pekat + ✓, Baik hijau, Kurang amber, Buruk merah — `KapsulTingkat`);
  * patokan netral. Tulisan tidak tebal tetapi jelas (12 pt, sedang). Patokan belum ada
  * (potret kemarin belum ditulis) → persen "—" & patokan "—".
  */
@@ -20,7 +21,8 @@ export function PerformaHariIni(props: {
   patokan: number | null;
   persentase: number | null;
 }) {
-  const w = WARNA_TINGKAT[tingkatDari(props.persentase).kunci];
+  const t = tingkatDari(props.persentase);
+  const w = WARNA_TINGKAT[t.kunci];
   const persen = props.persentase === null ? "—" : `${Math.round(props.persentase)}%`;
   return (
     <View
@@ -35,9 +37,7 @@ export function PerformaHariIni(props: {
           {rupiah(props.murni)}
         </Text>{" "}
       </Text>
-      <View style={[gaya.kapsul, { backgroundColor: w.lembut }]}>
-        <Text style={[gaya.persen, { color: w.teks }]}>{persen}</Text>
-      </View>
+      <KapsulTingkat kunci={t.kunci} teks={persen} kecil />
       <Text
         style={[gaya.teks, gaya.kanan]}
         numberOfLines={1}
@@ -69,6 +69,4 @@ const gaya = StyleSheet.create({
   kanan: { flexShrink: 1 },
   nilai: { fontWeight: TEBAL.semi },
   patokan: { fontWeight: TEBAL.semi, color: WARNA.teksKedua },
-  kapsul: { paddingHorizontal: RUANG[1.5], paddingVertical: 1, borderRadius: SUDUT.bulat },
-  persen: { ...HURUF.xs, fontWeight: TEBAL.semi, fontVariant: ["tabular-nums"] },
 });

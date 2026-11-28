@@ -1,8 +1,8 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
-import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { Cincin } from "./cincin";
 
@@ -28,10 +28,7 @@ export function HeroPerforma(props: {
         <Text style={gaya.overline} numberOfLines={1}>
           {props.overline.toUpperCase()}
         </Text>
-        <View style={[gaya.lencana, { borderColor: w.teks }]}>
-          <Ikon nama="badge-check" ukuran={12} warna={w.teks} />
-          <Text style={[gaya.lencanaTeks, { color: w.teks }]}>{t.label}</Text>
-        </View>
+        <KapsulTingkat kunci={t.kunci} teks={t.label} />
       </View>
 
       <View style={gaya.tengah}>
@@ -64,17 +61,6 @@ const gaya = StyleSheet.create({
     letterSpacing: 0.8,
     color: WARNA.teksKedua,
   },
-  lencana: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: RUANG[1],
-    paddingHorizontal: RUANG[2.5],
-    paddingVertical: RUANG[1],
-    borderRadius: SUDUT.bulat,
-    borderWidth: 1,
-    backgroundColor: WARNA.permukaan,
-  },
-  lencanaTeks: { ...HURUF.xs, fontWeight: TEBAL.ekstra },
   tengah: { flexDirection: "row", alignItems: "center", gap: RUANG[4] },
   persen: {
     fontSize: 28,
