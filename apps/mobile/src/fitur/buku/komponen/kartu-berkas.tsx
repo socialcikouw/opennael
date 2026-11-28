@@ -157,10 +157,11 @@ const gaya = StyleSheet.create({
   },
   saldo: { alignItems: "center", gap: 2, paddingTop: RUANG[1] },
   saldoLabel: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.redup },
+  // 20 pt (29 Nov 2026: 24 pt terlalu besar).
   saldoNilai: {
-    ...HURUF["2xl"],
+    ...HURUF.xl,
     fontWeight: TEBAL.ekstra,
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
     color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
