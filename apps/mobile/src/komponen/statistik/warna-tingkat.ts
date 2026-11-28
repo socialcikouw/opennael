@@ -1,5 +1,5 @@
 import { WARNA } from "@/tema";
-import type { KunciTingkat } from "../inti/tingkat";
+import type { KunciTingkat } from "./tingkat";
 
 /**
  * Warna tiap tingkat performa — dari arti warna tema: Sempurna = terakota (merek, padanan

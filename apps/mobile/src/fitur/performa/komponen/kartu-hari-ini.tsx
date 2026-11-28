@@ -1,9 +1,9 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { tingkatDari } from "@/komponen/statistik/tingkat";
+import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { RingkasPerforma } from "../inti/performa";
-import { tingkatDari } from "../inti/tingkat";
-import { WARNA_TINGKAT } from "./warna-tingkat";
 
 /**
  * PERFORMA HARI INI (hanya Bulan Ini) — persen tagihan murni hari ini berwarna tingkatnya

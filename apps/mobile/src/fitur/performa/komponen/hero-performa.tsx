@@ -1,10 +1,10 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { tingkatDari } from "@/komponen/statistik/tingkat";
+import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
-import { tingkatDari } from "../inti/tingkat";
 import { Cincin } from "./cincin";
-import { WARNA_TINGKAT } from "./warna-tingkat";
 
 const UKURAN_CINCIN = 116;
 

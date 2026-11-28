@@ -1,9 +1,9 @@
 import { tanggalPendek } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { LEGENDA_TINGKAT, tingkatDari } from "@/komponen/statistik/tingkat";
+import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { RingkasPerforma, TitikPerforma } from "../inti/performa";
-import { LEGENDA_TINGKAT, tingkatDari } from "../inti/tingkat";
-import { WARNA_TINGKAT } from "./warna-tingkat";
 
 /** Tinggi bidang batang (pt) — 100%. Di atas 100% batang tetap penuh (warna tinta). */
 const TINGGI = 96;

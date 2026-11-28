@@ -1,4 +1,5 @@
 import type { JenisPinjaman } from "@opennael/domain";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {
   useHariIni,
@@ -7,6 +8,7 @@ import {
   useRiwayatPinjaman,
   useTagihan,
 } from "@/fitur/lapangan";
+import { kueri } from "@/lib/api";
 import { useZonaKantor } from "@/lib/kantor";
 import { pilah, ringkasDroping, type SegmenTagihan, susunBaris } from "./inti/daftar";
 import { susunBahanGrid } from "./inti/grid";
@@ -83,4 +85,15 @@ export function useDaftarTagihan({
     [semua],
   );
   return { bahan, semua, partisi, baris, jatuhTempo, droping };
+}
+
+/**
+ * Performa tagihan murni HARI INI (aturan-usaha N1, hanya pinjaman harian) untuk baris di bawah
+ * segmen Tagihan Harian — satu baris deret `GET /ringkasan/performa` hari ini. Berawalan kunci
+ * `lapangan`, jadi tiap transaksi lapangan menyegarkannya. Tab lain: tak membaca (null).
+ */
+export function usePerformaHariIni(jenis: JenisPinjaman, tanggal: string | undefined) {
+  const t = jenis === "harian" ? tanggal : undefined;
+  const q = useQuery(kueri.lapangan.performa(t, t, "harian"));
+  return q.data?.find((b) => b.tanggal === t) ?? null;
 }

@@ -1,10 +1,10 @@
 import { rupiah, tanggalPendek } from "@opennael/format";
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { tingkatDari } from "@/komponen/statistik/tingkat";
+import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { TitikPerforma } from "../inti/performa";
-import { tingkatDari } from "../inti/tingkat";
-import { WARNA_TINGKAT } from "./warna-tingkat";
 
 /**
  * RIWAYAT HARIAN (rupa aplikasi lama) — terbaru di atas. Tiap baris: tanggal, tagihan murni

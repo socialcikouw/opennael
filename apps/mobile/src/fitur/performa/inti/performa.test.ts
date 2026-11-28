@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { LEGENDA_TINGKAT, tingkatDari } from "../../../komponen/statistik/tingkat";
 import { type BarisPerforma, susunPerforma } from "./performa";
-import { LEGENDA_TINGKAT, tingkatDari } from "./tingkat";
 
 const T = "2026-11-04"; // Rabu
 

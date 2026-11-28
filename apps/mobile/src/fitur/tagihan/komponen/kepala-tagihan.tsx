@@ -31,6 +31,8 @@ export function KepalaTagihan(props: {
   segmen: SegmenTagihan;
   jumlah: Record<SegmenTagihan, number>;
   onGantiSegmen: (segmen: SegmenTagihan) => void;
+  /** Tepat di bawah segmen, ikut menempel (Harian: performa tagihan murni hari ini). */
+  bawahSegmen?: ReactNode;
   cari: string;
   onCari: (teks: string) => void;
   cariTerbuka: boolean;
@@ -128,6 +130,7 @@ export function KepalaTagihan(props: {
 
       <View style={gaya.menempel}>
         <Segmen segmen={props.segmen} jumlah={props.jumlah} onGanti={props.onGantiSegmen} />
+        {props.bawahSegmen ?? null}
         {props.tutup ? (
           <View style={gaya.tutup}>
             <View style={gaya.tutupIkon}>

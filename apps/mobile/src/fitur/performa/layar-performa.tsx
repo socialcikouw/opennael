@@ -39,7 +39,7 @@ import { RiwayatPerforma } from "./komponen/riwayat-performa";
  *   riwayat harian
  *
  * Aturan-usaha N (N1 harian, N3 mingguan & tempoan, N4 semua); tingkat lima warna dari
- * aplikasi lama (`inti/tingkat.ts`). Laporan sore di Ringkasan (pil Hari Ini).
+ * aplikasi lama (`komponen/statistik/tingkat.ts`). Laporan sore di Ringkasan (pil Hari Ini).
  */
 export function LayarPerforma() {
   const atas = useSafeAreaInsets().top;

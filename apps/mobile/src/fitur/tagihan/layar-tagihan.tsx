@@ -14,7 +14,7 @@ import { Tombol } from "@/komponen/ui/tombol";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG, WARNA } from "@/tema";
 import { useAksiKartu } from "./aksi-kartu";
-import { useDaftarTagihan, useDataTagihan } from "./data-tagihan";
+import { useDaftarTagihan, useDataTagihan, usePerformaHariIni } from "./data-tagihan";
 import { type Baris, jumlahSegmen, type SegmenTagihan } from "./inti/daftar";
 import { useKepalaMelayang } from "./kepala-melayang";
 import { JudulKelompok, KerangkaKartu, Kosong } from "./komponen/daftar-bagian";
@@ -23,6 +23,7 @@ import { tutupGeser } from "./komponen/geser-kartu";
 import { KartuNasabah } from "./komponen/kartu-nasabah";
 import { KartuDroping, KartuSudah } from "./komponen/kartu-sudah";
 import { KepalaTagihan } from "./komponen/kepala-tagihan";
+import { PerformaHariIni } from "./komponen/performa-hari-ini";
 import { KartuJatuhTempo } from "./komponen/ringkasan";
 import { useLipatKelompok } from "./lipat-kelompok";
 
@@ -54,6 +55,7 @@ export function LayarTagihan({
   const lonceng = useAngkaLonceng();
 
   const { hariIni, tanggal, tagihan, kalender, peristiwa, riwayat } = useDataTagihan(jenis);
+  const performa = usePerformaHariIni(jenis, tanggal);
 
   // Tarik-segarkan menyegarkan semua bacaan lapangan (hari ini, kartu, kalender, peristiwa,
   // riwayat); pemutarnya hanya menyala karena ditarik, bukan karena penyegaran di latar.
@@ -252,6 +254,15 @@ export function LayarTagihan({
         kartuAtas={jatuhTempo ? <KartuJatuhTempo r={jatuhTempo} aksen={aksen} /> : null}
         segmen={segmen}
         jumlah={jumlahSegmen(partisi)}
+        bawahSegmen={
+          performa ? (
+            <PerformaHariIni
+              murni={performa.setoranMurni}
+              patokan={performa.patokan}
+              persentase={performa.persentase}
+            />
+          ) : null
+        }
         onGantiSegmen={gantiSegmen}
         cari={cari}
         onCari={setCari}
