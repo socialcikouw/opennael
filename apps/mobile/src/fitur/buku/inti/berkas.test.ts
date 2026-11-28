@@ -1,0 +1,109 @@
+import { describe, expect, test } from "bun:test";
+import type { KartuPinjaman, Peristiwa } from "@opennael/contracts";
+import { bulanBerkas, type KalenderBerkas, susunBerkas, susunGridRiwayat } from "./berkas";
+
+function pinjaman(isi: Partial<KartuPinjaman>): KartuPinjaman {
+  return {
+    id: "p1",
+    pinjamanKe: 1,
+    jenis: "harian",
+    tenor: 25,
+    asal: "baru",
+    status: "lunas",
+    tanggalAkad: "2026-10-05",
+    tanggalSelesai: "2026-10-10",
+    jatuhTempo: null,
+    pokok: 1_000_000,
+    angsuran: 50_000,
+    totalKembali: 1_250_000,
+    saldo: 0,
+    angsuranKe: 25,
+    ...isi,
+  } as KartuPinjaman;
+}
+
+function setor(tanggal: string, kategori: Peristiwa["kategori"] = "angsuran"): Peristiwa {
+  return { pinjamanId: "p1", tanggal, kategori, storting: 50_000 } as Peristiwa;
+}
+
+const KOSONG: KalenderBerkas = { hariTagih: new Map(), liburKantor: new Set() };
+const teks = (b: { sel: { teks: string }[] }) => b.sel.map((s) => s.teks || "_").join(" ");
+
+describe("grid setoran seumur pinjaman", () => {
+  test("harian: akad kosong, setoran 50k, terlewat ·, libur kantor —, berlabel bulan", () => {
+    // Senin 5 Okt akad; Selasa bayar; Rabu terlewat; Kamis libur kantor; Jumat bayar; Sabtu lunas.
+    const g = susunGridRiwayat(
+      pinjaman({}),
+      [setor("2026-10-06"), setor("2026-10-09"), setor("2026-10-10", "pelunasan")],
+      { hariTagih: new Map(), liburKantor: new Set(["2026-10-08"]) },
+      "2026-11-29",
+    );
+    expect(g).toHaveLength(1);
+    expect(g[0]?.judul).toBe("Oktober 2026");
+    expect(teks(g[0] as never)).toBe("_ 50k · — 50k 50k");
+    expect(g[0]?.sel[5]?.kategori).toBe("lunas");
+  });
+
+  test("pinjaman hidup sampai pekan ini; hari ini belum bolos; label bulan berganti", () => {
+    const g = susunGridRiwayat(
+      pinjaman({ status: "berjalan", tanggalSelesai: null, tanggalAkad: "2026-10-26" }),
+      [],
+      KOSONG,
+      "2026-11-03",
+    );
+    expect(g.map((b) => b.judul)).toEqual(["Oktober 2026", "November 2026"]);
+    expect(g[1]?.berjalan).toBe(true);
+    expect(g[1]?.sel[1]).toMatchObject({ teks: "", hariIni: true });
+    expect(teks(g[1] as never)).toBe("· _ _ _ _ _");
+  });
+
+  test("mingguan hanya ditagih akad + 7k; salinan kosong sebelum setoran pertamanya", () => {
+    const m = susunGridRiwayat(
+      pinjaman({ jenis: "mingguan", tanggalAkad: "2026-10-07", tanggalSelesai: "2026-10-21" }),
+      [setor("2026-10-21", "pelunasan")],
+      KOSONG,
+      "2026-11-29",
+    );
+    expect(m.map(teks)).toEqual(["_ _ _ _ _ _", "_ _ · _ _ _", "_ _ 50k _ _ _"]);
+    const s = susunGridRiwayat(
+      pinjaman({ asal: "migrasi", tanggalAkad: "2026-10-05", tanggalSelesai: "2026-10-10" }),
+      [setor("2026-10-08"), setor("2026-10-10", "pelunasan")],
+      KOSONG,
+      "2026-11-29",
+    );
+    expect(teks(s[0] as never)).toBe("_ _ _ 50k · 50k");
+  });
+});
+
+describe("susun berkas", () => {
+  test("terbaru dulu, batal disisihkan, saldo aktif & sejak", () => {
+    const b = susunBerkas([
+      pinjaman({ id: "a", pinjamanKe: 1, tanggalAkad: "2026-09-02" }),
+      pinjaman({ id: "x", pinjamanKe: 2, status: "batal" }),
+      pinjaman({
+        id: "b",
+        pinjamanKe: 3,
+        status: "berjalan",
+        tanggalSelesai: null,
+        saldo: 400_000,
+        angsuranKe: 17,
+      }),
+    ]);
+    expect(b.kartu.map((k) => k.id)).toEqual(["b", "a"]);
+    expect(b).toMatchObject({ jumlah: 2, sejak: "Sep 26", saldoAktif: 400_000, macet: false });
+    expect(b.kartu[0]).toMatchObject({
+      judul: "Harian · Rp 1.000.000",
+      kemajuan: { ke: 17, dari: 25 },
+    });
+    expect(b.kartu[0]?.rentang).toContain("sekarang");
+  });
+
+  test("bulan kalender yang dilalui", () => {
+    expect(
+      bulanBerkas(
+        [pinjaman({ tanggalAkad: "2026-09-20", tanggalSelesai: "2026-10-25" })],
+        "2026-11-29",
+      ),
+    ).toEqual(["2026-09", "2026-10"]);
+  });
+});

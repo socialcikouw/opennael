@@ -15,7 +15,7 @@ const LENCANA = {
 
 /**
  * Satu nasabah di Buku: nama, kampung · jenis · pinjaman ke-, dan di kanan lencana keadaan +
- * sisa saldo (aktif/macet) atau tanggal selesai. Ketuk = Detail Nasabah.
+ * sisa saldo (aktif/macet) atau tanggal selesai. Ketuk = berkas nasabah (karusel pinjaman).
  */
 export const BarisBuku = memo(function BarisBuku(props: {
   b: IndeksBuku;
@@ -29,7 +29,7 @@ export const BarisBuku = memo(function BarisBuku(props: {
   return (
     <Tekan
       accessibilityRole="button"
-      accessibilityLabel={`${nama}, ${l.teks}, ${b.jumlahPinjaman} pinjaman. Buka detail nasabah.`}
+      accessibilityLabel={`${nama}, ${l.teks}, ${b.jumlahPinjaman} pinjaman. Buka buku nasabah.`}
       onPress={() => props.onBuka(b)}
       style={({ pressed }) => [gaya.baris, pressed ? gaya.ditekan : null]}
     >

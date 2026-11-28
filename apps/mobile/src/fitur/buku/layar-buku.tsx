@@ -30,7 +30,7 @@ import { BarisBuku } from "./komponen/baris-buku";
  *   [ Cari nama atau kampung ]
  *   [Semua 12][Aktif 8][Macet 1][Selesai 3]
  *   A ─ baris…   B ─ baris…   (huruf indeks menempel saat digulir)
- * Ketuk nasabah = Detail Nasabah (semua pinjamannya). Satu bacaan ringan
+ * Ketuk nasabah = berkasnya: karusel kartu semua pinjaman (`layar-berkas.tsx`). Satu bacaan ringan
  * (`GET /lapangan/buku`); saring & cari di HP, tertunda sedikit saat mengetik.
  */
 export function LayarBuku() {
@@ -47,7 +47,7 @@ export function LayarBuku() {
   );
   const buka = useCallback(
     (b: IndeksBuku) =>
-      router.push({ pathname: "/kolektor/nasabah/[id]", params: { id: b.nasabah.id } }),
+      router.push({ pathname: "/kolektor/buku/[id]", params: { id: b.nasabah.id } }),
     [],
   );
 
