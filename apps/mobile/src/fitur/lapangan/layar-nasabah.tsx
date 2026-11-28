@@ -123,32 +123,35 @@ export function LayarNasabah({ id }: { id: string }) {
         nik={n?.nik ?? null}
       />
 
-      {/* Aksi cepat sebaris: Telepon · WhatsApp · Peta (bila ada) · Buku (selalu, 29 Nov 2026). */}
+      {/* Aksi cepat sebaris, keempatnya selalu tampil (29 Nov 2026); yang datanya kosong mati. */}
       <View style={g.baris2}>
-        {nomorHp ? (
-          <AksiCepat
-            ikon="phone"
-            label="Telepon"
-            petunjuk={`Telepon ${nomorHp}`}
-            onPress={() => buka(tautanTelepon(nomorHp), "Aplikasi telepon tidak tersedia.")}
-          />
-        ) : null}
-        {nomorWa ? (
-          <AksiCepat
-            ikon="message-circle"
-            label="WhatsApp"
-            petunjuk={`Chat WhatsApp ${nomorHp}`}
-            onPress={() => bukaWhatsApp(nomorWa)}
-          />
-        ) : null}
-        {lokasi ? (
-          <AksiCepat
-            ikon="map-pin"
-            label="Peta"
-            petunjuk="Buka titik rumah di Google Maps"
-            onPress={() => buka(tautanPeta(lokasi), "Aplikasi peta tidak tersedia.")}
-          />
-        ) : null}
+        <AksiCepat
+          ikon="phone"
+          label="Telepon"
+          mati={!nomorHp}
+          petunjuk={nomorHp ? `Telepon ${nomorHp}` : "Telepon — nomor HP belum ada"}
+          onPress={() => {
+            if (nomorHp) buka(tautanTelepon(nomorHp), "Aplikasi telepon tidak tersedia.");
+          }}
+        />
+        <AksiCepat
+          ikon="message-circle"
+          label="WhatsApp"
+          mati={!nomorWa}
+          petunjuk={nomorWa ? `Chat WhatsApp ${nomorHp}` : "WhatsApp — nomor HP belum ada"}
+          onPress={() => {
+            if (nomorWa) bukaWhatsApp(nomorWa);
+          }}
+        />
+        <AksiCepat
+          ikon="map-pin"
+          label="Peta"
+          mati={!lokasi}
+          petunjuk={lokasi ? "Buka titik rumah di Google Maps" : "Peta — titik rumah belum ada"}
+          onPress={() => {
+            if (lokasi) buka(tautanPeta(lokasi), "Aplikasi peta tidak tersedia.");
+          }}
+        />
         <AksiCepat
           ikon="file-text"
           label="Buku"
