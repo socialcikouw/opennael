@@ -1,32 +1,32 @@
 /**
- * TINGKAT PERFORMA (persentase tagihan murni ÷ patokan, aturan-usaha N) — EMPAT tingkat
- * (rombak 29 Nov 2026, keputusan pemilik; menggantikan lima tingkat aplikasi lama 2 Sep 2026).
- * Patokan 100% = semua angsuran yang jatuh hari itu tertagih; ambang kelipatan 10 yang mudah
- * diingat. Lebih dari 100% (nasabah membayar tunggakan / dobel) tetap PENUH — angkanya tercetak
- * apa adanya, tingkatnya tidak "lebih hebat". "Kena target" = Baik ke atas (≥ 90%). Dibaca pada
- * angka yang DIBULATKAN, sama dengan yang tercetak (89,6% tampil "90%" → Baik). PURE.
+ * TINGKAT PERFORMA (persentase tagihan murni ÷ patokan, aturan-usaha N) — LIMA tingkat
+ * (keputusan pemilik 29 Nov 2026). Dibaca pada angka yang DIBULATKAN, sama dengan yang tercetak
+ * (85,6% tampil "86%" → Istimewa). Lebih dari 100% tetap Sempurna (angkanya tercetak apa
+ * adanya). "Kena target" = Istimewa ke atas (≥ 86%). PURE.
  *
- *   ≥ 100   Penuh   — hijau PEKAT + ✓
- *   90–99   Baik    — hijau lembut
- *   70–89   Kurang  — amber
- *   < 70    Buruk   — merah
+ *   ≥ 100   Sempurna  — terakota (pekat)
+ *   86–99   Istimewa  — hijau (pekat)
+ *   75–85   Baik      — biru
+ *   60–74   Lumayan   — ungu
+ *   ≤ 59    Buruk     — merah
  *   null    Belum Ada — belum ada patokan / bukan hari tagih
  */
 
-export type KunciTingkat = "penuh" | "baik" | "kurang" | "buruk" | "kosong";
+export type KunciTingkat = "sempurna" | "istimewa" | "baik" | "lumayan" | "buruk" | "kosong";
 
 export interface Tingkat {
   kunci: KunciTingkat;
   label: string;
 }
 
-/** Ambang "kena target" (hari ≥ ini dihitung di sorotan Performa) — sama dengan tingkat Baik. */
-export const AMBANG_TARGET = 90;
+/** Ambang "kena target" (hari ≥ ini dihitung di sorotan Performa) — sama dengan Istimewa. */
+export const AMBANG_TARGET = 86;
 
 const AMBANG: readonly { min: number; kunci: KunciTingkat; label: string }[] = [
-  { min: 100, kunci: "penuh", label: "Penuh" },
-  { min: AMBANG_TARGET, kunci: "baik", label: "Baik" },
-  { min: 70, kunci: "kurang", label: "Kurang" },
+  { min: 100, kunci: "sempurna", label: "Sempurna" },
+  { min: AMBANG_TARGET, kunci: "istimewa", label: "Istimewa" },
+  { min: 75, kunci: "baik", label: "Baik" },
+  { min: 60, kunci: "lumayan", label: "Lumayan" },
   { min: Number.NEGATIVE_INFINITY, kunci: "buruk", label: "Buruk" },
 ];
 
@@ -37,7 +37,7 @@ export function tingkatDari(persentase: number | null): Tingkat {
   return { kunci: t?.kunci ?? "buruk", label: t?.label ?? "Buruk" };
 }
 
-/** Empat tingkat untuk legenda, dari tertinggi: label + rentang ("90–99%"). */
+/** Lima tingkat untuk legenda, dari tertinggi: label + rentang ("86–99%"). */
 export const LEGENDA_TINGKAT: readonly (Tingkat & { rentang: string })[] = AMBANG.map((a, i) => {
   const atas = AMBANG[i - 1];
   return {
@@ -47,7 +47,7 @@ export const LEGENDA_TINGKAT: readonly (Tingkat & { rentang: string })[] = AMBAN
       i === 0
         ? `≥${a.min}%`
         : !Number.isFinite(a.min)
-          ? `<${atas?.min ?? 0}%`
+          ? `≤${(atas?.min ?? 1) - 1}%`
           : `${a.min}–${(atas?.min ?? 1) - 1}%`,
   };
 });

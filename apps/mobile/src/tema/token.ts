@@ -21,7 +21,7 @@ import { PALET } from "./palet";
  * Penjelasan lengkap & pembagian lapis: docs/tema.md.
  */
 
-const { kertas, terakota, emerald, red, amber, mutlak, tirai } = PALET;
+const { kertas, terakota, emerald, red, amber, blue, violet, mutlak, tirai } = PALET;
 
 /**
  * Warna semantik. Kelompok: latar & permukaan · isi netral · garis · teks · aksi (utama) ·
@@ -72,8 +72,20 @@ export const WARNA = {
   suksesMuda: emerald[100],
   suksesLembut: emerald[50],
   suksesGaris: emerald[200],
-  /** Isi batang & cincin tingkat performa Baik (hijau sedang — Penuh = `sukses` lebih tua). */
-  suksesSedang: emerald[400],
+
+  /**
+   * Tingkat performa Baik (biru) & Lumayan (ungu) — dua warna yang HANYA dipakai tingkat
+   * performa (keputusan pemilik 29 Nov 2026), tak punya arti lain di aplikasi. `Isi` = batang
+   * & cincin; `Lembut` = latar kartu & kapsul; `Teks` = tulisan di atas lembut / alas biasa.
+   */
+  tingkatBaikIsi: blue[600],
+  tingkatBaikLembut: blue[100],
+  tingkatBaikLatar: blue[50],
+  tingkatBaikTeks: blue[800],
+  tingkatLumayanIsi: violet[600],
+  tingkatLumayanLembut: violet[100],
+  tingkatLumayanLatar: violet[50],
+  tingkatLumayanTeks: violet[800],
 
   /** Teks & ikon merah (galat, libur, belum boleh). */
   bahaya: red[700],

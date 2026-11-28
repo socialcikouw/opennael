@@ -1,6 +1,6 @@
 import { tanggalPendek } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
-import { LEGENDA_TINGKAT, tingkatDari } from "@/komponen/statistik/tingkat";
+import { AMBANG_TARGET, LEGENDA_TINGKAT, tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { RingkasPerforma, TitikPerforma } from "../inti/performa";
@@ -14,7 +14,7 @@ const teksTitik = (t: TitikPerforma | null) =>
 
 /**
  * GRAFIK PER HARI TAGIH (rupa aplikasi lama): satu batang per hari tagih, diwarnai tingkatnya
- * (hari ini diredupkan — belum selesai); sorotan Terbaik · Terendah · Hari ≥ 90%; legenda
+ * (hari ini diredupkan — belum selesai); sorotan Terbaik · Terendah · Hari ≥ 86% (kena target); legenda
  * lima tingkat.
  */
 export function KartuGrafik({ p, kosong }: { p: RingkasPerforma; kosong: string }) {
@@ -55,7 +55,7 @@ export function KartuGrafik({ p, kosong }: { p: RingkasPerforma; kosong: string 
         <Sorotan label="Terbaik" nilai={teksTitik(p.sorotan.terbaik)} />
         <Sorotan label="Terendah" nilai={teksTitik(p.sorotan.terendah)} />
         <Sorotan
-          label="Hari ≥ 90%"
+          label={`Hari ≥ ${AMBANG_TARGET}%`}
           nilai={p.hariDinilai > 0 ? `${p.sorotan.hariTarget} dari ${p.hariDinilai}` : "—"}
         />
       </View>

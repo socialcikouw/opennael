@@ -76,12 +76,32 @@ const amber = {
   900: "#78350f",
 } as const;
 
+/** Biru (Tailwind `blue`) — HANYA tingkat performa Baik (29 Nov 2026). */
+const blue = {
+  100: "#dbeafe",
+  50: "#eff6ff",
+  600: "#2563eb",
+  700: "#1d4ed8",
+  800: "#1e40af",
+} as const;
+
+/** Ungu (Tailwind `violet`) — HANYA tingkat performa Lumayan (29 Nov 2026). */
+const violet = {
+  100: "#ede9fe",
+  50: "#f5f3ff",
+  600: "#7c3aed",
+  700: "#6d28d9",
+  800: "#5b21b6",
+} as const;
+
 export const PALET = {
   kertas,
   terakota,
   emerald,
   red,
   amber,
+  blue,
+  violet,
   /** Putih & hitam mutlak (di atas foto, latar kamera & QR) — sama di mana pun. */
   mutlak: { putih: "#ffffff", hitam: "#000000" },
   /**

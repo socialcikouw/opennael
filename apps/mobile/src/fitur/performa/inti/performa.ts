@@ -1,3 +1,4 @@
+import { AMBANG_TARGET } from "../../../komponen/statistik/tingkat";
 /**
  * PERFORMA TAGIHAN MURNI di layar Performa (Mode Rekap) — deret harian dari `GET /ringkasan/performa`
  * (aturan-usaha N: setoran murni harian ÷ patokan; hanya pinjaman harian)
@@ -34,7 +35,7 @@ export interface RingkasPerforma {
   rataMurni: number | null;
   /** Banyaknya hari yang ikut rata-rata (hari tagih lewat yang bernilai). */
   hariDinilai: number;
-  /** Hari terbaik & terendah, dan banyaknya hari ≥ 90% (Baik & Penuh = kena target) — hari lewat. */
+  /** Hari terbaik & terendah, dan banyaknya hari ≥ 86% (Istimewa & Sempurna = kena target) — hari lewat. */
   sorotan: { terbaik: TitikPerforma | null; terendah: TitikPerforma | null; hariTarget: number };
 }
 
@@ -99,7 +100,7 @@ export function susunPerforma(
     sorotan: {
       terbaik,
       terendah,
-      hariTarget: dinilai.filter((t) => Math.round(t.persentase ?? 0) >= 90).length,
+      hariTarget: dinilai.filter((t) => Math.round(t.persentase ?? 0) >= AMBANG_TARGET).length,
     },
   };
 }
