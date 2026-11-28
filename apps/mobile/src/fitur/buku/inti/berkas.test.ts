@@ -102,7 +102,7 @@ describe("susun berkas", () => {
       nama: "budi",
       kampung: "KEBON KOPI",
       akadTeks: "5 Okt 26 • 14.10",
-      jenisTeks: "HARIAN",
+      jenisTeks: "HARIAN 25×",
       saldo: 400_000,
       labelAngsuran: "Angsuran",
     });

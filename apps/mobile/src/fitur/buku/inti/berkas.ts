@@ -3,6 +3,7 @@ import { geserTanggal, hariPekanDari, selisihHari } from "@opennael/domain";
 import {
   LABEL_JENIS,
   namaBulan,
+  namaTenor,
   tampilKampung,
   tampilNama,
   tanggal,
@@ -167,7 +168,7 @@ export interface KartuBerkasVM {
   kampung: string;
   /** "1 Okt 26 • 14.10" (jam bila tercatat; salinan buku lama tanpa jam). */
   akadTeks: string;
-  /** "HARIAN" / "MINGGUAN" / "TEMPOAN". */
+  /** "HARIAN 25×" / "MINGGUAN 8×" / "TEMPOAN 6 HARI KERJA" (`namaTenor`, sama dengan layar lain). */
   jenisTeks: string;
   saldo: number;
   /**
@@ -241,7 +242,7 @@ export function susunBerkas(
         akadTeks: p.waktuAkad
           ? `${tanggalBertahun(p.tanggalAkad)} • ${jam(p.waktuAkad)}`
           : tanggalBertahun(p.tanggalAkad),
-        jenisTeks: LABEL_JENIS[p.jenis].toUpperCase(),
+        jenisTeks: `${LABEL_JENIS[p.jenis]} ${namaTenor(p.jenis, p.tenor)}`.toUpperCase(),
         saldo: p.saldo,
         penutup: penutupDari(p, peristiwa.get(p.id) ?? [], jam),
         pokok: p.pokok,

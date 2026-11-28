@@ -32,7 +32,7 @@ const TINGGI_LINGKARAN = 32;
  *   grid setoran seumur pinjaman, berlabel bulan
  *                  Sisa Saldo                 ← lunas / digulung: "Digulung pada
  *                  Rp 750.000                    Jumat, 20 Okt 26 • 10.40 / ketika angsuran ke-16"
- *   Pokok [HARIAN]                     Angsuran
+ *   Pokok [HARIAN 25×]                 Angsuran
  *   Rp 1.000.000                       Rp 50.000
  *
  * Lingkaran = angsuran yang sudah lunas (pekat terakota selama pinjaman hidup, abu bila
