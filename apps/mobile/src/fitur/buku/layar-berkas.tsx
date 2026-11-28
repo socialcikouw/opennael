@@ -27,12 +27,12 @@ import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
  * Satu bacaan `GET /nasabah/:id/buku` (semua pinjaman + peristiwa) dan kalender kantor bulan
  * yang dilalui (libur kantor, hari tagih) untuk grid. Isi di `inti/berkas.ts` (diuji).
  */
+/** Arti isi grid (29 Nov 2026, kata-kata pemilik); tanda sama persis dengan yang dicetak grid. */
 const KETERANGAN = [
-  "Geser kartu untuk melihat pinjaman sebelumnya.",
-  "Angka di grid = setoran (ribu).",
-  "X = libur nasabah.",
-  "· = tidak bayar.",
-  "— = libur kantor.",
+  "K : 000 (ribu)",
+  "X : Libur (nasabah tidak setor)",
+  "· : Tidak Absen (kolektor tidak bekerja)",
+  "— : Tanggal Merah (libur kantor)",
 ];
 
 export function LayarBerkas({ id }: { id: string }) {
