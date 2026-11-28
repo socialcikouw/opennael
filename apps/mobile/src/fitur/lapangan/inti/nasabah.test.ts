@@ -10,38 +10,12 @@ import {
   tautanWhatsApp,
   tautanWhatsAppWeb,
   teksAkad,
-  urutPinjaman,
 } from "./nasabah";
 
 const p = (status: string, pinjamanKe: number, fotoSerahTerimaId: string | null = null) => ({
   status,
   pinjamanKe,
   fotoSerahTerimaId,
-});
-
-describe("urutPinjaman", () => {
-  test("aktif (berjalan, macet) di atas, lalu selesai; tiap kelompok pinjamanKe menurun", () => {
-    const hasil = urutPinjaman([
-      p("lunas", 1),
-      p("digulung", 3),
-      p("berjalan", 4),
-      p("lunas", 2),
-      p("macet", 5),
-    ]);
-    expect(hasil.map((x) => `${x.status}:${x.pinjamanKe}`)).toEqual([
-      "macet:5",
-      "berjalan:4",
-      "digulung:3",
-      "lunas:2",
-      "lunas:1",
-    ]);
-  });
-
-  test("tak mengubah daftar asal", () => {
-    const asal = [p("lunas", 1), p("berjalan", 2)];
-    urutPinjaman(asal);
-    expect(asal.map((x) => x.pinjamanKe)).toEqual([1, 2]);
-  });
 });
 
 describe("pinjamanAktif", () => {

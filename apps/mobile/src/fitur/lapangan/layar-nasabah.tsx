@@ -1,10 +1,9 @@
 import { rupiah, tampilKampung, tampilNama } from "@opennael/format";
 import { router, Stack } from "expo-router";
-import { Alert, Linking, Text, View } from "react-native";
+import { Alert, Linking, View } from "react-native";
 import { g } from "@/komponen/ui/gaya-bersama";
 import { Kerangka } from "@/komponen/ui/kerangka";
 import { Gulir } from "@/komponen/ui/layar";
-import { Lencana } from "@/komponen/ui/lencana";
 import { Keterangan } from "@/komponen/ui/teks";
 import { Tombol } from "@/komponen/ui/tombol";
 import { useAlamatTitik } from "./alamat-titik";
@@ -24,12 +23,11 @@ import {
   tautanTelepon,
   tautanWhatsApp,
   tautanWhatsAppWeb,
-  urutPinjaman,
 } from "./inti/nasabah";
 import { AksiCepat } from "./komponen/aksi-cepat";
-import { BarisPinjaman } from "./komponen/baris-pinjaman";
 import { FotoSerahTerima } from "./komponen/foto-nasabah";
 import { KepalaNasabah } from "./komponen/kepala-nasabah";
+import { TombolBuku } from "./komponen/tombol-buku";
 
 /** Buka tautan luar (telepon, peta); gagal → pemberitahuan, bukan crash. */
 function buka(url: string, gagal: string) {
@@ -50,7 +48,8 @@ function bukaWhatsApp(nomorLengkap: string) {
  *   2. kartu identitas — nama, kampung, Sisa Saldo, Tabungan & Hutang (tersembunyi sampai
  *      ikon mata diketuk; hutang = sisa saldo − tabungan), nomor HP, NIK;
  *   3. aksi cepat — Telepon, WhatsApp (bila nomor HP tercatat), Peta (bila titik rumah ada);
- *   4. semua pinjamannya, rincian lengkap di tempat (tanpa layar rincian lagi).
+ *   4. tombol Buku Pinjaman → berkas nasabah (karusel kartu semua pinjaman, 29 Nov 2026;
+ *      pengganti daftar kartu pinjaman di layar ini).
  * Titik rumah direkam otomatis saat akad (tak diganti lagi); tombol rekam manual hanya
  * muncul selama nasabah belum punya titik. Nama, kampung, tabungan, dan foto langsung
  * tampil dari daftar tagih yang sudah termuat; sisanya menyusul dari server
@@ -164,27 +163,12 @@ export function LayarNasabah({ id }: { id: string }) {
         />
       ) : null}
 
-      <View style={g.baris2}>
-        <Text style={g.judulBagian}>PINJAMAN</Text>
-        {pinjaman.data ? <Lencana teks={String(pinjaman.data.length)} /> : null}
-      </View>
-      {pinjaman.isPending ? (
-        <Keterangan>Memuat pinjaman…</Keterangan>
-      ) : pinjaman.isError ? (
-        <>
-          <Keterangan>{pinjaman.error.message}</Keterangan>
-          <Tombol
-            judul="Coba lagi"
-            ikon="refresh-cw"
-            jenis="kedua"
-            onPress={() => void pinjaman.refetch()}
-          />
-        </>
-      ) : pinjaman.data.length === 0 ? (
-        <Keterangan>Belum ada pinjaman.</Keterangan>
-      ) : (
-        urutPinjaman(pinjaman.data).map((p) => <BarisPinjaman key={p.id} p={p} />)
-      )}
+      <TombolBuku
+        jumlah={pinjaman.data ? pinjaman.data.filter((x) => x.status !== "batal").length : null}
+        onPress={() =>
+          router.push({ pathname: "/kolektor/buku/[id]", params: { id, dari: "detail" } })
+        }
+      />
     </Gulir>
   );
 }

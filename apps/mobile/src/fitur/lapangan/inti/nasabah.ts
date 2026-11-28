@@ -17,15 +17,6 @@ const AKTIF = new Set(["berjalan", "macet"]);
 /** Pinjaman yang masih berjalan atau macet. */
 export const pinjamanAktif = (p: { status: string }): boolean => AKTIF.has(p.status);
 
-/** Yang aktif dulu, lalu yang selesai; di tiap kelompok `pinjamanKe` menurun (terbaru di atas). */
-export function urutPinjaman<T extends { status: string; pinjamanKe: number }>(
-  daftar: readonly T[],
-): T[] {
-  return [...daftar].sort(
-    (a, b) => Number(pinjamanAktif(b)) - Number(pinjamanAktif(a)) || b.pinjamanKe - a.pinjamanKe,
-  );
-}
-
 /**
  * Foto utama nasabah = foto serah terima pinjaman TERBARU yang punya foto
  * (schema-foto: foto profil diturunkan dari foto serah terima terakhir).

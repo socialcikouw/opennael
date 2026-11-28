@@ -28,7 +28,8 @@ import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
  * Satu bacaan `GET /nasabah/:id/buku` (semua pinjaman + peristiwa) dan kalender kantor bulan
  * yang dilalui (libur kantor, hari tagih) untuk grid. Isi di `inti/berkas.ts` (diuji).
  */
-export function LayarBerkas({ id }: { id: string }) {
+/** `dariDetail`: dibuka dari Detail Nasabah — tombol Detail cukup kembali (tak menumpuk layar). */
+export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail?: boolean }) {
   const bawah = useSafeAreaInsets().bottom;
   const buku = useQuery(kueri.nasabah.buku(id));
   const hariIni = useHariIni().data?.kalender.tanggal;
@@ -99,7 +100,9 @@ export function LayarBerkas({ id }: { id: string }) {
               accessibilityLabel="Buka detail nasabah"
               hitSlop={8}
               onPress={() =>
-                router.push({ pathname: "/kolektor/nasabah/[id]", params: { id: n.id } })
+                dariDetail
+                  ? router.back()
+                  : router.push({ pathname: "/kolektor/nasabah/[id]", params: { id: n.id } })
               }
               style={({ pressed }) => [gaya.detail, pressed ? g.ditekan : null]}
             >
