@@ -28,16 +28,12 @@ export default function TataLetakKolektor() {
         <Stack.Screen name="pinjaman/[id]" options={{ title: "Pinjaman" }} />
         <Stack.Screen name="gulung/[id]" options={{ title: "Gulung" }} />
         <Stack.Screen name="bayar/[id]" options={{ title: "Bayar" }} />
-        {/* Akad bertahap: kepala & bilah kemajuan sendiri; usap-tutup dimatikan supaya isian
-            tak hilang tak sengaja (✕ menanyakan dulu). */}
+        {/* Akad bertahap: layar biasa (bukan lembar/modal, 29 Nov 2026) dengan kepala & bilah
+            kemajuan sendiri; usap-kembali dimatikan supaya isian tak hilang tak sengaja (✕ dan
+            tombol kembali Android menanyakan dulu). */}
         <Stack.Screen
           name="akad"
-          options={{
-            title: "Akad",
-            presentation: "fullScreenModal",
-            headerShown: false,
-            gestureEnabled: false,
-          }}
+          options={{ title: "Akad", headerShown: false, gestureEnabled: false }}
         />
       </Stack>
       <TiraiMode />
