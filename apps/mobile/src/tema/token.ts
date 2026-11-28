@@ -74,18 +74,19 @@ export const WARNA = {
   suksesGaris: emerald[200],
 
   /**
-   * Tingkat performa Baik (biru) & Lumayan (ungu) — dua warna yang HANYA dipakai tingkat
-   * performa (keputusan pemilik 29 Nov 2026), tak punya arti lain di aplikasi. `Isi` = batang
-   * & cincin; `Lembut` = latar kartu & kapsul; `Teks` = tulisan di atas lembut / alas biasa.
+   * Tingkat performa Istimewa (biru) & Baik (ungu) — dua warna yang HANYA dipakai tingkat
+   * performa (keputusan pemilik 29 Nov 2026), tak punya arti lain di aplikasi. `Isi` = batang,
+   * cincin & kapsul pekat; `TeksAtas` = tulisan di atas isi; `Lembut` = kapsul lembut; `Latar` =
+   * semburat kartu; `Teks` = tulisan di atas lembut / latar / alas biasa.
    */
-  tingkatBaikIsi: blue[600],
-  tingkatBaikLembut: blue[100],
-  tingkatBaikLatar: blue[50],
-  tingkatBaikTeks: blue[800],
-  tingkatLumayanIsi: violet[600],
-  tingkatLumayanLembut: violet[100],
-  tingkatLumayanLatar: violet[50],
-  tingkatLumayanTeks: violet[800],
+  tingkatIstimewaIsi: blue[700],
+  tingkatIstimewaTeksAtas: mutlak.putih,
+  tingkatIstimewaLatar: blue[50],
+  tingkatIstimewaTeks: blue[800],
+  tingkatBaikIsi: violet[600],
+  tingkatBaikLembut: violet[100],
+  tingkatBaikLatar: violet[50],
+  tingkatBaikTeks: violet[800],
 
   /** Teks & ikon merah (galat, libur, belum boleh). */
   bahaya: red[700],

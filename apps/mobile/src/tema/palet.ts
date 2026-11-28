@@ -76,7 +76,7 @@ const amber = {
   900: "#78350f",
 } as const;
 
-/** Biru (Tailwind `blue`) — HANYA tingkat performa Baik (29 Nov 2026). */
+/** Biru (Tailwind `blue`) — HANYA tingkat performa Istimewa (29 Nov 2026). */
 const blue = {
   100: "#dbeafe",
   50: "#eff6ff",
@@ -85,7 +85,7 @@ const blue = {
   800: "#1e40af",
 } as const;
 
-/** Ungu (Tailwind `violet`) — HANYA tingkat performa Lumayan (29 Nov 2026). */
+/** Ungu (Tailwind `violet`) — HANYA tingkat performa Baik (29 Nov 2026). */
 const violet = {
   100: "#ede9fe",
   50: "#f5f3ff",

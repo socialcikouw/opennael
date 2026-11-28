@@ -105,7 +105,7 @@ describe("susunPerforma", () => {
 });
 
 describe("rata-rata murni & sorotan bulan", () => {
-  test("hanya hari lewat yang bernilai: rata murni, terbaik, terendah, hari ≥ 86% (kena target)", () => {
+  test("hanya hari lewat yang bernilai: rata murni, terbaik, terendah, hari ≥ 90% (kena target)", () => {
     const r = susunPerforma(DERET, TAGIH, T);
     expect(r.hariDinilai).toBe(2);
     expect(r.rataMurni).toBe(1_900_000); // (1.800.000 + 2.000.000) / 2; hari ini tak ikut
@@ -121,13 +121,13 @@ describe("rata-rata murni & sorotan bulan", () => {
 });
 
 describe("tingkat performa (lima tingkat, 29 Nov 2026)", () => {
-  test("ambang dibaca pada angka yang dibulatkan", () => {
-    expect(tingkatDari(59.4).label).toBe("Buruk");
-    expect(tingkatDari(59.5).label).toBe("Lumayan"); // tampil 60%
-    expect(tingkatDari(74.4).label).toBe("Lumayan");
-    expect(tingkatDari(74.5).label).toBe("Baik"); // tampil 75%
-    expect(tingkatDari(85.4).label).toBe("Baik");
-    expect(tingkatDari(85.6).label).toBe("Istimewa"); // tampil 86% = kena target
+  test("ambang dibaca pada angka yang dibulatkan (kelipatan 10)", () => {
+    expect(tingkatDari(69.4).label).toBe("Buruk");
+    expect(tingkatDari(69.5).label).toBe("Lumayan"); // tampil 70%
+    expect(tingkatDari(79.4).label).toBe("Lumayan");
+    expect(tingkatDari(79.5).label).toBe("Baik"); // tampil 80%
+    expect(tingkatDari(89.4).label).toBe("Baik");
+    expect(tingkatDari(89.6).label).toBe("Istimewa"); // tampil 90% = kena target
     expect(tingkatDari(99.4).label).toBe("Istimewa");
     expect(tingkatDari(99.5).label).toBe("Sempurna"); // tampil 100%
     expect(tingkatDari(135).label).toBe("Sempurna"); // > 100% tetap Sempurna
@@ -137,10 +137,10 @@ describe("tingkat performa (lima tingkat, 29 Nov 2026)", () => {
   test("legenda lima tingkat, tertinggi dulu", () => {
     expect(LEGENDA_TINGKAT.map((t) => `${t.label} ${t.rentang}`)).toEqual([
       "Sempurna ≥100%",
-      "Istimewa 86–99%",
-      "Baik 75–85%",
-      "Lumayan 60–74%",
-      "Buruk ≤59%",
+      "Istimewa 90–99%",
+      "Baik 80–89%",
+      "Lumayan 70–79%",
+      "Buruk ≤69%",
     ]);
   });
 });

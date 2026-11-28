@@ -12,7 +12,7 @@ import { HURUF, RUANG, TEBAL, WARNA } from "@/tema";
  *   Tagihan Murni Rp 1.000.000 [100%] dari Patokan Rp 1.000.000
  *
  * Rumus aturan-usaha N1 (sama dengan layar Performa). Nominal murni & kapsul persen berwarna
- * tingkatnya (Sempurna terakota, Istimewa hijau, Baik biru, Lumayan ungu, Buruk merah —
+ * tingkatnya (Sempurna hijau, Istimewa biru, Baik ungu, Lumayan amber, Buruk merah —
  * `KapsulTingkat`);
  * patokan netral. Tulisan tidak tebal tetapi jelas (12 pt, sedang). Patokan belum ada
  * (potret kemarin belum ditulis) → persen "—" & patokan "—".

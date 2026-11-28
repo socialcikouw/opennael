@@ -2,10 +2,11 @@ import { WARNA } from "@/tema";
 import type { KunciTingkat } from "./tingkat";
 
 /**
- * Warna tiap tingkat performa (keputusan pemilik 29 Nov 2026): Sempurna terakota, Istimewa
- * hijau — keduanya kapsul PEKAT; Baik biru, Lumayan ungu, Buruk merah — kapsul lembut.
- * Terakota di sini pengecualian sadar dari aturan "terakota = merek & aksi": kapsulnya coral
- * bertulisan GELAP (bukan tombol: tanpa ikon, kecil, di samping angka). Tanpa ikon centang.
+ * Warna tiap tingkat performa (keputusan pemilik 29 Nov 2026): Sempurna hijau, Istimewa biru,
+ * Baik ungu, Lumayan amber, Buruk merah — tanpa terakota (merek tetap untuk aksi). KEPEKATAN
+ * menonjolkan kedua ujung: Sempurna, Istimewa & Buruk kapsul PEKAT bertulisan putih; Baik &
+ * Lumayan lembut. Biru (Istimewa) & ungu (Baik) bersebelahan tetap terbedakan: pekat vs lembut.
+ * Tanpa ikon.
  *   `isi`     batang grafik, cincin, titik legenda;
  *   `lembut`  latar kartu (semburat);
  *   `teks`    tulisan/nominal di atas `lembut` atau alas biasa;
@@ -17,16 +18,16 @@ export const WARNA_TINGKAT: Record<
   { isi: string; lembut: string; teks: string; kapsul: { latar: string; teks: string } }
 > = {
   sempurna: {
-    isi: WARNA.utamaIsi,
-    lembut: WARNA.utamaLembut,
-    teks: WARNA.utama,
-    kapsul: { latar: WARNA.utamaIsi, teks: WARNA.teksAtasUtama },
-  },
-  istimewa: {
     isi: WARNA.sukses,
     lembut: WARNA.suksesLembut,
     teks: WARNA.sukses,
     kapsul: { latar: WARNA.sukses, teks: WARNA.teksAtasSukses },
+  },
+  istimewa: {
+    isi: WARNA.tingkatIstimewaIsi,
+    lembut: WARNA.tingkatIstimewaLatar,
+    teks: WARNA.tingkatIstimewaTeks,
+    kapsul: { latar: WARNA.tingkatIstimewaIsi, teks: WARNA.tingkatIstimewaTeksAtas },
   },
   baik: {
     isi: WARNA.tingkatBaikIsi,
@@ -35,16 +36,16 @@ export const WARNA_TINGKAT: Record<
     kapsul: { latar: WARNA.tingkatBaikLembut, teks: WARNA.tingkatBaikTeks },
   },
   lumayan: {
-    isi: WARNA.tingkatLumayanIsi,
-    lembut: WARNA.tingkatLumayanLatar,
-    teks: WARNA.tingkatLumayanTeks,
-    kapsul: { latar: WARNA.tingkatLumayanLembut, teks: WARNA.tingkatLumayanTeks },
+    isi: WARNA.waspada,
+    lembut: WARNA.waspadaLembut,
+    teks: WARNA.waspada,
+    kapsul: { latar: WARNA.waspadaMuda, teks: WARNA.waspadaTua },
   },
   buruk: {
     isi: WARNA.bahaya,
     lembut: WARNA.bahayaLembut,
     teks: WARNA.bahayaTeks,
-    kapsul: { latar: WARNA.bahayaMuda, teks: WARNA.bahayaTua },
+    kapsul: { latar: WARNA.bahaya, teks: WARNA.teksAtasBahaya },
   },
   kosong: {
     isi: WARNA.garisTegas,

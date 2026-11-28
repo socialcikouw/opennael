@@ -14,7 +14,7 @@ const teksTitik = (t: TitikPerforma | null) =>
 
 /**
  * GRAFIK PER HARI TAGIH (rupa aplikasi lama): satu batang per hari tagih, diwarnai tingkatnya
- * (hari ini diredupkan — belum selesai); sorotan Terbaik · Terendah · Hari ≥ 86% (kena target); legenda
+ * (hari ini diredupkan — belum selesai); sorotan Terbaik · Terendah · Hari ≥ 90% (kena target); legenda
  * lima tingkat.
  */
 export function KartuGrafik({ p, kosong }: { p: RingkasPerforma; kosong: string }) {
