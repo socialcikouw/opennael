@@ -7,6 +7,7 @@ import type { Aktor } from "../../../platform/http/aktor";
 import { bentrok, dilarang, galatPostgres, tidakSah } from "../../../platform/http/galat";
 import { aturPekanKerjaAwal, bukaKantor } from "../../kantor";
 import { aturTarifAwal } from "../../penggajian";
+import { buatPenjagaPerangkat } from "./penjaga-perangkat";
 import { cocokSandi, hashSandi, samakanWaktu } from "./sandi";
 import { AKSES_BERLAKU_DETIK, buatTokenAkses, buatTokenSegar, SESI_BERLAKU_MS } from "./token";
 
@@ -24,6 +25,9 @@ export interface AuthDeps {
 
 const KREDENSIAL_SALAH = () => tidakSah("KREDENSIAL_SALAH", "Nomor HP atau kata sandi salah");
 const TOKEN_TIDAK_SAH = () => tidakSah("SESI_TIDAK_SAH", "Sesi tidak berlaku — silakan masuk lagi");
+/** HP karyawan tak bisa keluar sendiri — hanya bos yang memutus (29 Nov 2026). */
+export const hanyaBosMemutus = () =>
+  dilarang("HANYA_BOS_MEMUTUS", "HP karyawan hanya bisa diputus oleh bos");
 
 /** Bandingkan kode registrasi tanpa membocorkan panjang/isinya lewat waktu. */
 function kodeCocok(diberikan: string, seharusnya: string): boolean {
@@ -36,6 +40,7 @@ export function buatLayananAuth(deps: AuthDeps) {
   const akses = buatTokenAkses(deps.jwtRahasia);
   const segar = buatTokenSegar(deps.sesiRahasia);
   const sekarang = deps.sekarang ?? (() => new Date());
+  const penjaga = buatPenjagaPerangkat(deps.db, sekarang);
 
   async function profil(db: Db, penggunaId: string): Promise<Profil> {
     const [baris] = await db
@@ -229,21 +234,42 @@ export function buatLayananAuth(deps: AuthDeps) {
         return { galat: false as const, aktor, putaran };
       });
       // Pemutusan sudah tersimpan (transaksi selesai) sebelum galat dilempar.
-      if (hasil.galat) throw TOKEN_TIDAK_SAH();
+      if (hasil.galat) {
+        penjaga.lupakan();
+        throw TOKEN_TIDAK_SAH();
+      }
       return token(hasil.aktor, hasil.putaran);
     },
 
-    /** Memutus perangkat yang sedang dipakai. */
+    /**
+     * Memutus perangkat yang sedang dipakai — HANYA BOS (29 Nov 2026): HP karyawan hanya bisa
+     * dilepas bos lewat daftar perangkat.
+     */
     async keluar(a: Aktor): Promise<void> {
+      if (a.peran !== "bos") throw hanyaBosMemutus();
       await deps.db
         .update(perangkat)
         .set({ diputusAt: sekarang(), diputusOleh: a.penggunaId, alasanPutus: "keluar" })
         .where(and(eq(perangkat.id, a.perangkatId), isNull(perangkat.diputusAt)));
+      penjaga.lupakan();
     },
 
     saya: (a: Aktor) => profil(deps.db, a.penggunaId),
 
-    periksaTokenAkses: (tokenAkses: string) => akses.periksa(tokenAkses),
+    /**
+     * Tanda tangan & umur JWT, lalu PENJAGA PERANGKAT: perangkat yang sudah diputus ditolak
+     * seketika walau token aksesnya belum habis.
+     */
+    async periksaTokenAkses(tokenAkses: string): Promise<Aktor> {
+      const a = await akses.periksa(tokenAkses);
+      if (!(await penjaga.masihTertaut(a.perangkatId))) {
+        throw tidakSah("PERANGKAT_DIPUTUS", "HP ini sudah tidak tertaut");
+      }
+      return a;
+    },
+
+    /** Dipanggil modul lain sesudah memutus perangkat (putus, nonaktifkan, tautan baru). */
+    lupakanPerangkat: () => penjaga.lupakan(),
 
     /** Catat perangkat baru & buka sesinya — dipakai penautan QR. */
     bukaSesi: mulaiSesi,

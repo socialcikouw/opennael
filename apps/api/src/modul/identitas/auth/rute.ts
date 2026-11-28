@@ -1,5 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
+  detakSchema,
   loginSchema,
   profilSchema,
   refreshSchema,
@@ -69,7 +70,19 @@ const keluar = createRoute({
   security: aman,
   responses: {
     204: { description: "Perangkat diputus" },
-    ...jawabanGalat([401, "Belum masuk"]),
+    ...jawabanGalat([401, "Belum masuk"], [403, "Hanya bos"]),
+  },
+});
+
+const detak = createRoute({
+  method: "get",
+  path: "/auth/detak",
+  tags: ["auth"],
+  summary: "Masih tertaut? — HP memanggilnya berkala; 401 bila perangkat sudah diputus",
+  security: aman,
+  responses: {
+    200: { description: "Masih tertaut", ...json(detakSchema) },
+    ...jawabanGalat([401, "Perangkat diputus / belum masuk"]),
   },
 });
 
@@ -98,6 +111,7 @@ export function ruteAuth(
   router.use("/auth/login", pembatasLoginPerNomor(opsi.batas));
   router.use("/auth/keluar", masuk);
   router.use("/auth/me", masuk);
+  router.use("/auth/detak", masuk);
   return router
     .openapi(register, async (c) => c.json(await auth.registrasi(c.req.valid("json")), 201))
     .openapi(login, async (c) => c.json(await auth.login(c.req.valid("json")), 200))
@@ -106,5 +120,6 @@ export function ruteAuth(
       await auth.keluar(c.get("aktor"));
       return c.body(null, 204);
     })
-    .openapi(saya, async (c) => c.json(await auth.saya(c.get("aktor")), 200));
+    .openapi(saya, async (c) => c.json(await auth.saya(c.get("aktor")), 200))
+    .openapi(detak, (c) => c.json({ aktif: true as const }, 200));
 }

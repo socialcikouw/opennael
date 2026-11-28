@@ -123,11 +123,19 @@ export function buatApp(deps: AppDeps) {
   const gaji = buatLayananGajiIdempoten({ db: deps.db, sekarang });
   const pembatalan = buatLayananPembatalanIdempoten({ db: deps.db, sekarang });
   const pemutihan = buatLayananPemutihan({ db: deps.db, sekarang });
-  const penggunaKantor = buatLayananPengguna({ db: deps.db, sekarang });
+  const penggunaKantor = buatLayananPengguna({
+    db: deps.db,
+    sekarang,
+    lupakanPerangkat: auth.lupakanPerangkat,
+  });
   const nasabahKantor = buatLayananNasabah({ db: deps.db });
   const pinjamanKantor = buatLayananPinjaman({ db: deps.db, sekarang });
   const kampung = buatLayananWilayah({ db: deps.db, sekarang });
-  const perangkatMasuk = buatLayananPerangkat({ db: deps.db, sekarang });
+  const perangkatMasuk = buatLayananPerangkat({
+    db: deps.db,
+    sekarang,
+    lupakanPerangkat: auth.lupakanPerangkat,
+  });
   const peristiwa = buatLayananPeristiwaIdempoten({
     ...gerbang,
     nasabah: nasabahKantor,

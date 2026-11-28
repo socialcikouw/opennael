@@ -8,14 +8,16 @@ import { bentrok, dilarang, tidakDitemukan } from "../../../platform/http/galat"
 
 /**
  * PERANGKAT YANG MASUK — daftar (bos: seluruh kantor, peran lain: miliknya)
- * dan memutus satu perangkat. Milik sendiri → alasan `keluar`; bos memutus
- * perangkat orang lain → `diputus`. Token akses yang sudah terbit habis
- * dengan sendirinya (≤ 15 menit); token segarnya langsung ditolak.
+ * dan memutus satu perangkat (HANYA BOS, 29 Nov 2026). Milik sendiri → alasan `keluar`;
+ * perangkat karyawan → `diputus`. Berlaku seketika: penjaga perangkat menolak permintaan
+ * berikutnya walau token aksesnya belum habis.
  * Docs: schema-perangkat.md.
  */
 export interface PerangkatDeps {
   db: Db;
   sekarang?: () => Date;
+  /** Penjaga perangkat: lupakan hasil "tertaut" sesudah memutus (berlaku seketika). */
+  lupakanPerangkat?: () => void;
 }
 
 const pemutus = alias(pengguna, "pemutus");
@@ -79,9 +81,15 @@ export function buatLayananPerangkat(deps: PerangkatDeps) {
       );
     },
 
-    /** Putus satu perangkat — milik sendiri (`keluar`) atau, bos, perangkat lain (`diputus`). */
+    /**
+     * Putus satu perangkat — HANYA BOS (29 Nov 2026): milik sendiri (`keluar`) atau perangkat
+     * karyawan (`diputus`). Berlaku seketika lewat penjaga perangkat.
+     */
     async putus(aktor: Aktor, id: string) {
-      return deps.db.transaction(async (tx) => {
+      if (aktor.peran !== "bos") {
+        throw dilarang("HANYA_BOS_MEMUTUS", "HP karyawan hanya bisa diputus oleh bos");
+      }
+      const hasil = await deps.db.transaction(async (tx) => {
         const [p] = await tx
           .select({ penggunaId: perangkat.penggunaId, diputusAt: perangkat.diputusAt })
           .from(perangkat)
@@ -89,9 +97,6 @@ export function buatLayananPerangkat(deps: PerangkatDeps) {
           .for("update");
         if (!p) throw tidakDitemukan("PERANGKAT_TIDAK_DITEMUKAN", "Perangkat tidak ditemukan");
         const milikSendiri = p.penggunaId === aktor.penggunaId;
-        if (!milikSendiri && aktor.peran !== "bos") {
-          throw dilarang("BUKAN_MILIK_ANDA", "Anda hanya bisa memutus perangkat Anda sendiri");
-        }
         if (p.diputusAt) {
           throw bentrok("PERANGKAT_SUDAH_DIPUTUS", "Perangkat ini sudah tidak tertaut");
         }
@@ -105,6 +110,8 @@ export function buatLayananPerangkat(deps: PerangkatDeps) {
           .where(eq(perangkat.id, id));
         return { id, alasan: milikSendiri ? ("keluar" as const) : ("diputus" as const) };
       });
+      deps.lupakanPerangkat?.();
+      return hasil;
     },
   };
 }

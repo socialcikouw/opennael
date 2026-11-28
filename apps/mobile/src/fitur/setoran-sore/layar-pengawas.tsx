@@ -2,7 +2,7 @@ import { rupiah, tampilNama } from "@opennael/format";
 import { type Href, router } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
-import { KepalaPeran, TombolKeluar } from "@/fitur/akun";
+import { KepalaPeran } from "@/fitur/akun";
 import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { g } from "@/komponen/ui/gaya-bersama";
 import { Ikon } from "@/komponen/ui/ikon";
@@ -61,7 +61,6 @@ export function LayarPengawas() {
           <BarisHari key={h.id} h={h} />
         ))}
       </View>
-      <TombolKeluar />
     </ScrollView>
   );
 }

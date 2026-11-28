@@ -16,6 +16,8 @@ import { catatRiwayat } from "../../../platform/riwayat";
 export interface PenggunaDeps {
   db: Db;
   sekarang?: () => Date;
+  /** Penjaga perangkat: lupakan hasil "tertaut" sesudah menonaktifkan (HP-nya berhenti seketika). */
+  lupakanPerangkat?: () => void;
 }
 
 const kolom = {
@@ -130,7 +132,7 @@ export function buatLayananPengguna(deps: PenggunaDeps) {
           "Bos tidak bisa menonaktifkan dirinya sendiri",
         );
       }
-      return deps.db.transaction(async (tx) => {
+      const hasil = await deps.db.transaction(async (tx) => {
         const [p] = await tx
           .select({ peran: pengguna.peran, dinonaktifkanAt: pengguna.dinonaktifkanAt })
           .from(pengguna)
@@ -178,6 +180,8 @@ export function buatLayananPengguna(deps: PenggunaDeps) {
         });
         return keJawaban(await satu(tx, aktor, id));
       });
+      deps.lupakanPerangkat?.();
+      return hasil;
     },
 
     /** Aktifkan kembali (bos) — perangkat harus ditautkan ulang. */

@@ -79,3 +79,6 @@ export type Profil = z.infer<typeof profilSchema>;
 /** Jawaban registrasi & login: token + profil. */
 export const sesiSchema = tokenSchema.extend({ pengguna: profilSchema });
 export type Sesi = z.infer<typeof sesiSchema>;
+
+/** `GET /auth/detak` — perangkat masih tertaut (diputus = 401). HP memanggilnya berkala. */
+export const detakSchema = z.object({ aktif: z.literal(true) });

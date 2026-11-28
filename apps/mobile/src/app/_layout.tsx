@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { muatPengaturanHp } from "@/fitur/akun";
 import { getar } from "@/komponen/ui/getar";
+import { useDetakTautan } from "@/lib/detak-tautan";
 import { sesi, useSesi } from "@/lib/sesi";
 import { WARNA } from "@/tema";
 
@@ -49,6 +50,8 @@ export default function TataLetakAkar() {
  */
 function Kerangka() {
   const s = useSesi();
+  // HP yang diputus bos langsung keluar ke layar tautkan, walau sedang diam (detak 10 detik).
+  useDetakTautan(s);
   const peran = s?.pengguna.peran;
   return (
     <>

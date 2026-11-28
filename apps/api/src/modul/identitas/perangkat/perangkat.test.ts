@@ -3,8 +3,8 @@ import type { Sesi } from "@opennael/contracts";
 import { dalamTransaksi, type Jawaban, siapkanKantor, URL_DB } from "../../../uji/bantu";
 
 /**
- * Perangkat yang masuk: daftar menurut peran, riwayat (bos), memutus milik
- * sendiri (`keluar`) dan milik orang lain (bos, `diputus`). Semua di SATU
+ * Perangkat yang masuk: daftar menurut peran, riwayat (bos), memutus — hanya bos: milik
+ * sendiri (`keluar`) dan milik karyawan (`diputus`), berlaku seketika. Semua di SATU
  * transaksi yang dibatalkan.
  */
 describe.skipIf(!URL_DB)("perangkat", () => {
@@ -35,13 +35,24 @@ describe.skipIf(!URL_DB)("perangkat", () => {
       const hpAndi = milikAndi.isi[0].id as string;
       expect((await kirim("/auth/perangkat?termasukDiputus=true", { token: k })).status).toBe(403);
 
-      // Kolektor tak boleh memutus perangkat orang lain.
+      // Hanya bos yang memutus (29 Nov 2026): kolektor tak bisa memutus HP orang lain, HP-nya
+      // sendiri, maupun keluar.
       const putus = (perangkatId: string, token: string) =>
         kirim(`/auth/perangkat/${perangkatId}`, { metode: "DELETE", token });
-      expect((await putus(ini.id, k)).isi.kode).toBe("BUKAN_MILIK_ANDA");
+      expect((await putus(ini.id, k)).isi.kode).toBe("HANYA_BOS_MEMUTUS");
+      expect((await putus(hpAndi, k)).isi.kode).toBe("HANYA_BOS_MEMUTUS");
+      expect((await kirim("/auth/keluar", { metode: "POST", token: k })).isi.kode).toBe(
+        "HANYA_BOS_MEMUTUS",
+      );
+      // Masih tertaut: detak & aktivitas jalan (hasil "tertaut" kini diingat penjaga).
+      expect((await kirim("/auth/detak", { token: k })).isi).toEqual({ aktif: true });
 
-      // Bos memutus HP Andi → `diputus`; token segar Andi langsung ditolak.
+      // Bos memutus HP Andi → `diputus`; berlaku SEKETIKA: token akses Andi yang belum habis
+      // pun ditolak (penjaga perangkat), token segarnya juga.
       expect((await putus(hpAndi, b)).isi).toEqual({ id: hpAndi, alasan: "diputus" });
+      expect((await kirim("/auth/detak", { token: k })).status).toBe(401);
+      expect((await kirim("/auth/me", { token: k })).status).toBe(401);
+      expect((await kirim("/lapangan/tagihan", { token: k })).status).toBe(401);
       expect((await kirim("/auth/refresh", { isi: { tokenSegar: andi.tokenSegar } })).status).toBe(
         401,
       );

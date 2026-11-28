@@ -107,7 +107,7 @@ export function DialogPerangkat({ orang, tutup }: { orang: Karyawan; tutup: () =
           keterangan={
             orang.peran === "bos"
               ? "Browser itu harus masuk lagi dengan nomor HP dan kata sandi."
-              : "HP itu harus ditautkan ulang lewat QR. Yang sedang terbuka tetap tersambung paling lama 15 menit."
+              : "HP itu langsung keluar ke layar tautkan dan semua aktivitasnya ditolak seketika. Untuk memakainya lagi, tautkan ulang lewat QR."
           }
           buka
           ubahBuka={(b) => !b && setPutus(null)}

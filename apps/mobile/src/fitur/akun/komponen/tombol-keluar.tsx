@@ -5,7 +5,10 @@ import { Tombol } from "@/komponen/ui/tombol";
 import { api } from "@/lib/api";
 import { sesi } from "@/lib/sesi";
 
-/** Keluar dari HP ini — diputus di server bila terjangkau; sesi di HP tetap dihapus walau tidak. */
+/**
+ * Keluar dari HP ini — HANYA BOS (beranda bos lama di HP); HP karyawan tak bisa keluar sendiri
+ * (29 Nov 2026). Diputus di server bila terjangkau; sesi di HP tetap dihapus walau tidak.
+ */
 export function TombolKeluar() {
   const [jalan, setJalan] = useState(false);
   const keluar = async () => {

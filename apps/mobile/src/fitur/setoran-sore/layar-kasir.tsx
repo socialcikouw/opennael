@@ -2,7 +2,7 @@ import { rupiah, tampilKeterangan, tampilNama } from "@opennael/format";
 import { router } from "expo-router";
 import { useCallback } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
-import { KepalaPeran, TombolKeluar } from "@/fitur/akun";
+import { KepalaPeran } from "@/fitur/akun";
 import { g } from "@/komponen/ui/gaya-bersama";
 import { Ikon } from "@/komponen/ui/ikon";
 import { PesanGalat } from "@/komponen/ui/isian";
@@ -76,7 +76,6 @@ export function LayarKasir() {
           ))}
         </>
       ) : null}
-      <TombolKeluar />
     </ScrollView>
   );
 }

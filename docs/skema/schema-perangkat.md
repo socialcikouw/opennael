@@ -39,7 +39,7 @@ Tidak ada `diubah_at`: satu-satunya perubahan rutin (refresh) sudah tercatat di
 
 | Nilai | Kapan | `diputus_oleh` |
 |---|---|---|
-| `keluar` | pengguna menekan "Keluar" | pengguna itu sendiri |
+| `keluar` | bos menekan "Keluar" (hanya bos — HP karyawan tak bisa keluar sendiri, 29 Nov 2026) | bos itu sendiri |
 | `diputus` | bos memutus perangkat itu | bos |
 | `ganti_sandi` | bos mengganti kata sandinya → semua sesinya diputus | bos |
 | `tautan_baru` | akun ditautkan ke perangkat baru → perangkat lama diputus | bos yang menyetujui |
@@ -87,8 +87,9 @@ Tidak ada `diubah_at`: satu-satunya perubahan rutin (refresh) sudah tercatat di
 | Metode & jalur | Peran | Isi |
 |---|---|---|
 | `GET /auth/perangkat` | semua | Bos: perangkat aktif seluruh kantor. Peran lain: perangkat aktif miliknya. `?termasukDiputus=true` (bos): riwayat juga. Tiap baris: `{ id, pengguna: { id, nama, peran }, nama, platform, terakhirAktifAt, kedaluwarsaAt, dibuatAt, sedangDipakai, diputus: { at, oleh, alasan } \| null }`, urut terakhir aktif. |
-| `DELETE /auth/perangkat/:id` | bos (perangkat mana pun di kantornya); pengguna (miliknya sendiri) | Alasan `keluar` bila milik sendiri, selain itu `diputus` (bos). Perangkat orang lain bagi selain bos → 403; sudah diputus → `PERANGKAT_SUDAH_DIPUTUS` (409). Token akses yang sudah terbit tetap berlaku sampai habis (≤ 15 menit); token segarnya langsung ditolak. |
-| `POST /auth/keluar` | semua | Memutus perangkat yang sedang dipakai, alasan `keluar`. |
+| `DELETE /auth/perangkat/:id` | bos | Alasan `keluar` bila milik sendiri, selain itu `diputus`. Selain bos → `HANYA_BOS_MEMUTUS` (403) — termasuk HP miliknya sendiri (29 Nov 2026: karyawan tak bisa keluar; hanya bos yang memutus). Sudah diputus → `PERANGKAT_SUDAH_DIPUTUS` (409). **Berlaku seketika**: permintaan berikutnya dari perangkat itu — token akses yang belum habis sekalipun — ditolak 401 (lihat *Penjaga perangkat*). |
+| `POST /auth/keluar` | bos | Memutus perangkat yang sedang dipakai, alasan `keluar`. Selain bos → `HANYA_BOS_MEMUTUS` (403). |
+| `GET /auth/detak` | semua | `{ aktif: true }` bila perangkat ini masih tertaut, 401 bila sudah diputus. Dipanggil HP tiap 10 detik selama aplikasi terbuka & tiap kali kembali dibuka, supaya HP yang diputus langsung keluar ke layar tautkan walau sedang diam. |
 | `POST /auth/refresh` | — | Rotasi token perangkat. |
 
 ## Service / logika nantinya
@@ -102,6 +103,13 @@ Tidak ada `diubah_at`: satu-satunya perubahan rutin (refresh) sudah tercatat di
   `kedaluwarsa`.
 - **Putus massal** (`tautan_baru`, `ganti_sandi`, `dinonaktifkan`) di
   transaksi yang sama dengan penyebabnya, lewat index parsial per pengguna.
+- **Penjaga perangkat** (29 Nov 2026): setiap permintaan bertoken akses juga
+  memastikan perangkatnya masih tertaut (belum diputus, belum kedaluwarsa,
+  penggunanya aktif) — bukan hanya tanda tangan JWT. Hasil "masih tertaut"
+  diingat paling lama 10 detik per perangkat (satu proses, tanpa Redis) dan
+  **dilupakan seketika** setiap kali perangkat diputus (putus, keluar,
+  nonaktifkan, tautan baru, pakai ulang), jadi pemutusan berlaku pada
+  permintaan berikutnya, bukan sesudah token akses habis (≤ 15 menit).
 - **Bos memutus** hanya perangkat di kantornya (`WHERE kantor_id = $kantor`).
 
 ## Catatan migrasi (tidak dijalankan di sesi desain)

@@ -28,7 +28,7 @@ type InfoPerangkat = {
 
 export interface TautanDeps {
   db: Db;
-  auth: Pick<LayananAuth, "bukaSesi">;
+  auth: Pick<LayananAuth, "bukaSesi" | "lupakanPerangkat">;
   sekarang?: () => Date;
 }
 
@@ -178,7 +178,7 @@ export function buatLayananTautan(deps: TautanDeps) {
     /** HP peminta bertanya berulang; sesudah disetujui menukar kunci klaim dengan sesi, sekali. */
     async klaim(id: string, klaim: string): Promise<HasilKlaim> {
       const kini = sekarang();
-      return deps.db.transaction(async (tx) => {
+      const hasil = await deps.db.transaction(async (tx) => {
         const [t] = await tx.select().from(tautan).where(eq(tautan.id, id)).for("update").limit(1);
         // Id asing dan kunci salah dijawab sama — tak membocorkan id mana yang ada.
         if (!t || !klaimCocok(klaim, t.hashKlaim)) throw TAUTAN_TIDAK_DITEMUKAN();
@@ -213,6 +213,8 @@ export function buatLayananTautan(deps: TautanDeps) {
         if (dipakai.length === 0) throw bentrok("TAUTAN_SUDAH_DIPAKAI", "Tautan ini sudah dipakai");
         return { status: "tertaut" as const, ...sesi };
       });
+      deps.auth.lupakanPerangkat();
+      return hasil;
     },
   };
 }

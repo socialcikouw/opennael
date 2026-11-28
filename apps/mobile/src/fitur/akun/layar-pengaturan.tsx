@@ -4,13 +4,12 @@ import { g } from "@/komponen/ui/gaya-bersama";
 import { infoPerangkat, versiAplikasi } from "@/platform/perangkat";
 import { RUANG, WARNA } from "@/tema";
 import { BarisAkun, DaftarAkun } from "./komponen/baris-akun";
-import { TombolKeluar } from "./komponen/tombol-keluar";
 import { useGetar } from "./pengaturan";
 
 /**
  * PENGATURAN (tab kedua Mode Akun) — Getar (nyala/mati, disimpan di HP, berlaku seketika),
  * Perangkat Ini (nama & sistem HP yang tertaut), Tentang OpenNael (versi & pembaruan yang
- * sedang jalan), lalu Keluar dari HP ini di kotak terpisah.
+ * sedang jalan). Tanpa tombol keluar (29 Nov 2026): HP karyawan hanya bisa dilepas bos.
  */
 export function LayarPengaturan() {
   const ruangTab = useRuangTab();
@@ -45,9 +44,9 @@ export function LayarPengaturan() {
 
       <View style={g.bagian}>
         <Text style={g.teksRedup}>
-          HP ini tertaut ke akun Anda. Sesudah keluar, bos perlu menautkan HP ini lagi.
+          HP ini tertaut ke akun Anda. Hanya bos yang bisa melepas tautannya; sesudah dilepas, HP
+          ini langsung kembali ke layar tautkan.
         </Text>
-        <TombolKeluar />
       </View>
     </ScrollView>
   );
