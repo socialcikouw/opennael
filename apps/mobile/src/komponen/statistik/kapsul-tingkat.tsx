@@ -5,7 +5,7 @@ import { WARNA_TINGKAT } from "./warna-tingkat";
 
 /**
  * KAPSUL TINGKAT — satu rupa untuk label tingkat ("Sempurna") atau persen ("100%") di semua layar
- * (Performa & baris Tagihan Murni). Sempurna, Istimewa & Buruk PEKAT; Baik & Lumayan lembut. Tanpa ikon
+ * (Performa & baris Tagihan Murni). Sempurna, Istimewa & Buruk PEKAT; Baik lembut; Lumayan kuning. Tanpa ikon
  * (keputusan pemilik 29 Nov 2026) — label/persen selalu tercetak di dalamnya.
  */
 export function KapsulTingkat(props: {

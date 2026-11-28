@@ -3,10 +3,9 @@ import type { KunciTingkat } from "./tingkat";
 
 /**
  * Warna tiap tingkat performa (keputusan pemilik 29 Nov 2026): Sempurna hijau, Istimewa biru,
- * Baik ungu, Lumayan amber, Buruk merah — tanpa terakota (merek tetap untuk aksi). KEPEKATAN
- * menonjolkan kedua ujung: Sempurna, Istimewa & Buruk kapsul PEKAT bertulisan putih; Baik &
- * Lumayan lembut. Biru (Istimewa) & ungu (Baik) bersebelahan tetap terbedakan: pekat vs lembut.
- * Tanpa ikon.
+ * Baik toska, Lumayan kuning, Buruk merah — tanpa terakota (merek tetap untuk aksi); ungu &
+ * amber dibuang karena mirip biru & merah. Sempurna, Istimewa & Buruk kapsul PEKAT bertulisan
+ * putih; Baik lembut; Lumayan kuning cerah bertulisan coklat tua. Tanpa ikon.
  *   `isi`     batang grafik, cincin, titik legenda;
  *   `lembut`  latar kartu (semburat);
  *   `teks`    tulisan/nominal di atas `lembut` atau alas biasa;
@@ -36,10 +35,10 @@ export const WARNA_TINGKAT: Record<
     kapsul: { latar: WARNA.tingkatBaikLembut, teks: WARNA.tingkatBaikTeks },
   },
   lumayan: {
-    isi: WARNA.waspada,
-    lembut: WARNA.waspadaLembut,
-    teks: WARNA.waspada,
-    kapsul: { latar: WARNA.waspadaMuda, teks: WARNA.waspadaTua },
+    isi: WARNA.tingkatLumayanIsi,
+    lembut: WARNA.tingkatLumayanLatar,
+    teks: WARNA.tingkatLumayanTeks,
+    kapsul: { latar: WARNA.tingkatLumayanKapsul, teks: WARNA.tingkatLumayanTeksAtas },
   },
   buruk: {
     isi: WARNA.bahaya,

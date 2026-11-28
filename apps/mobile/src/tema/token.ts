@@ -21,7 +21,7 @@ import { PALET } from "./palet";
  * Penjelasan lengkap & pembagian lapis: docs/tema.md.
  */
 
-const { kertas, terakota, emerald, red, amber, blue, violet, mutlak, tirai } = PALET;
+const { kertas, terakota, emerald, red, amber, blue, teal, yellow, mutlak, tirai } = PALET;
 
 /**
  * Warna semantik. Kelompok: latar & permukaan · isi netral · garis · teks · aksi (utama) ·
@@ -74,19 +74,26 @@ export const WARNA = {
   suksesGaris: emerald[200],
 
   /**
-   * Tingkat performa Istimewa (biru) & Baik (ungu) — dua warna yang HANYA dipakai tingkat
-   * performa (keputusan pemilik 29 Nov 2026), tak punya arti lain di aplikasi. `Isi` = batang,
-   * cincin & kapsul pekat; `TeksAtas` = tulisan di atas isi; `Lembut` = kapsul lembut; `Latar` =
-   * semburat kartu; `Teks` = tulisan di atas lembut / latar / alas biasa.
+   * Tingkat performa Istimewa (biru), Baik (toska) & Lumayan (kuning) — warna yang HANYA dipakai
+   * tingkat performa (keputusan pemilik 29 Nov 2026), tak punya arti lain di aplikasi. `Isi` =
+   * batang & cincin (Istimewa juga kapsul pekat); `TeksAtas` = tulisan di atas isi/kapsul;
+   * `Lembut` = kapsul lembut; `Latar` = semburat kartu; `Teks` = tulisan di atas lembut / latar /
+   * alas biasa. Kuning: kapsul kuning cerah bertulisan coklat tua (kuning pucat tampak putih
+   * di bawah matahari).
    */
   tingkatIstimewaIsi: blue[700],
   tingkatIstimewaTeksAtas: mutlak.putih,
   tingkatIstimewaLatar: blue[50],
   tingkatIstimewaTeks: blue[800],
-  tingkatBaikIsi: violet[600],
-  tingkatBaikLembut: violet[100],
-  tingkatBaikLatar: violet[50],
-  tingkatBaikTeks: violet[800],
+  tingkatBaikIsi: teal[600],
+  tingkatBaikLembut: teal[100],
+  tingkatBaikLatar: teal[50],
+  tingkatBaikTeks: teal[800],
+  tingkatLumayanIsi: yellow[500],
+  tingkatLumayanKapsul: yellow[400],
+  tingkatLumayanTeksAtas: yellow[900],
+  tingkatLumayanLatar: yellow[50],
+  tingkatLumayanTeks: yellow[800],
 
   /** Teks & ikon merah (galat, libur, belum boleh). */
   bahaya: red[700],

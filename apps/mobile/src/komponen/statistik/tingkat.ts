@@ -7,8 +7,8 @@
  *
  *   ≥ 100   Sempurna  — hijau (pekat)
  *   90–99   Istimewa  — biru (pekat)
- *   80–89   Baik      — ungu
- *   70–79   Lumayan   — amber
+ *   80–89   Baik      — toska
+ *   70–79   Lumayan   — kuning
  *   ≤ 69    Buruk     — merah (pekat)
  *   null    Belum Ada — belum ada patokan / bukan hari tagih
  */
