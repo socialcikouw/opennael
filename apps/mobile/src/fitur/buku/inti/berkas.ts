@@ -1,13 +1,19 @@
 import type { KartuPinjaman, Peristiwa } from "@opennael/contracts";
 import { geserTanggal, hariPekanDari, selisihHari } from "@opennael/domain";
-import { namaBulan, rupiah, tanggalBertahun } from "@opennael/format";
+import {
+  LABEL_JENIS,
+  namaBulan,
+  tampilKampung,
+  tampilNama,
+  tanggalBertahun,
+} from "@opennael/format";
 
 /**
  * BERKAS NASABAH (Buku › nasabah, 29 Nov 2026; rupa Buku v2 aplikasi lama) — riwayat semua
- * pinjaman satu nasabah sebagai KARUSEL kartu, terbaru di kiri. Tiap kartu: ke-N, jenis &
- * pokok, lencana status, rentang akad → selesai/sekarang, kemajuan angsuran, GRID SETORAN
- * SEUMUR PINJAMAN (Senin–Sabtu × pekan, berlabel bulan), lalu Pokok · Angsuran · Kembali ·
- * Saldo. Data satu bacaan `GET /nasabah/:id/buku` + kalender kantor per bulan. PURE.
+ * pinjaman satu nasabah sebagai KARUSEL kartu, terbaru di kiri. Tiap kartu bersusunan kartu
+ * Kerja (29 Nov 2026): angsuran ke- · nama · status, KAMPUNG + akad, jenis, GRID SETORAN
+ * SEUMUR PINJAMAN (Senin–Sabtu × pekan, berlabel bulan), Sisa Saldo besar di tengah, lalu
+ * Pokok (kiri) · Angsuran (kanan). Data satu bacaan `GET /nasabah/:id/buku` + kalender kantor per bulan. PURE.
  */
 
 export type StatusPinjaman = KartuPinjaman["status"];
@@ -141,18 +147,32 @@ export function susunGridRiwayat(
   return baris;
 }
 
+/**
+ * Satu kartu karusel — susunan kartu Kerja (29 Nov 2026, permintaan pemilik):
+ *   (12) budi                              Berjalan
+ *        KEBON KOPI 1 Okt 26 • 14.10
+ *   HARIAN
+ *   grid setoran seumur pinjaman
+ *            Sisa Saldo  Rp …
+ *   Pokok Rp …                    Angsuran Rp …
+ */
 export interface KartuBerkasVM {
   id: string;
   pinjamanKe: number;
   status: StatusPinjaman;
-  /** "Harian · Rp 1.000.000". */
-  judul: string;
-  /** "12 Okt 26 → 8 Nov 26" / "12 Okt 26 → sekarang". */
-  rentang: string;
-  /** Angsuran yang sudah lunas dari tenor (harian & mingguan); tempoan null. */
-  kemajuan: { ke: number; dari: number } | null;
-  salinan: boolean;
-  angka: { label: string; nilai: string }[];
+  /** Angsuran yang sudah lunas — isi lingkaran (seperti kartu Kerja). */
+  angsuranKe: number;
+  nama: string;
+  kampung: string;
+  /** "1 Okt 26 • 14.10" (jam bila tercatat; salinan buku lama tanpa jam). */
+  akadTeks: string;
+  /** "HARIAN" / "MINGGUAN" / "TEMPOAN". */
+  jenisTeks: string;
+  saldo: number;
+  pokok: number;
+  angsuran: number;
+  /** Label angsuran: tempoan dibayar sekali. */
+  labelAngsuran: string;
   pinjaman: KartuPinjaman;
 }
 
@@ -167,7 +187,11 @@ export interface BerkasVM {
   macet: boolean;
 }
 
-export function susunBerkas(pinjaman: readonly KartuPinjaman[]): BerkasVM {
+export function susunBerkas(
+  pinjaman: readonly KartuPinjaman[],
+  /** "14.10" dari waktu akad ISO (jam dinding kantor). */
+  jam: (iso: string) => string,
+): BerkasVM {
   const sah = pinjaman.filter((p) => p.status !== "batal");
   const kartu = [...sah]
     .sort((a, b) => b.pinjamanKe - a.pinjamanKe)
@@ -176,19 +200,17 @@ export function susunBerkas(pinjaman: readonly KartuPinjaman[]): BerkasVM {
         id: p.id,
         pinjamanKe: p.pinjamanKe,
         status: p.status,
-        judul: `${p.jenis === "harian" ? "Harian" : p.jenis === "mingguan" ? "Mingguan" : "Tempoan"} · ${rupiah(p.pokok)}`,
-        rentang: `${tanggalBertahun(p.tanggalAkad)} → ${
-          hidup(p.status) ? "sekarang" : p.tanggalSelesai ? tanggalBertahun(p.tanggalSelesai) : "—"
-        }`,
-        kemajuan:
-          p.jenis === "tempoan" ? null : { ke: Math.min(p.angsuranKe, p.tenor), dari: p.tenor },
-        salinan: p.asal === "migrasi",
-        angka: [
-          { label: "Pokok", nilai: rupiah(p.pokok) },
-          { label: p.jenis === "tempoan" ? "Sekali bayar" : "Angsuran", nilai: rupiah(p.angsuran) },
-          { label: "Kembali", nilai: rupiah(p.totalKembali) },
-          { label: "Saldo", nilai: rupiah(p.saldo) },
-        ],
+        angsuranKe: p.angsuranKe,
+        nama: tampilNama(p.nasabah.nama),
+        kampung: tampilKampung(p.nasabah.kampung),
+        akadTeks: p.waktuAkad
+          ? `${tanggalBertahun(p.tanggalAkad)} • ${jam(p.waktuAkad)}`
+          : tanggalBertahun(p.tanggalAkad),
+        jenisTeks: LABEL_JENIS[p.jenis].toUpperCase(),
+        saldo: p.saldo,
+        pokok: p.pokok,
+        angsuran: p.angsuran,
+        labelAngsuran: p.jenis === "tempoan" ? "Sekali Bayar" : "Angsuran",
         pinjaman: p,
       }),
     );

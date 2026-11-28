@@ -10,6 +10,8 @@ function pinjaman(isi: Partial<KartuPinjaman>): KartuPinjaman {
     tenor: 25,
     asal: "baru",
     status: "lunas",
+    nasabah: { id: "n1", nama: "Budi", kampung: "kebon kopi" },
+    waktuAkad: null,
     tanggalAkad: "2026-10-05",
     tanggalSelesai: "2026-10-10",
     jatuhTempo: null,
@@ -77,25 +79,34 @@ describe("grid setoran seumur pinjaman", () => {
 
 describe("susun berkas", () => {
   test("terbaru dulu, batal disisihkan, saldo aktif & sejak", () => {
-    const b = susunBerkas([
-      pinjaman({ id: "a", pinjamanKe: 1, tanggalAkad: "2026-09-02" }),
-      pinjaman({ id: "x", pinjamanKe: 2, status: "batal" }),
-      pinjaman({
-        id: "b",
-        pinjamanKe: 3,
-        status: "berjalan",
-        tanggalSelesai: null,
-        saldo: 400_000,
-        angsuranKe: 17,
-      }),
-    ]);
+    const b = susunBerkas(
+      [
+        pinjaman({ id: "a", pinjamanKe: 1, tanggalAkad: "2026-09-02" }),
+        pinjaman({ id: "x", pinjamanKe: 2, status: "batal" }),
+        pinjaman({
+          id: "b",
+          pinjamanKe: 3,
+          status: "berjalan",
+          tanggalSelesai: null,
+          saldo: 400_000,
+          angsuranKe: 17,
+          waktuAkad: "2026-10-05T06:10:00Z",
+        }),
+      ],
+      () => "14.10",
+    );
     expect(b.kartu.map((k) => k.id)).toEqual(["b", "a"]);
     expect(b).toMatchObject({ jumlah: 2, sejak: "Sep 26", saldoAktif: 400_000, macet: false });
     expect(b.kartu[0]).toMatchObject({
-      judul: "Harian · Rp 1.000.000",
-      kemajuan: { ke: 17, dari: 25 },
+      angsuranKe: 17,
+      nama: "budi",
+      kampung: "KEBON KOPI",
+      akadTeks: "5 Okt 26 • 14.10",
+      jenisTeks: "HARIAN",
+      saldo: 400_000,
+      labelAngsuran: "Angsuran",
     });
-    expect(b.kartu[0]?.rentang).toContain("sekarang");
+    expect(b.kartu[1]?.akadTeks).toBe("2 Sep 26");
   });
 
   test("bulan kalender yang dilalui", () => {

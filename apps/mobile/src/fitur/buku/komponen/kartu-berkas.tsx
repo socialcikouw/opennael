@@ -1,8 +1,7 @@
 import type { Peristiwa } from "@opennael/contracts";
-import { LABEL_STATUS_PINJAMAN } from "@opennael/format";
+import { LABEL_STATUS_PINJAMAN, rupiah } from "@opennael/format";
 import { memo, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ikon } from "@/komponen/ui/ikon";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import {
   type KalenderBerkas,
@@ -13,26 +12,32 @@ import {
 import { GridRiwayat } from "./grid-riwayat";
 
 /** Rupa status: hidup berwarna arti (berjalan hijau, macet merah), yang selesai netral. */
-export const RUPA_STATUS: Record<StatusPinjaman, { latar: string; teks: string; titik: string }> = {
-  berjalan: { latar: WARNA.suksesLembut, teks: WARNA.sukses, titik: WARNA.sukses },
-  macet: { latar: WARNA.bahayaLembut, teks: WARNA.bahayaTeks, titik: WARNA.bahaya },
-  lunas: { latar: WARNA.isiNetral, teks: WARNA.teksKedua, titik: WARNA.samar },
-  digulung: { latar: WARNA.isiNetral, teks: WARNA.teksKedua, titik: WARNA.samar },
-  diputihkan: { latar: WARNA.isiNetral, teks: WARNA.redup, titik: WARNA.samar },
-  batal: { latar: WARNA.isiNetral, teks: WARNA.redup, titik: WARNA.samar },
+export const RUPA_STATUS: Record<StatusPinjaman, { teks: string; titik: string }> = {
+  berjalan: { teks: WARNA.sukses, titik: WARNA.sukses },
+  macet: { teks: WARNA.bahayaTeks, titik: WARNA.bahaya },
+  lunas: { teks: WARNA.teksKedua, titik: WARNA.samar },
+  digulung: { teks: WARNA.teksKedua, titik: WARNA.samar },
+  diputihkan: { teks: WARNA.redup, titik: WARNA.samar },
+  batal: { teks: WARNA.redup, titik: WARNA.samar },
 };
 
+const TINGGI_LINGKARAN = 32;
+
 /**
- * Kartu SATU pinjaman di karusel berkas:
+ * Kartu SATU pinjaman di karusel berkas — susunan kartu Kerja (29 Nov 2026, permintaan
+ * pemilik):
  *
- *   (3)  PINJAMAN KE-3                        [Lunas]
- *        Harian · Rp 1.000.000
- *   ▢ 12 Okt 26 → 8 Nov 26              Angsuran 25/25
- *   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  (kemajuan, harian & mingguan)
+ *   (12) budi                              Berjalan
+ *        KEBON KOPI 1 Okt 26 • 14.10
+ *   HARIAN
  *   grid setoran seumur pinjaman, berlabel bulan
- *   Pokok │ Angsuran │ Kembali │ Saldo
+ *                  Sisa Saldo
+ *                  Rp 750.000
+ *   Pokok                              Angsuran
+ *   Rp 1.000.000                       Rp 50.000
  *
- * Gridnya disusun di sini (memo) dari peristiwa pinjaman ini + kalender kantor.
+ * Lingkaran = angsuran yang sudah lunas (pekat terakota selama pinjaman hidup, abu bila
+ * selesai). Gridnya disusun di sini (memo) dari peristiwa pinjaman ini + kalender kantor.
  */
 export const KartuBerkas = memo(function KartuBerkas(props: {
   vm: KartuBerkasVM;
@@ -42,82 +47,70 @@ export const KartuBerkas = memo(function KartuBerkas(props: {
   lebar: number;
 }) {
   const { vm } = props;
-  const rupa = RUPA_STATUS[vm.status];
+  const hidup = vm.status === "berjalan" || vm.status === "macet";
   const baris = useMemo(
     () => susunGridRiwayat(vm.pinjaman, props.peristiwa, props.kalender, props.hariIni),
     [vm.pinjaman, props.peristiwa, props.kalender, props.hariIni],
   );
-  const persen = vm.kemajuan ? Math.min(1, vm.kemajuan.ke / vm.kemajuan.dari) : 0;
-  const isiBar =
-    vm.status === "macet" ? WARNA.bahaya : vm.status === "berjalan" ? AKSEN.isi : WARNA.garisTegas;
 
   return (
     <View style={[gaya.kartu, { width: props.lebar }]}>
       <View style={gaya.kepala}>
-        <View style={gaya.lingkaran}>
-          <Text style={gaya.lingkaranTeks}>{vm.pinjamanKe}</Text>
-        </View>
-        <View style={gaya.kepalaTeks}>
-          <Text style={gaya.overline}>Pinjaman ke-{vm.pinjamanKe}</Text>
-          <Text style={gaya.judul} numberOfLines={1}>
-            {vm.judul}
+        <View style={[gaya.lingkaran, hidup ? gaya.lingkaranHidup : gaya.lingkaranSelesai]}>
+          <Text
+            style={[gaya.lingkaranTeks, { color: hidup ? AKSEN.teksIsi : WARNA.teksKedua }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
+            {vm.angsuranKe}
           </Text>
         </View>
-        <View style={[gaya.lencana, { backgroundColor: rupa.latar }]}>
-          <Text style={[gaya.lencanaTeks, { color: rupa.teks }]}>
-            {LABEL_STATUS_PINJAMAN[vm.status]}
+        <View style={gaya.kolomNama}>
+          <View style={gaya.barisNama}>
+            <Text style={gaya.nama} numberOfLines={1}>
+              {vm.nama}
+            </Text>
+            <Text style={[gaya.status, { color: RUPA_STATUS[vm.status].teks }]}>
+              {LABEL_STATUS_PINJAMAN[vm.status]}
+            </Text>
+          </View>
+          <Text style={gaya.akad} numberOfLines={1}>
+            <Text style={gaya.kampung}>{vm.kampung}</Text> {vm.akadTeks}
           </Text>
         </View>
       </View>
 
-      <View style={gaya.rentang}>
-        <Ikon nama="calendar" ukuran={13} warna={WARNA.redup} />
-        <Text style={gaya.rentangTeks} numberOfLines={1}>
-          {vm.rentang}
-        </Text>
-        {vm.kemajuan ? (
-          <Text style={gaya.angsuranTeks}>
-            Angsuran{" "}
-            <Text style={gaya.angsuranTegas}>
-              {vm.kemajuan.ke}/{vm.kemajuan.dari}
-            </Text>
-          </Text>
-        ) : null}
-      </View>
-      {vm.kemajuan ? (
-        <View style={gaya.bar}>
-          <View style={[gaya.barIsi, { width: `${persen * 100}%`, backgroundColor: isiBar }]} />
-        </View>
-      ) : null}
+      <Text style={gaya.jenis}>{vm.jenisTeks}</Text>
 
       {baris.length > 0 ? <GridRiwayat baris={baris} /> : null}
 
-      <View style={gaya.angka}>
-        {vm.angka.map((a, i) => (
-          <View key={a.label} style={[gaya.kolomAngka, i > 0 ? gaya.pemisah : null]}>
-            <Text style={gaya.labelAngka} numberOfLines={1}>
-              {a.label}
-            </Text>
-            <Text
-              style={[
-                gaya.nilaiAngka,
-                a.label === "Saldo" && vm.status === "macet" ? { color: WARNA.bahayaTeks } : null,
-              ]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              {a.nilai}
-            </Text>
-          </View>
-        ))}
+      <View style={gaya.saldo}>
+        <Text style={gaya.saldoLabel}>Sisa Saldo</Text>
+        <Text
+          style={[gaya.saldoNilai, vm.status === "macet" ? { color: WARNA.bahayaTeks } : null]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          {rupiah(vm.saldo)}
+        </Text>
       </View>
 
-      {vm.salinan ? (
-        <Text style={gaya.catatan}>
-          Disalin dari buku lama — setoran sebelum disalin tidak tercatat di sini.
-        </Text>
-      ) : null}
+      <View style={gaya.bawah}>
+        <View style={gaya.kolomKiri}>
+          <Text style={gaya.label}>Pokok</Text>
+          <Text style={gaya.nilai} numberOfLines={1}>
+            {rupiah(vm.pokok)}
+          </Text>
+        </View>
+        <View style={gaya.kolomKanan}>
+          <Text style={gaya.label}>{vm.labelAngsuran}</Text>
+          <Text style={gaya.nilai} numberOfLines={1}>
+            {rupiah(vm.angsuran)}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 });
@@ -131,70 +124,60 @@ const gaya = StyleSheet.create({
     borderColor: WARNA.garis,
     backgroundColor: WARNA.permukaan,
   },
-  kepala: { flexDirection: "row", alignItems: "center", gap: RUANG[3] },
+  kepala: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   lingkaran: {
-    width: 40,
-    height: 40,
+    minWidth: TINGGI_LINGKARAN,
+    height: TINGGI_LINGKARAN,
+    paddingHorizontal: RUANG[1.5],
     borderRadius: SUDUT.bulat,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: AKSEN.lembut,
-    borderWidth: 1,
-    borderColor: WARNA.utamaGaris,
   },
-  lingkaranTeks: {
-    ...HURUF.lg,
-    fontWeight: TEBAL.ekstra,
-    color: AKSEN.teks,
-    fontVariant: ["tabular-nums"],
-  },
-  kepalaTeks: { flex: 1, minWidth: 0, gap: 1 },
-  overline: {
-    ...HURUF["3xs"],
-    fontWeight: TEBAL.tebal,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: WARNA.redup,
-  },
-  judul: { ...HURUF.base, fontWeight: TEBAL.tebal, color: WARNA.teks },
-  lencana: {
-    paddingHorizontal: RUANG[2.5],
-    paddingVertical: RUANG[0.5],
-    borderRadius: SUDUT.bulat,
-  },
-  lencanaTeks: { ...HURUF["2xs"], fontWeight: TEBAL.ekstra },
-  rentang: { flexDirection: "row", alignItems: "center", gap: RUANG[1.5] },
-  rentangTeks: {
-    ...HURUF.xs,
+  lingkaranHidup: { backgroundColor: AKSEN.isi },
+  lingkaranSelesai: { backgroundColor: WARNA.isiNetralTegas },
+  lingkaranTeks: { ...HURUF.base, fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
+  kolomNama: { flex: 1, minWidth: 0 },
+  barisNama: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
+  nama: {
+    ...HURUF.base,
     flex: 1,
-    fontWeight: TEBAL.semi,
-    color: WARNA.teksKedua,
+    lineHeight: 20,
+    fontWeight: TEBAL.tebal,
+    color: WARNA.teks,
+  },
+  status: { ...HURUF.xs, fontWeight: TEBAL.ekstra },
+  akad: { ...HURUF["3xs"], color: WARNA.redup, fontVariant: ["tabular-nums"] },
+  kampung: { fontWeight: TEBAL.tebal, letterSpacing: 0.3, color: WARNA.teksKedua },
+  jenis: {
+    ...HURUF["2xs"],
+    marginBottom: -RUANG[1],
+    fontWeight: TEBAL.ekstra,
+    letterSpacing: 1,
+    color: AKSEN.teks,
+  },
+  saldo: { alignItems: "center", gap: 2, paddingTop: RUANG[1] },
+  saldoLabel: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.redup },
+  saldoNilai: {
+    ...HURUF["2xl"],
+    fontWeight: TEBAL.ekstra,
+    letterSpacing: -0.4,
+    color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
-  angsuranTeks: { ...HURUF.xs, color: WARNA.redup, fontVariant: ["tabular-nums"] },
-  angsuranTegas: { fontWeight: TEBAL.ekstra, color: WARNA.teks },
-  bar: {
-    height: 6,
-    marginTop: -RUANG[1],
-    borderRadius: SUDUT.bulat,
-    backgroundColor: WARNA.isiNetral,
-    overflow: "hidden",
-  },
-  barIsi: { height: "100%", borderRadius: SUDUT.bulat },
-  angka: {
+  bawah: {
     flexDirection: "row",
+    gap: RUANG[3],
     paddingTop: RUANG[3],
     borderTopWidth: 1,
     borderTopColor: WARNA.garis,
   },
-  kolomAngka: { flex: 1, minWidth: 0, alignItems: "center", gap: 2, paddingHorizontal: RUANG[1] },
-  pemisah: { borderLeftWidth: 1, borderLeftColor: WARNA.garis },
-  labelAngka: { ...HURUF["3xs"], fontWeight: TEBAL.semi, color: WARNA.redup },
-  nilaiAngka: {
-    ...HURUF.xs,
+  kolomKiri: { flex: 1, minWidth: 0, gap: 2 },
+  kolomKanan: { flex: 1, minWidth: 0, gap: 2, alignItems: "flex-end" },
+  label: { ...HURUF["2xs"], fontWeight: TEBAL.semi, color: WARNA.redup },
+  nilai: {
+    ...HURUF.sm,
     fontWeight: TEBAL.ekstra,
     color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
-  catatan: { ...HURUF["2xs"], color: WARNA.redup, textAlign: "center" },
 });

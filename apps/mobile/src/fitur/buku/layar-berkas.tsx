@@ -1,3 +1,4 @@
+import { waktuKantor } from "@opennael/domain";
 import { rupiah, tampilKampung, tampilNama } from "@opennael/format";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
@@ -12,6 +13,7 @@ import { Kerangka } from "@/komponen/ui/kerangka";
 import { Tekan } from "@/komponen/ui/tekan";
 import { Tombol } from "@/komponen/ui/tombol";
 import { kueri } from "@/lib/api";
+import { useZonaKantor } from "@/lib/kantor";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { bulanBerkas, type KalenderBerkas, peristiwaPerPinjaman, susunBerkas } from "./inti/berkas";
@@ -54,7 +56,17 @@ export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail
     return { hariTagih, liburKantor };
   }, [tandaKalender, bulan]);
 
-  const berkas = useMemo(() => (buku.data ? susunBerkas(buku.data.pinjaman) : null), [buku.data]);
+  const zona = useZonaKantor();
+  const berkas = useMemo(() => {
+    if (!buku.data) return null;
+    // Jam dinding kantor dari waktu akad ISO: "14.10".
+    const jam = (iso: string) => {
+      const { menit } = waktuKantor(new Date(iso), zona);
+      const dua = (x: number) => String(x).padStart(2, "0");
+      return `${dua(Math.floor(menit / 60))}.${dua(menit % 60)}`;
+    };
+    return susunBerkas(buku.data.pinjaman, jam);
+  }, [buku.data, zona]);
   const peristiwa = useMemo(() => peristiwaPerPinjaman(buku.data?.peristiwa ?? []), [buku.data]);
 
   if (buku.isPending || !hariIni) return <Kerangka jenis="rincian" teks="Memuat buku nasabah…" />;
