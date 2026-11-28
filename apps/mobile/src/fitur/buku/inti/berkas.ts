@@ -194,9 +194,10 @@ function hariTanggal(t: string): string {
 
 /**
  * Penutup pinjaman lunas / digulung dari transaksi penutupnya (pelunasan / gulung): waktu
- * dicatat & angsuran ke- saat itu. Digulung = angsuran yang sudah lunas sebelum digulung
- * (sama dengan lingkaran kartu Kerja); lunas = termasuk setoran murni pelunasan (tanpa bagian
- * tabungan); tempoan tanpa angsuran ke-. Tanpa transaksi penutup (salinan): tanggal saja.
+ * dicatat & angsuran ke- saat itu = angsuran TERAKHIR sebelum ditutup (sama dengan lingkaran
+ * kartu Kerja saat itu) — lunas maupun digulung. Mis. angsuran ke-6 lalu dilunasi sekaligus →
+ * "ketika angsuran ke-6", bukan ke-25 (koreksi pemilik 29 Nov 2026). Tempoan tanpa angsuran
+ * ke-. Tanpa transaksi penutup (salinan): tanggal saja.
  */
 function penutupDari(
   p: KartuPinjaman,
@@ -212,7 +213,7 @@ function penutupDari(
   const waktu = t ? `${hariTanggal(tgl)} • ${jam(t.dibuatAt)}` : hariTanggal(tgl);
   if (!t || p.jenis === "tempoan" || p.angsuran <= 0) return { judul, waktu, angsuranKe: null };
   const saldoSebelum = t.setoranMurni + t.setoranPelunasan;
-  const tertutup = p.totalKembali - saldoSebelum + (p.status === "lunas" ? t.setoranMurni : 0);
+  const tertutup = p.totalKembali - saldoSebelum;
   return {
     judul,
     waktu,

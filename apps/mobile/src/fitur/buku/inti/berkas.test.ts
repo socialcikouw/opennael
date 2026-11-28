@@ -137,13 +137,20 @@ describe("susun berkas", () => {
       waktu: "Jumat, 16 Okt 26 • 10.40",
       angsuranKe: 16,
     });
-    // Lunas harian biasa: sisa 2 angsuran, satu dari tabungan → angsuran ke-24.
+    // Lunas: angsuran terakhir sebelum dilunasi. Sisa 2 angsuran → sudah 23 kali.
     const l = susunBerkas(
       [pinjaman({})],
       new Map([["p1", [tutup("pelunasan", 50_000, 50_000)]]]),
       () => "10.40",
     ).kartu[0];
-    expect(l?.penutup).toMatchObject({ judul: "Lunas pada", angsuranKe: 24 });
+    expect(l?.penutup).toMatchObject({ judul: "Lunas pada", angsuranKe: 23 });
+    // Angsuran ke-6 lalu dilunasi sekaligus (sisa 19 angsuran) → ke-6, bukan ke-25.
+    const cepat = susunBerkas(
+      [pinjaman({})],
+      new Map([["p1", [tutup("pelunasan", 900_000, 50_000)]]]),
+      () => "10.40",
+    ).kartu[0];
+    expect(cepat?.penutup?.angsuranKe).toBe(6);
     // Masih berjalan: tetap Sisa Saldo.
     expect(
       susunBerkas([pinjaman({ status: "berjalan" })], new Map(), () => "").kartu[0]?.penutup,
