@@ -165,9 +165,7 @@ export function LayarNasabah({ id }: { id: string }) {
 
       <TombolBuku
         jumlah={pinjaman.data ? pinjaman.data.filter((x) => x.status !== "batal").length : null}
-        onPress={() =>
-          router.push({ pathname: "/kolektor/buku/[id]", params: { id, dari: "detail" } })
-        }
+        onPress={() => router.push({ pathname: "/kolektor/buku/[id]", params: { id } })}
       />
     </Gulir>
   );

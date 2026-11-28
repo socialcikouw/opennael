@@ -1,16 +1,14 @@
 import { waktuKantor } from "@opennael/domain";
-import { rupiah, tampilKampung, tampilNama } from "@opennael/format";
+import { tampilKampung, tampilNama } from "@opennael/format";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { useMemo } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHariIni } from "@/fitur/lapangan";
 import { g } from "@/komponen/ui/gaya-bersama";
-import { Ikon } from "@/komponen/ui/ikon";
 import { PesanGalat } from "@/komponen/ui/isian";
 import { Kerangka } from "@/komponen/ui/kerangka";
-import { Tekan } from "@/komponen/ui/tekan";
 import { Tombol } from "@/komponen/ui/tombol";
 import { kueri } from "@/lib/api";
 import { useZonaKantor } from "@/lib/kantor";
@@ -23,15 +21,22 @@ import { KaruselPinjaman } from "./komponen/karusel-pinjaman";
  * BERKAS NASABAH (Buku › nasabah, 29 Nov 2026; rupa Buku v2 aplikasi lama) — riwayat semua
  * pinjaman satu nasabah:
  *
- *   nama (judul layar) · KAMPUNG                     Detail ›
- *   Pinjaman 5× │ Sejak Sep 26 │ Saldo aktif Rp …
+ *   nama (judul layar) · KAMPUNG
+ *   Pinjaman 5× │ Sejak Sep 26
  *   KARUSEL kartu pinjaman, terbaru di kiri (`karusel-pinjaman.tsx`)
  *
  * Satu bacaan `GET /nasabah/:id/buku` (semua pinjaman + peristiwa) dan kalender kantor bulan
  * yang dilalui (libur kantor, hari tagih) untuk grid. Isi di `inti/berkas.ts` (diuji).
  */
-/** `dariDetail`: dibuka dari Detail Nasabah — tombol Detail cukup kembali (tak menumpuk layar). */
-export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail?: boolean }) {
+const KETERANGAN = [
+  "Geser kartu untuk melihat pinjaman sebelumnya.",
+  "Angka di grid = setoran (ribu).",
+  "X = libur nasabah.",
+  "· = tidak bayar.",
+  "— = libur kantor.",
+];
+
+export function LayarBerkas({ id }: { id: string }) {
   const bawah = useSafeAreaInsets().bottom;
   const buku = useQuery(kueri.nasabah.buku(id));
   const hariIni = useHariIni().data?.kalender.tanggal;
@@ -107,36 +112,10 @@ export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail
                 {tampilKampung(n.kampung.nama)}
               </Text>
             </View>
-            <Tekan
-              accessibilityRole="button"
-              accessibilityLabel="Buka detail nasabah"
-              hitSlop={8}
-              onPress={() =>
-                dariDetail
-                  ? router.back()
-                  : router.push({ pathname: "/kolektor/nasabah/[id]", params: { id: n.id } })
-              }
-              style={({ pressed }) => [gaya.detail, pressed ? g.ditekan : null]}
-            >
-              <Text style={gaya.detailTeks}>Detail</Text>
-              <Ikon nama="chevron-right" ukuran={14} warna={AKSEN.teks} />
-            </Tekan>
           </View>
           <View style={gaya.angka}>
             <Angka label="Pinjaman" nilai={`${berkas.jumlah}×`} />
             <Angka label="Sejak" nilai={berkas.sejak ?? "—"} garis />
-            <Angka
-              label="Saldo aktif"
-              nilai={berkas.saldoAktif === null ? "Selesai" : rupiah(berkas.saldoAktif)}
-              warna={
-                berkas.saldoAktif === null
-                  ? WARNA.redup
-                  : berkas.macet
-                    ? WARNA.bahayaTeks
-                    : WARNA.teks
-              }
-              garis
-            />
           </View>
         </View>
       </View>
@@ -152,10 +131,14 @@ export function LayarBerkas({ id, dariDetail = false }: { id: string; dariDetail
         <Text style={[g.teksRedup, gaya.tepi]}>Nasabah ini belum punya pinjaman.</Text>
       )}
 
-      <Text style={[g.teksMini, gaya.catatan]}>
-        Geser kartu untuk melihat pinjaman sebelumnya. Grid: angka = setoran (ribu), X = libur
-        nasabah, · = tidak bayar, — = libur kantor.
-      </Text>
+      {/* Keterangan satu kalimat per baris, kecil (29 Nov 2026). */}
+      <View style={gaya.catatan}>
+        {KETERANGAN.map((k) => (
+          <Text key={k} style={gaya.catatanTeks}>
+            {k}
+          </Text>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -200,16 +183,6 @@ const gaya = StyleSheet.create({
     letterSpacing: 0.4,
     color: WARNA.redup,
   },
-  detail: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-    paddingHorizontal: RUANG[3],
-    paddingVertical: RUANG[1.5],
-    borderRadius: SUDUT.bulat,
-    backgroundColor: AKSEN.lembut,
-  },
-  detailTeks: { ...HURUF.xs, fontWeight: TEBAL.tebal, color: AKSEN.teks },
   angka: {
     flexDirection: "row",
     paddingTop: RUANG[3],
@@ -225,5 +198,6 @@ const gaya = StyleSheet.create({
     color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
-  catatan: { paddingHorizontal: RUANG[6], textAlign: "center" },
+  catatan: { gap: RUANG[0.5], paddingHorizontal: RUANG[6], alignItems: "center" },
+  catatanTeks: { ...HURUF["3xs"], color: WARNA.redup, textAlign: "center" },
 });

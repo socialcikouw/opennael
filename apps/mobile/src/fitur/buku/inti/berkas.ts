@@ -188,9 +188,6 @@ export interface BerkasVM {
   jumlah: number;
   /** "Sep 26" — akad pertama. */
   sejak: string | null;
-  /** Saldo pinjaman yang masih hidup; null = semua selesai. */
-  saldoAktif: number | null;
-  macet: boolean;
 }
 
 /** "Jumat, 20 Okt 26". */
@@ -255,14 +252,11 @@ export function susunBerkas(
         pinjaman: p,
       }),
     );
-  const aktif = sah.filter((p) => hidup(p.status));
   const pertama = [...sah].sort((a, b) => a.tanggalAkad.localeCompare(b.tanggalAkad))[0];
   return {
     kartu,
     jumlah: sah.length,
     sejak: pertama ? tanggalBertahun(pertama.tanggalAkad).split(" ").slice(1).join(" ") : null,
-    saldoAktif: aktif.length > 0 ? aktif.reduce((n, p) => n + p.saldo, 0) : null,
-    macet: aktif.some((p) => p.status === "macet"),
   };
 }
 
