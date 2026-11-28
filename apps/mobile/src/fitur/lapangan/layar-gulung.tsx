@@ -1,5 +1,5 @@
 import { angsuranKe, hitungGulung, TENOR_PINJAMAN } from "@opennael/domain";
-import { LABEL_JENIS, rupiah, tampilKampung } from "@opennael/format";
+import { LABEL_JENIS, rupiah, tampilKampung, tampilNama } from "@opennael/format";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -29,7 +29,8 @@ import { ringkasTitikLatar, useTitikRumahLatar } from "./titik-rumah-latar";
  *
  * Alur: tombol Gulung → KAMERA langsung terbuka (foto serah terima wajib,
  * A7) → formulir bergaya layar Bayar: nasabah, foto tepat di bawahnya,
- * patokan POKOK lama, nominal pokok baru besar, papan pokok, KONFIRMASI.
+ * patokan POKOK lama, nominal pokok baru besar, papan pokok, SELANJUTNYA → peringatan
+ * Batal / Yakin (pokok baru, saldo lama ditutup, diterima nasabah) sebelum dicatat.
  * Batal di kamera sebelum ada foto = kembali ke daftar.
  *
  * TITIK RUMAH (keputusan pemilik 27 Nov 2026): GPS dipantau di latar sejak kamera
@@ -86,31 +87,37 @@ export function LayarGulung({ id }: { id: string }) {
     if (gulung.error) gulung.reset();
     setKetukan((k) => tekanPokok(k, kunci));
   };
-  const konfirmasi = () => {
+  // SELANJUTNYA → peringatan Batal / Yakin dulu, baru dicatat — sama dengan layar Bayar
+  // (29 Nov 2026).
+  const selanjutnya = () => {
     if (!sah || !hasil || !tenor || !fotoMasihBerlaku(foto)) return;
-    Alert.alert("Setuju Digulung?", `Pokok Pinjaman: ${rupiah(pokok)}`, [
-      { text: "Batal", style: "cancel" },
-      {
-        text: "Setuju",
-        onPress: () =>
-          gulung.mutate(
-            {
-              gulung: { pinjamanId: p.id, pokok, tenor, fotoSerahTerimaId: foto.id },
-              nasabahId: p.nasabah.id,
-              titik: titik.status === "siap" ? titik.titik : null,
-              perbarui: perbaruiTitik,
-            },
-            {
-              // Penerusnya cair hari ini: kolektor dibawa ke segmen Droping.
-              onSuccess: () =>
-                router.dismissTo({
-                  pathname: ruteJenis(p.jenis),
-                  params: { segmen: "droping" },
-                }),
-            },
-          ),
-      },
-    ]);
+    Alert.alert(
+      "Konfirmasi Gulung",
+      `Yakin ${tampilNama(p.nasabah.nama)} digulung?\n\nPokok baru: ${rupiah(pokok)}\nSaldo lama ditutup: ${rupiah(hasil.saldoLama)}\nDiterima nasabah: ${rupiah(hasil.pencairan)}`,
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Yakin",
+          onPress: () =>
+            gulung.mutate(
+              {
+                gulung: { pinjamanId: p.id, pokok, tenor, fotoSerahTerimaId: foto.id },
+                nasabahId: p.nasabah.id,
+                titik: titik.status === "siap" ? titik.titik : null,
+                perbarui: perbaruiTitik,
+              },
+              {
+                // Penerusnya cair hari ini: kolektor dibawa ke segmen Droping.
+                onSuccess: () =>
+                  router.dismissTo({
+                    pathname: ruteJenis(p.jenis),
+                    params: { segmen: "droping" },
+                  }),
+              },
+            ),
+        },
+      ],
+    );
   };
 
   return (
@@ -173,7 +180,8 @@ export function LayarGulung({ id }: { id: string }) {
         memuat={gulung.isPending}
         aksen={aksen}
         onTekan={tekan}
-        onKonfirmasi={konfirmasi}
+        judul="SELANJUTNYA"
+        onKonfirmasi={selanjutnya}
       />
 
       <KameraSerahTerima
