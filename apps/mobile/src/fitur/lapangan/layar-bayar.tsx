@@ -3,7 +3,7 @@ import { rupiah, tampilKampung, tampilNama, tanggalBertahun } from "@opennael/fo
 import { useMutation } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { Gulir } from "@/komponen/ui/layar";
 import { SelubungMencatat } from "@/komponen/ui/selubung-mencatat";
 import { Keterangan } from "@/komponen/ui/teks";
@@ -25,8 +25,9 @@ import { PanelPapan } from "./komponen/panel-papan";
  * sebagian lewat rincian pinjaman.
  *
  * Tata letak: atas = siapa (nasabah) dan berapa (`NominalBesar`); bawah =
- * `PanelPapan` (papan angka + KONFIRMASI) dalam jangkauan jempol — dua blok yang
- * sama dengan layar Gulung.
+ * `PanelPapan` (papan angka + SELANJUTNYA) dalam jangkauan jempol — dua blok yang
+ * sama dengan layar Gulung. SELANJUTNYA membuka peringatan Batal / Yakin (nominal & sisa
+ * saldo) sebelum setoran dicatat (29 Nov 2026).
  */
 export function LayarBayar({ id }: { id: string }) {
   const p = useTagihan().data?.find((x) => x.id === id);
@@ -53,8 +54,7 @@ export function LayarBayar({ id }: { id: string }) {
     if (bayar.error) bayar.reset();
     setDigit(baru);
   };
-  const konfirmasi = () => {
-    if (!sah || bayar.isPending) return;
+  const kirim = () =>
     bayar.mutate(
       { pinjamanId: p.id, setoranMurni: nominal, setoranPelunasan: 0 },
       {
@@ -63,6 +63,17 @@ export function LayarBayar({ id }: { id: string }) {
           router.back();
         },
       },
+    );
+  // SELANJUTNYA → peringatan Batal / Yakin dulu, baru dicatat (permintaan pemilik 29 Nov 2026).
+  const selanjutnya = () => {
+    if (!sah || bayar.isPending || !pratinjau?.hasil) return;
+    Alert.alert(
+      "Konfirmasi Pembayaran",
+      `Yakin ${tampilNama(p.nasabah.nama)} membayar ${rupiah(nominal)}?\n\nSisa saldo menjadi ${rupiah(pratinjau.hasil.sisaSaldo)}.`,
+      [
+        { text: "Batal", style: "cancel" },
+        { text: "Yakin", onPress: kirim },
+      ],
     );
   };
 
@@ -145,7 +156,8 @@ export function LayarBayar({ id }: { id: string }) {
         memuat={bayar.isPending}
         aksen={aksen}
         onTekan={(k) => ubah(tekanBayar(digit, k))}
-        onKonfirmasi={konfirmasi}
+        judul="SELANJUTNYA"
+        onKonfirmasi={selanjutnya}
       />
       {bayar.isPending ? (
         <SelubungMencatat judul="Mencatat pembayaran…" warna={aksen.teks} layar />
