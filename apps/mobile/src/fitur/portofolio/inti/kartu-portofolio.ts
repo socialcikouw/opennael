@@ -1,5 +1,6 @@
-import type { Portofolio, PortofolioJenis } from "@opennael/contracts";
+import type { Portofolio } from "@opennael/contracts";
 import type { KartuVM, SorotVM } from "../../../komponen/statistik/tipe";
+import { pemutihanJenis, pernahDiputihkan, sorotPemutihan } from "./pemutihan-portofolio";
 import { type Pembanding, pembandingUntuk, portofolioUntuk, URUTAN_JENIS } from "./portofolio";
 import { kartuSepanjangMasa, lunasJenis, sorotLunas } from "./selesai-portofolio";
 import { saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
@@ -8,43 +9,26 @@ import { targetJenis } from "./target-portofolio";
 
 /**
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
- * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai**, dibuka di Saldo;
+ * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai · Pemutihan**, dibuka di Saldo;
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
  *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan;
  *   Tabungan — sorot Tabungan Nasabah (delta hitung mundur) + Arus Bulan Ini (masuk, keluar, …);
  *   Target   — sorot Target Harian + Target Mingguan · Tempoan (irama beda, tak dijumlah);
- *   Selesai  — sorot Lunas Bulan Ini + Lunas per jenis + Sepanjang Masa & Diputihkan (bila ada).
+ *   Selesai  — sorot Lunas Bulan Ini + Lunas per jenis + Lunas Sepanjang Masa;
+ *   Pemutihan — sorot Piutang Diputihkan (dihapus bos) + Diputihkan per jenis (bila pernah ada).
  * Delta: POSISI vs potret akhir bulan lalu, ARUS bulan ini vs rentang sepadan bulan lalu; warna =
  * arti (saldo naik hijau, macet naik merah). PURE.
  */
 
-export type TopikPortofolio = "saldo" | "tabungan" | "target" | "selesai";
+export type TopikPortofolio = "saldo" | "tabungan" | "target" | "selesai" | "pemutihan";
 
 export const TOPIK_PORTOFOLIO: readonly { nilai: TopikPortofolio; label: string }[] = [
   { nilai: "saldo", label: "Saldo" },
   { nilai: "tabungan", label: "Tabungan" },
   { nilai: "target", label: "Target" },
   { nilai: "selesai", label: "Selesai" },
+  { nilai: "pemutihan", label: "Pemutihan" },
 ];
-
-/** Piutang yang dihapus bos (pemutihan, K); null bila tak pernah ada. */
-export function kartuDiputihkan(p: PortofolioJenis): KartuVM | null {
-  if (p.diputihkan.jumlah === 0) return null;
-  return {
-    kunci: "diputihkan",
-    judul: "Diputihkan",
-    ikon: "eraser",
-    nilai: p.diputihkan.saldo,
-    rumus: "Saldo yang dihapus bos, sepanjang masa",
-    meta: `${p.diputihkan.jumlah} pinjaman`,
-    selisih: null,
-    segmen: null,
-    grid: false,
-    rincian: [],
-    kaki: null,
-    daftar: null,
-  };
-}
 
 const CATATAN: Record<TopikPortofolio, string | null> = {
   saldo: "Nasabah yang kini Anda pegang. Pinjaman lunas, digulung, dan batal tidak masuk saldo.",
@@ -52,7 +36,9 @@ const CATATAN: Record<TopikPortofolio, string | null> = {
     "Tabungan tidak dipotret harian: posisi akhir bulan lalu dihitung mundur dari arus bulan ini.",
   target:
     "Target tiap jenis tidak dijumlah karena iramanya beda: per hari, per minggu, sekali bayar.",
-  selesai: null,
+  selesai: "Lunas = dibayar habis oleh nasabah. Piutang yang dihapus bos ada di tab Pemutihan.",
+  pemutihan:
+    "Piutang yang dihapus bos (macet lama, meninggal, dll.): tidak ditagih lagi dan tidak masuk Saldo Lapangan.",
 };
 
 /**
@@ -82,7 +68,9 @@ export function susunPortofolio(
         ? { sorot: sorotTabungan(data), kartu: [] }
         : topik === "target"
           ? { sorot: targetJenis(data, "harian"), kartu: [] }
-          : { sorot: sorotLunas(data), kartu: [kartuSepanjangMasa(p), kartuDiputihkan(p)] };
+          : topik === "selesai"
+            ? { sorot: sorotLunas(data), kartu: [kartuSepanjangMasa(p)] }
+            : { sorot: sorotPemutihan(data), kartu: [] };
   return {
     sorot: isi.sorot,
     perJenis:
@@ -95,7 +83,9 @@ export function susunPortofolio(
             }
           : topik === "selesai"
             ? { judul: "PER JENIS", kartu: URUTAN_JENIS.map((j) => lunasJenis(data, j)) }
-            : null,
+            : topik === "pemutihan" && pernahDiputihkan(data)
+              ? { judul: "PER JENIS", kartu: URUTAN_JENIS.map((j) => pemutihanJenis(data, j)) }
+              : null,
     judulKartu: topik === "selesai" ? "SEPANJANG MASA" : null,
     arusTabungan: topik === "tabungan" ? arusTabunganVM(data) : null,
     kartu: isi.kartu.filter((k): k is KartuVM => k !== null),

@@ -154,11 +154,31 @@ export function buatKueriPinjaman(deps: { db: Db; sekarang?: (() => Date) | unde
           ),
         )
         .groupBy(pinjaman.jenis);
+      // Diputihkan per alasan (tab Pemutihan HP, 6 Des 2026).
+      const perAlasan = await deps.db
+        .select({
+          jenis: pinjaman.jenis,
+          alasan: pinjaman.alasanPemutihan,
+          jumlah: count(),
+          saldo: sql<number>`coalesce(sum(${pinjaman.saldo}), 0)`.mapWith(Number),
+        })
+        .from(pinjaman)
+        .innerJoin(nasabah, eq(nasabah.id, pinjaman.nasabahId))
+        .where(
+          and(
+            eq(pinjaman.kantorId, aktor.kantorId),
+            eq(nasabah.kolektorId, aktor.penggunaId),
+            eq(pinjaman.status, "diputihkan"),
+          ),
+        )
+        .groupBy(pinjaman.jenis, pinjaman.alasanPemutihan);
       const nol = () => ({ jumlah: 0, saldo: 0, angsuran: 0, tabungan: 0 });
+      const nolAlasan = () => ({ jumlah: 0, saldo: 0 });
       const kosong = () => ({
         berjalan: nol(),
         macet: nol(),
         diputihkan: nol(),
+        alasanPemutihan: { macet_lama: nolAlasan(), meninggal: nolAlasan(), lainnya: nolAlasan() },
         lunas: { jumlah: 0, pokok: 0 },
         penyelesaian: { pokokBerkurang: 0, tabunganKeluar: 0 },
       });
@@ -171,6 +191,10 @@ export function buatKueriPinjaman(deps: { db: Db; sekarang?: (() => Date) | unde
       };
       for (const b of berkurang) hasil[b.jenis].penyelesaian.pokokBerkurang = b.nilai;
       for (const t of tabunganKeluar) hasil[t.jenis].penyelesaian.tabunganKeluar = t.nilai;
+      for (const a of perAlasan) {
+        if (a.alasan)
+          hasil[a.jenis].alasanPemutihan[a.alasan] = { jumlah: a.jumlah, saldo: a.saldo };
+      }
       for (const b of baris) {
         if (b.status === "lunas") hasil[b.jenis].lunas = { jumlah: b.jumlah, pokok: b.pokok };
         else if (b.status === "berjalan" || b.status === "macet" || b.status === "diputihkan") {

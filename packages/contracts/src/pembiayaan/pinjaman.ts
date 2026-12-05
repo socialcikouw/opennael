@@ -77,10 +77,18 @@ const bilahPortofolioSchema = z.object({
  * tabungan nasabah; `lunas` = banyaknya pinjaman lunas & Σ pokoknya sepanjang masa
  * (27–28 Nov 2026); `penyelesaian` = cara piutang selesai selain dilunasi (28 Nov 2026).
  */
+const jumlahSaldoSchema = z.object({ jumlah: z.number(), saldo: z.number() });
+
 export const portofolioJenisSchema = z.object({
   berjalan: bilahPortofolioSchema,
   macet: bilahPortofolioSchema,
   diputihkan: bilahPortofolioSchema,
+  /** Pinjaman diputihkan sepanjang masa per alasan pemutihan (6 Des 2026, tab Pemutihan HP). */
+  alasanPemutihan: z.object({
+    macet_lama: jumlahSaldoSchema,
+    meninggal: jumlahSaldoSchema,
+    lainnya: jumlahSaldoSchema,
+  }),
   lunas: z.object({
     jumlah: z.number(),
     /** Σ pokok pinjaman berstatus lunas — yang digulung tidak termasuk. */
@@ -137,6 +145,9 @@ export const arusJenisSchema = z.object({
   tabunganKeluar: z.number(),
   /** Σ pengurangan pokok gulung turun (tanggal akad penerus). */
   pokokBerkurang: z.number(),
+  /** Pinjaman yang diputihkan bos (tanggal selesai) & Σ saldo yang dihapus (6 Des 2026). */
+  diputihkan: z.number(),
+  saldoDiputihkan: z.number(),
 });
 
 const perJenis = <T extends z.ZodType>(s: T) => z.object({ harian: s, mingguan: s, tempoan: s });

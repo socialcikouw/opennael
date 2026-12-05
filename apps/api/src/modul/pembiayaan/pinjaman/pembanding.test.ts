@@ -54,9 +54,19 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
       await pinjaman({ nasabahId: await nasabahBaru("budi"), status: "lunas", tanggal: awalLalu });
       await pinjaman({ nasabahId: await nasabahBaru("citra"), status: "lunas", tanggal: awalLalu });
       await pinjaman({ nasabahId: await nasabahBaru("dewi"), status: "macet", tanggal: hari });
+      // Diputihkan bos hari ini (meninggal), saldo 500 rb.
+      await tx.execute(sql`
+        insert into pinjaman (kantor_id, pencair_id, dibuat_oleh, nasabah_id, pinjaman_ke, jenis, tenor,
+          asal, tanggal_akad, tanggal_disalin, pokok, potongan_admin, tabungan_masuk, pencairan,
+          total_kembali, angsuran, saldo_awal, drop_baru, saldo, status, tanggal_selesai,
+          diputihkan_at, diputihkan_oleh, alasan_pemutihan, keterangan_pemutihan)
+        values (${kantorId}, ${andiId}, ${bos.pengguna.id}, ${await nasabahBaru("eko")}, 1, 'harian', 25,
+          'migrasi', '2026-01-01', '2026-01-02', 1000000, 0, 0, 0, 1250000, 50000, 1250000, 0,
+          500000, 'diputihkan', ${hari}, now(), ${bos.pengguna.id}, 'meninggal', 'nasabah meninggal')`);
 
       const p = (await kirim("/lapangan/portofolio", { token: andi.tokenAkses }))
         .isi as unknown as {
+        harian: { alasanPemutihan: Record<string, { jumlah: number; saldo: number }> };
         pembanding: {
           tanggalPotret: string;
           potret: { harian: Record<string, number> };
@@ -80,6 +90,13 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
         lunas: 1,
         pokokLunas: 1_000_000,
         macetBaru: 1,
+        diputihkan: 1,
+        saldoDiputihkan: 500_000,
+      });
+      expect(p.harian.alasanPemutihan).toEqual({
+        macet_lama: { jumlah: 0, saldo: 0 },
+        meninggal: { jumlah: 1, saldo: 500_000 },
+        lainnya: { jumlah: 0, saldo: 0 },
       });
       expect(pb.bulanLalu.arus.harian).toMatchObject({
         lunas: 2,

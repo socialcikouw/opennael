@@ -28,10 +28,19 @@ export function portofolioUntuk(data: Portofolio, jenis: JenisPinjaman | null): 
     angsuran: semua.reduce((n, j) => n + j[status].angsuran, 0),
     tabungan: semua.reduce((n, j) => n + j[status].tabungan, 0),
   });
+  const alasan = (a: keyof PortofolioJenis["alasanPemutihan"]) => ({
+    jumlah: semua.reduce((n, j) => n + j.alasanPemutihan[a].jumlah, 0),
+    saldo: semua.reduce((n, j) => n + j.alasanPemutihan[a].saldo, 0),
+  });
   return {
     berjalan: jumlah("berjalan"),
     macet: jumlah("macet"),
     diputihkan: jumlah("diputihkan"),
+    alasanPemutihan: {
+      macet_lama: alasan("macet_lama"),
+      meninggal: alasan("meninggal"),
+      lainnya: alasan("lainnya"),
+    },
     lunas: {
       jumlah: semua.reduce((n, j) => n + j.lunas.jumlah, 0),
       pokok: semua.reduce((n, j) => n + j.lunas.pokok, 0),

@@ -122,6 +122,8 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
       const tanpaPenyelesaian = { pokokBerkurang: 0, tabunganKeluar: 0 };
       const hLunas = { jumlah: 1, pokok: 1_000_000 };
       const hPenyelesaian = { pokokBerkurang: 0, tabunganKeluar: 50_000 };
+      const nolAlasan = { jumlah: 0, saldo: 0 };
+      const tanpaPutih = { macet_lama: nolAlasan, meninggal: nolAlasan, lainnya: nolAlasan };
 
       // Tanpa masuk ditolak; bos bukan kolektor: ringkasan ini milik pegangan, bukan kantor.
       expect(kode(await kirim("/lapangan/portofolio"))).toBe("BELUM_MASUK");
@@ -136,6 +138,7 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
           berjalan: hBerjalan,
           macet: hMacet,
           diputihkan: nol,
+          alasanPemutihan: tanpaPutih,
           lunas: hLunas,
           penyelesaian: hPenyelesaian,
         },
@@ -143,6 +146,7 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
           berjalan: { jumlah: 1, saldo: 400_000, angsuran: 150_000, tabungan: 0 },
           macet: nol,
           diputihkan: nol,
+          alasanPemutihan: tanpaPutih,
           lunas: belumLunas,
           penyelesaian: tanpaPenyelesaian,
         },
@@ -150,6 +154,7 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
           berjalan: nol,
           macet: { jumlah: 1, saldo: 500_000, angsuran: 1_250_000, tabungan: 0 },
           diputihkan: nol,
+          alasanPemutihan: tanpaPutih,
           lunas: belumLunas,
           penyelesaian: tanpaPenyelesaian,
         },
@@ -185,6 +190,7 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
         berjalan: hBerjalan,
         macet: nol,
         diputihkan: hMacet,
+        alasanPemutihan: { ...tanpaPutih, macet_lama: { jumlah: 1, saldo: 300_000 } },
         lunas: hLunas,
         penyelesaian: hPenyelesaian,
       });
@@ -198,6 +204,7 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
         berjalan: hBerjalan,
         macet: hMacet,
         diputihkan: nol,
+        alasanPemutihan: tanpaPutih,
         lunas: hLunas,
         penyelesaian: hPenyelesaian,
       });

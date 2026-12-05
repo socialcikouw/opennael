@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
 import { susunPortofolio } from "./kartu-portofolio";
+import { pemutihanJenis, sorotPemutihan } from "./pemutihan-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
 import { kartuSepanjangMasa, lunasJenis, sorotLunas } from "./selesai-portofolio";
 import { keteranganSaldo, saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
@@ -22,13 +23,18 @@ const arusNol: ArusJenis = {
   macetBaru: 0,
   tabunganKeluar: 0,
   pokokBerkurang: 0,
+  diputihkan: 0,
+  saldoDiputihkan: 0,
 };
+const nolAlasan = { jumlah: 0, saldo: 0 };
+const tanpaPutih = { macet_lama: nolAlasan, meninggal: nolAlasan, lainnya: nolAlasan };
 
 const DATA: Portofolio = {
   harian: {
     berjalan: { jumlah: 40, saldo: 20_000_000, angsuran: 2_000_000, tabungan: 3_000_000 },
     macet: { jumlah: 3, saldo: 1_500_000, angsuran: 150_000, tabungan: 100_000 },
     diputihkan: { jumlah: 1, saldo: 800_000, angsuran: 50_000, tabungan: 0 },
+    alasanPemutihan: { ...tanpaPutih, macet_lama: { jumlah: 1, saldo: 800_000 } },
     lunas: { jumlah: 120, pokok: 120_000_000 },
     penyelesaian: { pokokBerkurang: 500_000, tabunganKeluar: 900_000 },
   },
@@ -36,6 +42,7 @@ const DATA: Portofolio = {
     berjalan: { jumlah: 10, saldo: 9_000_000, angsuran: 1_500_000, tabungan: 0 },
     macet: nol,
     diputihkan: nol,
+    alasanPemutihan: tanpaPutih,
     lunas: { jumlah: 8, pokok: 8_000_000 },
     penyelesaian: { pokokBerkurang: 0, tabunganKeluar: 0 },
   },
@@ -43,6 +50,7 @@ const DATA: Portofolio = {
     berjalan: { jumlah: 2, saldo: 2_500_000, angsuran: 2_500_000, tabungan: 0 },
     macet: { jumlah: 1, saldo: 1_250_000, angsuran: 1_250_000, tabungan: 0 },
     diputihkan: { jumlah: 2, saldo: 2_000_000, angsuran: 2_000_000, tabungan: 0 },
+    alasanPemutihan: { ...tanpaPutih, meninggal: { jumlah: 2, saldo: 2_000_000 } },
     lunas: { jumlah: 4, pokok: 2_000_000 },
     penyelesaian: { pokokBerkurang: 0, tabunganKeluar: 100_000 },
   },
@@ -70,6 +78,8 @@ const DATA: Portofolio = {
           macetBaru: 2,
           tabunganKeluar: 300_000,
           pokokBerkurang: 0,
+          diputihkan: 1,
+          saldoDiputihkan: 800_000,
         },
         mingguan: arusNol,
         tempoan: arusNol,
@@ -89,6 +99,8 @@ const DATA: Portofolio = {
           macetBaru: 1,
           tabunganKeluar: 300_000,
           pokokBerkurang: 0,
+          diputihkan: 0,
+          saldoDiputihkan: 0,
         },
         mingguan: arusNol,
         tempoan: arusNol,
@@ -249,6 +261,33 @@ describe("kartu portofolio ber-delta", () => {
     expect(s.rincian.map((r) => r.nilai)).toEqual([500_000, 1_000_000]);
   });
 
+  test("pemutihan: sepanjang masa, naik = merah, bar per alasan, bulan ini vs bulan lalu", () => {
+    const t = sorotPemutihan(DATA);
+    // 800 rb harian + 2 jt tempoan; bulan ini 800 rb → akhir Oktober 2 jt.
+    expect(t).toMatchObject({
+      label: "Piutang Diputihkan",
+      nilai: 2_800_000,
+      rumus: "Diputihkan naik Rp 800.000 dibanding bulan lalu",
+    });
+    expect(t.rumusBagian?.[1]).toEqual({ teks: "Rp 800.000", nada: "buruk" });
+    expect(t.selisih).toMatchObject({ arah: "naik", nada: "buruk", persen: "40%" });
+    expect(t.segmen?.map((g) => [g.label, g.persenTeks])).toEqual([
+      ["Macet lama", "29%"],
+      ["Meninggal", "71%"],
+      ["Lainnya", "0%"],
+    ]);
+    expect(t.keping).toMatchObject([
+      { label: "Bulan ini", nilai: 800_000, keterangan: "1 pinjaman", selisih: { nada: "buruk" } },
+      { label: "Pinjaman", nilai: 3, satuan: "pinjaman" },
+    ]);
+    // Mingguan tak pernah diputihkan → kartu ringkas.
+    expect(pemutihanJenis(DATA, "mingguan")).toMatchObject({
+      nilai: 0,
+      selisih: null,
+      rumus: "Belum pernah ada piutang yang diputihkan",
+    });
+  });
+
   test("susunan per topik; tanpa potret = tanpa delta posisi", () => {
     const kunci = (t: Parameters<typeof susunPortofolio>[1]) =>
       susunPortofolio(DATA, t).kartu.map((k) => k.kunci);
@@ -270,7 +309,14 @@ describe("kartu portofolio ber-delta", () => {
     expect(selesai.sorot?.label).toBe("Lunas Bulan Ini");
     expect(selesai.perJenis?.kartu).toHaveLength(3);
     expect(selesai.judulKartu).toBe("SEPANJANG MASA");
-    expect(kunci("selesai")).toEqual(["sepanjang-masa", "diputihkan"]);
+    expect(kunci("selesai")).toEqual(["sepanjang-masa"]);
+    const pemutihan = susunPortofolio(DATA, "pemutihan");
+    expect(pemutihan.sorot?.label).toBe("Piutang Diputihkan");
+    expect(pemutihan.perJenis?.kartu.map((k) => k.label)).toEqual([
+      "Diputihkan Harian",
+      "Diputihkan Mingguan",
+      "Diputihkan Tempoan",
+    ]);
     const tanpaPotret = { ...DATA, pembanding: { ...DATA.pembanding, potret: null } };
     expect(susunPortofolio(tanpaPotret, "saldo").sorot?.selisih).toBeNull();
   });

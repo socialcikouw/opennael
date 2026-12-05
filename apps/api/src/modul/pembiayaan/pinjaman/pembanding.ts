@@ -92,6 +92,7 @@ export async function pembandingPortofolio(
   const dalam = (kolom: unknown, r: { mulai: string; selesai: string }) =>
     sql`${kolom} between ${r.mulai} and ${r.selesai}`;
   const lunas = sql`${pinjaman.status} = 'lunas'`;
+  const putih = sql`${pinjaman.status} = 'diputihkan'`;
   const arusPinjaman = await db
     .select({
       jenis: pinjaman.jenis,
@@ -109,6 +110,16 @@ export async function pembandingPortofolio(
       macetLalu: jumlahBila(dalam(pinjaman.tanggalMacet, lalu), 1),
       berkurangIni: jumlahBila(dalam(pinjaman.tanggalAkad, ini), pinjaman.pokokBerkurang),
       berkurangLalu: jumlahBila(dalam(pinjaman.tanggalAkad, lalu), pinjaman.pokokBerkurang),
+      putihIni: jumlahBila(sql`${putih} and ${dalam(pinjaman.tanggalSelesai, ini)}`, 1),
+      putihLalu: jumlahBila(sql`${putih} and ${dalam(pinjaman.tanggalSelesai, lalu)}`, 1),
+      saldoPutihIni: jumlahBila(
+        sql`${putih} and ${dalam(pinjaman.tanggalSelesai, ini)}`,
+        pinjaman.saldo,
+      ),
+      saldoPutihLalu: jumlahBila(
+        sql`${putih} and ${dalam(pinjaman.tanggalSelesai, lalu)}`,
+        pinjaman.saldo,
+      ),
     })
     .from(pinjaman)
     .innerJoin(nasabah, eq(nasabah.id, pinjaman.nasabahId))
@@ -149,6 +160,8 @@ export async function pembandingPortofolio(
         macetBaru: p?.[`macet${sisi}`] ?? 0,
         tabunganKeluar: (sisi === "Ini" ? tb?.ini : tb?.lalu) ?? 0,
         pokokBerkurang: p?.[`berkurang${sisi}`] ?? 0,
+        diputihkan: p?.[`putih${sisi}`] ?? 0,
+        saldoDiputihkan: p?.[`saldoPutih${sisi}`] ?? 0,
       };
     };
     return Object.fromEntries(URUTAN.map((j) => [j, arus(j)])) as Record<JenisPinjaman, ArusJenis>;

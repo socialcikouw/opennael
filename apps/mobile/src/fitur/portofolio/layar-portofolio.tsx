@@ -28,13 +28,14 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *
  *   PEGANGAN · JUMAT, 27 NOV 2026
  *   Portofolio                           ← judul besar (kepala tab disembunyikan)
- *   [Saldo][Tabungan][Target][Selesai]   ← pil topik (bawaan Saldo; tanpa permintaan baru)
+ *   [Saldo][Tabungan][Target][Selesai][Pemutihan] ← pil topik (bawaan Saldo; tanpa permintaan baru)
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
  *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
  *   Tabungan — ███ TABUNGAN NASABAH ███ (Rp … [↗ %], Berjalan · Macet) · Arus Bulan Ini
  *   Target   — ███ TARGET HARIAN ███ (Rp … /hari [↗ %]) · JENIS LAIN: Target Mingguan · Tempoan
  *   Selesai  — ███ LUNAS BULAN INI ███ · PER JENIS: Lunas Harian · Mingguan · Tempoan ·
- *              SEPANJANG MASA: Lunas Sepanjang Masa · Diputihkan
+ *              SEPANJANG MASA: Lunas Sepanjang Masa
+ *   Pemutihan — ███ PIUTANG DIPUTIHKAN ███ (sepanjang masa, bar per alasan) · PER JENIS
  *
  * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
  */
