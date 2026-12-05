@@ -99,6 +99,9 @@ describe("kontras teks di atas isi berwarna", () => {
     ["suksesDiAtasFoto", "latarSorot", 3],
     // Juga tulisan MACET (12 pt tebal) → ambang teks.
     ["bahayaDiAtasFoto", "latarSorot", 4.5],
+    // Kapsul persen Saldo Lapangan: tulisan gelap di atas hijau / merah terang.
+    ["latarSorot", "suksesDiAtasFoto", 4.5],
+    ["latarSorot", "bahayaDiAtasFoto", 4.5],
     ["teksSorotRedup", "latarSorot", 4.5],
     ["komposisiSorot1", "latarSorot", 3],
     ["ikonTab", "latarTab", 4.5],

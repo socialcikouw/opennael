@@ -109,6 +109,8 @@ describe("kartu rincian", () => {
       arah: "naik",
       nada: "baik",
       teks: "+Rp 800.000 (25%) vs Oktober 1–27",
+      persen: "25%",
+      ringkas: "+Rp 800.000 vs Oktober 1–27",
     });
     expect(k.kaki).toMatchObject({ label: "Tabungan keluar", nilai: 200_000 });
   });

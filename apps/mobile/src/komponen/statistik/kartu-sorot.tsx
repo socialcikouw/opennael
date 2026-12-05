@@ -5,7 +5,7 @@ import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
-import { TandaSelisih } from "./tanda-selisih";
+import { KapsulPersen, TandaSelisih } from "./tanda-selisih";
 import { type BarisSorotVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
 
 /**
@@ -18,12 +18,29 @@ import { type BarisSorotVM, type KepingVM, type SorotVM, teksNilai } from "./tip
  *
  * `angkaSedang`: angka 24 pt (bawaan 34 pt) — untuk nilai yang bisa sampai puluhan miliar
  * (Saldo Lapangan Portofolio: "Rp 99.999.999.999" tetap muat satu baris di HP 360 pt).
+ * `persenDiSamping`: persen delta jadi kapsul di kanan angka; baris delta di bawahnya tinggal
+ * besaran + pembanding.
  */
-export function KartuSorot({ vm, angkaSedang }: { vm: SorotVM; angkaSedang?: boolean }) {
+export function KartuSorot({
+  vm,
+  angkaSedang,
+  persenDiSamping,
+}: {
+  vm: SorotVM;
+  angkaSedang?: boolean;
+  persenDiSamping?: boolean;
+}) {
+  const kapsul = persenDiSamping && vm.selisih?.persen ? vm.selisih : null;
   return (
     <BingkaiSorot ikon={vm.ikon} label={vm.label} lencana={vm.lencana}>
-      <AngkaSorot nilai={vm.nilai} satuan={vm.satuan} rumus={vm.rumus} sedang={angkaSedang} />
-      {vm.selisih ? <TandaSelisih vm={vm.selisih} sorot /> : null}
+      <AngkaSorot
+        nilai={vm.nilai}
+        satuan={vm.satuan}
+        rumus={vm.rumus}
+        sedang={angkaSedang}
+        samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
+      />
+      {vm.selisih ? <TandaSelisih vm={vm.selisih} sorot tanpaPersen={kapsul !== null} /> : null}
       {vm.baris?.length ? <DaftarBaris baris={vm.baris} /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
       <DeretKeping keping={vm.keping} />
@@ -68,22 +85,28 @@ export function AngkaSorot({
   satuan,
   rumus,
   sedang,
+  samping,
 }: {
   nilai: number;
   satuan?: string | undefined;
   rumus: string;
   sedang?: boolean | undefined;
+  /** Di kanan angka, rata tengah tegak (kapsul persen). */
+  samping?: ReactNode;
 }) {
   return (
     <View>
-      <Text
-        style={[gaya.nilai, sedang ? gaya.nilaiSedang : null]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-      >
-        {teksNilai(nilai, satuan, rupiah)}
-      </Text>
+      <View style={gaya.angkaBaris}>
+        <Text
+          style={[gaya.nilai, sedang ? gaya.nilaiSedang : null]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          {teksNilai(nilai, satuan, rupiah)}
+        </Text>
+        {samping}
+      </View>
       <Text style={gaya.rumus}>{rumus}</Text>
     </View>
   );
@@ -181,6 +204,7 @@ const gaya = StyleSheet.create({
   },
   lencanaTeks: { ...HURUF["2xs"], fontWeight: TEBAL.ekstra, color: WARNA.teksAtasUtama },
   nilai: {
+    flexShrink: 1,
     fontSize: 34,
     lineHeight: 40,
     fontWeight: TEBAL.ekstra,
@@ -188,6 +212,7 @@ const gaya = StyleSheet.create({
     color: WARNA.teksSorot,
     fontVariant: ["tabular-nums"],
   },
+  angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
   baris: {

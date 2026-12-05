@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ikon } from "@/komponen/ui/ikon";
-import { HURUF, RUANG, TEBAL, WARNA } from "@/tema";
+import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { SelisihVM } from "./komposisi";
 
 /**
@@ -12,10 +12,13 @@ export function TandaSelisih({
   vm,
   sorot = false,
   kecil = false,
+  tanpaPersen = false,
 }: {
   vm: SelisihVM;
   sorot?: boolean;
   kecil?: boolean;
+  /** Persennya sudah tampil di `KapsulPersen` di samping angka → cetak `ringkas`. */
+  tanpaPersen?: boolean;
 }) {
   const warna = sorot
     ? vm.nada === "baik"
@@ -38,7 +41,29 @@ export function TandaSelisih({
         />
       )}
       <Text style={[gaya.teks, kecil ? gaya.teksKecil : null, { color: warna }]} numberOfLines={1}>
-        {vm.teks}
+        {tanpaPersen ? vm.ringkas : vm.teks}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * KAPSUL PERSEN di samping angka besar kartu sorot (6 Des 2026, permintaan pemilik:
+ * "Rp 500.000.000 [↗ 11%]"): kapsul BERISI warna arti (hijau membaik / merah memburuk) di atas
+ * kartu pekat, ikon tren naik/turun + persen, tulisan gelap. Null bila tak ada persen.
+ */
+export function KapsulPersen({ vm }: { vm: SelisihVM }) {
+  if (!vm.persen || vm.arah === "tetap") return null;
+  const latar = vm.nada === "buruk" ? WARNA.bahayaDiAtasFoto : WARNA.suksesDiAtasFoto;
+  return (
+    <View style={[gaya.kapsul, { backgroundColor: latar }]}>
+      <Ikon
+        nama={vm.arah === "naik" ? "trending-up" : "trending-down"}
+        ukuran={14}
+        warna={WARNA.latarSorot}
+      />
+      <Text style={gaya.kapsulTeks} numberOfLines={1}>
+        {vm.persen}
       </Text>
     </View>
   );
@@ -48,4 +73,18 @@ const gaya = StyleSheet.create({
   baris: { flexDirection: "row", alignItems: "center", gap: RUANG[1] },
   teks: { ...HURUF.xs, fontWeight: TEBAL.semi, flexShrink: 1 },
   teksKecil: { ...HURUF["2xs"] },
+  kapsul: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: RUANG[1],
+    paddingHorizontal: RUANG[2],
+    paddingVertical: RUANG[0.5],
+    borderRadius: SUDUT.bulat,
+  },
+  kapsulTeks: {
+    ...HURUF.sm,
+    fontWeight: TEBAL.ekstra,
+    color: WARNA.latarSorot,
+    fontVariant: ["tabular-nums"],
+  },
 });

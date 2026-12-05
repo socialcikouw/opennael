@@ -91,7 +91,7 @@ export function LayarPortofolio() {
 
       {vm ? (
         <View style={gaya.kartu}>
-          <KartuSorot vm={vm.sorot} angkaSedang />
+          <KartuSorot vm={vm.sorot} angkaSedang persenDiSamping />
           {vm.kartu.map((k) => (
             <KartuRincian key={k.kunci} vm={k} />
           ))}

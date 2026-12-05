@@ -123,6 +123,8 @@ describe("kartu portofolio ber-delta", () => {
       arah: "naik",
       nada: "baik",
       teks: "+Rp 2.500.000 (13%) vs akhir Oktober",
+      persen: "13%",
+      ringkas: "+Rp 2.500.000 vs akhir Oktober",
     });
     expect(s.keping[1]?.selisih).toMatchObject({ arah: "naik", nada: "buruk" });
   });
