@@ -27,7 +27,8 @@ import { susunPortofolio } from "./inti/kartu-portofolio";
  *   PEGANGAN · JUMAT, 27 NOV 2026
  *   Portofolio                          ← judul besar (kepala tab disembunyikan)
  *   [Semua][Harian][Mingguan][Tempoan]  ← pil jenis (tanpa permintaan baru)
- *   ███ SALDO LAPANGAN █                ← piutang di lapangan, bar berjalan vs macet
+ *   ███ SALDO LAPANGAN █                ← piutang di lapangan (Semua: + baris per jenis),
+ *                                          bar berjalan vs macet
  *   Per Jenis · Nasabah Aktif · Target Angsuran · Tabungan Nasabah · Diputihkan
  *
  * Isi & urutan di `inti/portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.

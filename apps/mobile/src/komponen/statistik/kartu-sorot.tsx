@@ -6,7 +6,7 @@ import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
 import { TandaSelisih } from "./tanda-selisih";
-import { type KepingVM, type SorotVM, teksNilai } from "./tipe";
+import { type BarisSorotVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
 
 /**
  * KARTU SOROT — satu-satunya bidang pekat (`latarSorot`) di layar Rekap (Ringkasan,
@@ -24,6 +24,7 @@ export function KartuSorot({ vm, angkaSedang }: { vm: SorotVM; angkaSedang?: boo
     <BingkaiSorot ikon={vm.ikon} label={vm.label} lencana={vm.lencana}>
       <AngkaSorot nilai={vm.nilai} satuan={vm.satuan} rumus={vm.rumus} sedang={angkaSedang} />
       {vm.selisih ? <TandaSelisih vm={vm.selisih} sorot /> : null}
+      {vm.baris?.length ? <DaftarBaris baris={vm.baris} /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
       <DeretKeping keping={vm.keping} />
       {vm.kepingBawah ? (
@@ -84,6 +85,38 @@ export function AngkaSorot({
         {teksNilai(nilai, satuan, rupiah)}
       </Text>
       <Text style={gaya.rumus}>{rumus}</Text>
+    </View>
+  );
+}
+
+/**
+ * Baris di bawah angka besar — dua tingkat supaya nominal puluhan miliar tak berhimpit:
+ * kiri label (12 pt) di atas keterangan (11 pt redup), kanan nominal (14 pt tebal) rata kanan,
+ * menyusut sendiri bila kolomnya masih kurang. Antarbaris garis tipis.
+ */
+function DaftarBaris({ baris }: { baris: readonly BarisSorotVM[] }) {
+  return (
+    <View>
+      {baris.map((b, i) => (
+        <View key={b.label} style={[gaya.baris, i > 0 ? gaya.barisGaris : null]}>
+          <View style={gaya.barisKiri}>
+            <Text style={gaya.barisLabel} numberOfLines={1}>
+              {b.label}
+            </Text>
+            <Text style={gaya.barisKet} numberOfLines={1}>
+              {b.keterangan}
+            </Text>
+          </View>
+          <Text
+            style={gaya.barisNilai}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            {rupiah(b.nilai)}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -157,6 +190,27 @@ const gaya = StyleSheet.create({
   },
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
+  baris: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: RUANG[3],
+    paddingVertical: RUANG[2],
+  },
+  barisGaris: {
+    borderTopWidth: 1,
+    borderTopColor: WARNA.isiSorot,
+  },
+  barisKiri: { flexShrink: 0 },
+  barisLabel: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.teksSorot },
+  barisKet: { ...HURUF["2xs"], color: WARNA.teksSorotRedup },
+  barisNilai: {
+    ...HURUF.sm,
+    flex: 1,
+    textAlign: "right",
+    fontWeight: TEBAL.tebal,
+    color: WARNA.teksSorot,
+    fontVariant: ["tabular-nums"],
+  },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
   keping: {
     flex: 1,

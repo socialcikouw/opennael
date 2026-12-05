@@ -64,6 +64,18 @@ export interface SorotVM {
   keping: KepingVM[];
   /** Satu keping di bawah, di tengah (mis. Tabungan keluar). */
   kepingBawah: KepingVM | null;
+  /**
+   * Baris kecil tepat di bawah angka besar (mis. Saldo Lapangan per jenis saat Semua):
+   * label + keterangan kiri ("Harian" / "25 nasabah"), nominal rata kanan.
+   */
+  baris?: BarisSorotVM[] | null;
+}
+
+/** Satu baris di bawah angka kartu sorot; `nilai` rupiah. */
+export interface BarisSorotVM {
+  label: string;
+  nilai: number;
+  keterangan: string;
 }
 
 /** "Rp 1.250.000" atau "12 nasabah". */

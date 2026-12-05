@@ -4,7 +4,7 @@ import {
   kartuAngsuran,
   kartuNasabah,
   kartuPenyelesaian,
-  sorotSaldoAkhir,
+  sorotSaldoLapangan,
   susunPortofolio,
 } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
@@ -118,7 +118,7 @@ describe("kartu portofolio ber-delta", () => {
   const pbHarian = pembandingUntuk(DATA.pembanding, "harian");
 
   test("saldo lapangan naik = hijau; saldo macet naik = merah", () => {
-    const s = sorotSaldoAkhir(DATA.harian, pbHarian);
+    const s = sorotSaldoLapangan(DATA.harian, pbHarian);
     expect(s.selisih).toEqual({
       arah: "naik",
       nada: "baik",
@@ -147,6 +147,14 @@ describe("kartu portofolio ber-delta", () => {
     expect(p).toMatchObject({ nilai: 6_000_000 });
     expect(p.selisih?.teks).toBe("+Rp 2.000.000 (50%) vs Oktober 1–28");
     expect(p.rincian[0]?.selisih?.arah).toBe("tetap");
+  });
+
+  test("saldo lapangan Semua: baris per jenis (saldo aktif + nasabah); satu jenis tanpa baris", () => {
+    const baris = susunPortofolio(DATA, null).sorot.baris ?? [];
+    expect(baris.map((b) => b.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
+    expect(baris[0]).toEqual({ label: "Harian", nilai: 21_500_000, keterangan: "43 nasabah" });
+    expect(baris.reduce((n, b) => n + b.nilai, 0)).toBe(susunPortofolio(DATA, null).sorot.nilai);
+    expect(susunPortofolio(DATA, "harian").sorot.baris).toBeNull();
   });
 
   test("susunan: Per Jenis hanya Semua; tanpa potret = tanpa delta posisi", () => {

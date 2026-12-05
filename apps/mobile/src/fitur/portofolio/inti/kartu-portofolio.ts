@@ -37,7 +37,15 @@ const vsLalu = (
   opsi?: { naikBaik?: boolean; satuan?: string },
 ) => selisih(sekarang, dulu, pb.labelArus, opsi);
 
-export function sorotSaldoAkhir(p: PortofolioJenis, pb: Pembanding): SorotVM {
+/**
+ * Kartu sorot Saldo Lapangan. `perJenis` diisi (hanya Semua Jenis, 6 Des 2026 permintaan
+ * pemilik) → di bawah angka: Harian / Mingguan / Tempoan, saldo aktif + banyak nasabah.
+ */
+export function sorotSaldoLapangan(
+  p: PortofolioJenis,
+  pb: Pembanding,
+  perJenis?: Portofolio,
+): SorotVM {
   const aktif = piutangAktif(p);
   const t = pb.potret;
   const persenMacet = aktif.saldo > 0 ? Math.round((p.macet.saldo / aktif.saldo) * 100) : 0;
@@ -65,6 +73,12 @@ export function sorotSaldoAkhir(p: PortofolioJenis, pb: Pembanding): SorotVM {
       },
     ],
     kepingBawah: null,
+    baris: perJenis
+      ? URUTAN_JENIS.map((j) => {
+          const a = piutangAktif(perJenis[j]);
+          return { label: LABEL_JENIS[j], nilai: a.saldo, keterangan: `${a.jumlah} nasabah` };
+        })
+      : null,
   };
 }
 
@@ -296,7 +310,7 @@ export function susunPortofolio(
     kartuDiputihkan(p),
   ];
   return {
-    sorot: sorotSaldoAkhir(p, pb),
+    sorot: sorotSaldoLapangan(p, pb, jenis === null ? data : undefined),
     kartu: kartu.filter((k): k is KartuVM => k !== null),
     pembanding: pb,
   };
