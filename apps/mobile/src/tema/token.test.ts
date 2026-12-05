@@ -96,7 +96,7 @@ describe("kontras teks di atas isi berwarna", () => {
     ["teksTransisi", "latarTransisi", 7],
     ["teksSorot", "latarSorot", 7],
     // Titik status di atas pita gelap: dinilai terhadap hitam hangat (tirai di atas foto gelap).
-    ["suksesDiAtasFoto", "latarSorot", 3],
+    ["suksesDiAtasFoto", "latarSorot", 4.5], // juga nominal naik di keterangan Saldo Lapangan (11 pt)
     // Juga tulisan MACET (12 pt tebal) → ambang teks.
     ["bahayaDiAtasFoto", "latarSorot", 4.5],
     // Kapsul persen Saldo Lapangan: tulisan gelap di atas hijau / merah terang.

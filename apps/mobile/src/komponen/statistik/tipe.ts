@@ -69,6 +69,17 @@ export interface SorotVM {
    * label + keterangan kiri ("Harian" / "25 nasabah"), nominal rata kanan.
    */
   baris?: BarisSorotVM[] | null;
+  /**
+   * `rumus` yang sebagiannya berwarna arti (mis. nominal naik hijau / turun merah); diisi =
+   * dicetak menggantikan `rumus` (isinya sama).
+   */
+  rumusBagian?: BagianTeksVM[] | null;
+}
+
+/** Potongan kalimat; `nada` diisi = berwarna (baik hijau, buruk merah). */
+export interface BagianTeksVM {
+  teks: string;
+  nada?: "baik" | "buruk";
 }
 
 /** Satu baris di bawah angka kartu sorot; `nilai` rupiah. */

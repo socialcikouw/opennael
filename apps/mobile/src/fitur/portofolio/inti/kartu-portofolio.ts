@@ -2,7 +2,7 @@ import type { Portofolio, PortofolioJenis } from "@opennael/contracts";
 import type { JenisPinjaman } from "@opennael/domain";
 import { LABEL_JENIS, rupiah } from "@opennael/format";
 import { selisih, susunSegmen } from "../../../komponen/statistik/komposisi";
-import type { KartuVM, SorotVM } from "../../../komponen/statistik/tipe";
+import type { BagianTeksVM, KartuVM, SorotVM } from "../../../komponen/statistik/tipe";
 import {
   type Pembanding,
   pembandingUntuk,
@@ -40,13 +40,21 @@ const vsLalu = (
 /**
  * Keterangan di bawah angka Saldo Lapangan (6 Des 2026, permintaan pemilik): "Saldo naik/turun
  * Rp … dibanding bulan lalu" — pembandingnya potret akhir bulan lalu; tanpa potret kembali ke
- * "Piutang yang masih di lapangan · N pinjaman".
+ * "Piutang yang masih di lapangan · N pinjaman". Nominalnya berwarna: naik hijau, turun merah.
  */
-export function keteranganSaldo(sekarang: number, dulu: number | undefined, jumlah: number) {
-  if (dulu === undefined) return `Piutang yang masih di lapangan · ${jumlah} pinjaman`;
-  if (sekarang === dulu) return "Saldo sama dengan bulan lalu";
-  const arah = sekarang > dulu ? "naik" : "turun";
-  return `Saldo ${arah} ${rupiah(Math.abs(sekarang - dulu))} dibanding bulan lalu`;
+export function keteranganSaldo(
+  sekarang: number,
+  dulu: number | undefined,
+  jumlah: number,
+): BagianTeksVM[] {
+  if (dulu === undefined) return [{ teks: `Piutang yang masih di lapangan · ${jumlah} pinjaman` }];
+  if (sekarang === dulu) return [{ teks: "Saldo sama dengan bulan lalu" }];
+  const naik = sekarang > dulu;
+  return [
+    { teks: `Saldo ${naik ? "naik" : "turun"} ` },
+    { teks: rupiah(Math.abs(sekarang - dulu)), nada: naik ? "baik" : "buruk" },
+    { teks: " dibanding bulan lalu" },
+  ];
 }
 
 /**
@@ -62,12 +70,14 @@ export function sorotSaldoLapangan(
   const t = pb.potret;
   const persenMacet = aktif.saldo > 0 ? Math.round((p.macet.saldo / aktif.saldo) * 100) : 0;
   const dulu = t ? t.saldoBerjalan + t.saldoMacet : undefined;
+  const keterangan = keteranganSaldo(aktif.saldo, dulu, aktif.jumlah);
   return {
     label: "Saldo Lapangan",
     ikon: "chart-pie",
     nilai: aktif.saldo,
     lencana: p.macet.saldo > 0 ? `${persenMacet < 1 ? "<1" : persenMacet}% macet` : null,
-    rumus: keteranganSaldo(aktif.saldo, dulu, aktif.jumlah),
+    rumus: keterangan.map((b) => b.teks).join(""),
+    rumusBagian: keterangan,
     selisih: vsPotret(aktif.saldo, dulu, pb),
     segmen: susunSegmen([
       { label: "Berjalan", nilai: p.berjalan.saldo },

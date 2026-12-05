@@ -6,7 +6,13 @@ import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
 import { KapsulPersen, TandaSelisih } from "./tanda-selisih";
-import { type BarisSorotVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
+import {
+  type BagianTeksVM,
+  type BarisSorotVM,
+  type KepingVM,
+  type SorotVM,
+  teksNilai,
+} from "./tipe";
 
 /**
  * KARTU SOROT — satu-satunya bidang pekat (`latarSorot`) di layar Rekap (Ringkasan,
@@ -37,7 +43,7 @@ export function KartuSorot({
       <AngkaSorot
         nilai={vm.nilai}
         satuan={vm.satuan}
-        rumus={vm.rumus}
+        rumus={vm.rumusBagian ?? vm.rumus}
         sedang={angkaSedang}
         samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
       />
@@ -90,7 +96,9 @@ export function AngkaSorot({
 }: {
   nilai: number;
   satuan?: string | undefined;
-  rumus: string;
+  /** Teks biasa, atau potongan yang sebagian berwarna arti (`rumusBagian`). */
+  rumus: string | readonly BagianTeksVM[];
+  /** Angka 24 pt & keterangan 11 pt (Saldo Lapangan). */
   sedang?: boolean | undefined;
   /** Di kanan angka, rata tengah tegak (kapsul persen). */
   samping?: ReactNode;
@@ -108,7 +116,21 @@ export function AngkaSorot({
         </Text>
         {samping}
       </View>
-      <Text style={gaya.rumus}>{rumus}</Text>
+      <Text style={[gaya.rumus, sedang ? gaya.rumusKecil : null]}>
+        {typeof rumus === "string"
+          ? rumus
+          : rumus.map((b, i) => (
+              <Text
+                // biome-ignore lint/suspicious/noArrayIndexKey: potongan kalimat tetap urutannya
+                key={i}
+                style={
+                  b.nada === "baik" ? gaya.rumusBaik : b.nada === "buruk" ? gaya.rumusBuruk : null
+                }
+              >
+                {b.teks}
+              </Text>
+            ))}
+      </Text>
     </View>
   );
 }
@@ -216,6 +238,10 @@ const gaya = StyleSheet.create({
   angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
+  rumusKecil: { ...HURUF["2xs"] },
+  /** Nominal naik / turun di keterangan (warna sama dengan kapsul persen). */
+  rumusBaik: { fontWeight: TEBAL.tebal, color: WARNA.suksesDiAtasFoto },
+  rumusBuruk: { fontWeight: TEBAL.tebal, color: WARNA.bahayaDiAtasFoto },
   baris: {
     flexDirection: "row",
     alignItems: "center",

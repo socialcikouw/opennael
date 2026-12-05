@@ -128,16 +128,21 @@ describe("kartu portofolio ber-delta", () => {
     });
     expect(s.keping[1]?.selisih).toMatchObject({ arah: "naik", nada: "buruk" });
     expect(s.rumus).toBe("Saldo naik Rp 2.500.000 dibanding bulan lalu");
+    expect(s.rumusBagian?.[1]).toEqual({ teks: "Rp 2.500.000", nada: "baik" });
   });
 
   test("keterangan saldo: naik / turun / sama / tanpa potret", () => {
-    expect(keteranganSaldo(9_000_000, 10_000_000, 5)).toBe(
-      "Saldo turun Rp 1.000.000 dibanding bulan lalu",
-    );
-    expect(keteranganSaldo(10_000_000, 10_000_000, 5)).toBe("Saldo sama dengan bulan lalu");
-    expect(keteranganSaldo(10_000_000, undefined, 5)).toBe(
-      "Piutang yang masih di lapangan · 5 pinjaman",
-    );
+    expect(keteranganSaldo(9_000_000, 10_000_000, 5)).toEqual([
+      { teks: "Saldo turun " },
+      { teks: "Rp 1.000.000", nada: "buruk" },
+      { teks: " dibanding bulan lalu" },
+    ]);
+    expect(keteranganSaldo(10_000_000, 10_000_000, 5)).toEqual([
+      { teks: "Saldo sama dengan bulan lalu" },
+    ]);
+    expect(keteranganSaldo(10_000_000, undefined, 5)).toEqual([
+      { teks: "Piutang yang masih di lapangan · 5 pinjaman" },
+    ]);
   });
 
   test("nasabah aktif: delta hitungan; macet baru & lunas bulan ini vs bulan lalu", () => {
