@@ -16,6 +16,7 @@ export default function TataLetakKolektor() {
         <Stack.Screen name="(akun)" options={{ headerShown: false }} />
         <Stack.Screen name="notifikasi" options={{ title: "Notifikasi" }} />
         <Stack.Screen name="ringkasan" options={{ title: "Ringkasan" }} />
+        <Stack.Screen name="mutasi-kas" options={{ title: "Mutasi Kas" }} />
         <Stack.Screen name="gaji" options={{ title: "Gaji" }} />
         <Stack.Screen name="absensi" options={{ title: "Absensi" }} />
         <Stack.Screen name="buku/index" options={{ title: "Buku" }} />

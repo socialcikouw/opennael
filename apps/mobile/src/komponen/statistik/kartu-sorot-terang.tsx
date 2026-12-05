@@ -1,7 +1,5 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
-import { BarKomposisi } from "@/komponen/statistik/bar-komposisi";
-import type { SelisihVM } from "@/komponen/statistik/komposisi";
 import {
   type BagianTeksVM,
   type KepingVM,
@@ -10,7 +8,9 @@ import {
 } from "@/komponen/statistik/tipe";
 import { Ikon } from "@/komponen/ui/ikon";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
+import { BarKomposisi } from "./bar-komposisi";
 import { KapsulTerang } from "./kapsul-terang";
+import type { SelisihVM } from "./komposisi";
 
 const WARNA_TITIK = [WARNA.komposisi1, WARNA.komposisi2, WARNA.komposisi3];
 
@@ -19,8 +19,7 @@ const warnaNada = (nada: SelisihVM["nada"] | BagianTeksVM["nada"]) =>
   nada === "baik" ? WARNA.sukses : nada === "buruk" ? WARNA.bahaya : WARNA.teks;
 
 /**
- * KARTU SALDO SATU JENIS (tab Saldo Portofolio, 6 Des 2026; dipakai juga Target Mingguan &
- * Tempoan) — isi sama lengkapnya dengan kartu pekat, dalam rupa terang supaya kartu pekat tetap
+ * KARTU SOROT TERANG (6 Des 2026) — kartu Saldo/Target per jenis Portofolio, Droping Ringkasan — isi sama lengkapnya dengan kartu pekat, dalam rupa terang supaya kartu pekat tetap
  * satu-satunya di layar:
  *
  *   [ikon] Saldo Harian                     7% macet
@@ -34,7 +33,14 @@ const warnaNada = (nada: SelisihVM["nada"] | BagianTeksVM["nada"]) =>
  *
  * Angka 0 tanpa pembanding = kartu ringkas `teksKosong` (bawaan "Belum ada pinjaman aktif").
  */
-export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
+export function KartuSorotTerang({
+  vm,
+  angkaKecil = false,
+}: {
+  vm: SorotVM;
+  /** Rupa ringkas (Ringkasan per bulan): angka 20 pt (bawaan 24), keping 13 pt tanpa baris besaran delta. */
+  angkaKecil?: boolean;
+}) {
   const kosong = vm.nilai === 0 && vm.selisih === null;
   return (
     <View style={gaya.kartu}>
@@ -59,7 +65,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
           <View>
             <View style={gaya.angkaBaris}>
               <Text
-                style={gaya.nilai}
+                style={[gaya.nilai, angkaKecil ? gaya.nilaiKecil : null]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
@@ -69,7 +75,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
               {vm.akhiran ? <Text style={gaya.akhiran}>{vm.akhiran}</Text> : null}
               {vm.selisih ? <KapsulTerang s={vm.selisih} /> : null}
             </View>
-            <Text style={gaya.keterangan}>
+            <Text style={[gaya.keterangan, angkaKecil ? gaya.keteranganKecil : null]}>
               {(vm.rumusBagian ?? [{ teks: vm.rumus }]).map((b, i) => (
                 <Text
                   // biome-ignore lint/suspicious/noArrayIndexKey: potongan kalimat tetap urutannya
@@ -84,7 +90,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
           {vm.segmen && vm.nilai > 0 ? <BarKomposisi segmen={vm.segmen} /> : null}
           <View style={gaya.deret}>
             {vm.keping.map((k) => (
-              <KepingTerang key={k.label} k={k} />
+              <KepingTerang key={k.label} k={k} kecil={angkaKecil} />
             ))}
           </View>
         </>
@@ -93,7 +99,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
   );
 }
 
-function KepingTerang({ k }: { k: KepingVM }) {
+function KepingTerang({ k, kecil }: { k: KepingVM; kecil: boolean }) {
   const s = k.selisih;
   return (
     <View style={gaya.keping}>
@@ -106,9 +112,14 @@ function KepingTerang({ k }: { k: KepingVM }) {
         <Text style={gaya.kepingLabel} numberOfLines={1}>
           {k.label}
         </Text>
-        {s ? <KapsulTerang s={s} kecil /> : null}
+        {s ? <KapsulTerang s={s} kecil mini={kecil} /> : null}
       </View>
-      <Text style={gaya.kepingNilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text
+        style={[gaya.kepingNilai, kecil ? gaya.kepingNilaiKecil : null]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+      >
         {teksNilai(k.nilai, k.satuan, rupiah)}
       </Text>
       {k.keterangan ? (
@@ -116,7 +127,7 @@ function KepingTerang({ k }: { k: KepingVM }) {
           {k.keterangan}
         </Text>
       ) : null}
-      {s ? (
+      {s && !kecil ? (
         <Text
           style={[gaya.kepingBesaran, { color: warnaNada(s.nada) }]}
           numberOfLines={1}
@@ -158,6 +169,7 @@ const gaya = StyleSheet.create({
   kosong: { ...HURUF.xs, color: WARNA.redup },
   angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   akhiran: { ...HURUF["2xs"], marginLeft: -RUANG[1], color: WARNA.redup },
+  nilaiKecil: { ...HURUF.xl, letterSpacing: -0.3 },
   nilai: {
     ...HURUF["2xl"],
     flexShrink: 1,
@@ -167,6 +179,7 @@ const gaya = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   keterangan: { ...HURUF["2xs"], marginTop: RUANG[0.5], color: WARNA.redup },
+  keteranganKecil: { ...HURUF["3xs"] },
   keteranganTebal: { fontWeight: TEBAL.tebal },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
   keping: {
@@ -181,6 +194,7 @@ const gaya = StyleSheet.create({
   kepingKepala: { flexDirection: "row", alignItems: "center", gap: RUANG[1.5] },
   titik: { width: 7, height: 7, borderRadius: 4 },
   kepingLabel: { ...HURUF["2xs"], flex: 1, fontWeight: TEBAL.semi, color: WARNA.teksKedua },
+  kepingNilaiKecil: { fontSize: 13, lineHeight: 18 },
   kepingNilai: {
     fontSize: 15,
     lineHeight: 20,

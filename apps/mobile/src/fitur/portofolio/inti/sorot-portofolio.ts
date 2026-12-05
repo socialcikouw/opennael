@@ -1,8 +1,12 @@
 import type { Portofolio, PortofolioJenis } from "@opennael/contracts";
 import type { JenisPinjaman } from "@opennael/domain";
-import { LABEL_JENIS, rupiah } from "@opennael/format";
+import { LABEL_JENIS } from "@opennael/format";
+import { keteranganNaikTurun } from "../../../komponen/statistik/keterangan";
 import { susunSegmen } from "../../../komponen/statistik/komposisi";
-import type { BagianTeksVM, SorotVM } from "../../../komponen/statistik/tipe";
+
+export { keteranganNaikTurun };
+
+import type { SorotVM } from "../../../komponen/statistik/tipe";
 import type { NamaIkon } from "../../../komponen/ui/daftar-ikon";
 import {
   type Pembanding,
@@ -17,35 +21,6 @@ import {
  * Saldo Lapangan semua jenis (kartu pekat) + Saldo Harian · Mingguan · Tempoan (kartu terang,
  * isi sama lengkapnya). Tab Tabungan: `tabungan-portofolio.ts`. PURE.
  */
-
-/**
- * Kalimat naik/turun di bawah angka kartu (6 Des 2026, permintaan pemilik): "<Subjek> naik/turun
- * Rp … dibanding bulan lalu" — nominal naik hijau / turun merah, "tetap" putih (netral). Tanpa
- * pembanding = kalimat `cadangan`. `naikBaik: false` (pemutihan): naik merah, turun hijau.
- */
-export function keteranganNaikTurun(
-  subjek: string,
-  sekarang: number,
-  dulu: number | undefined,
-  cadangan: string,
-  opsi: { naikBaik?: boolean } = {},
-): BagianTeksVM[] {
-  if (dulu === undefined) return [{ teks: cadangan }];
-  if (sekarang === dulu) {
-    return [
-      { teks: `${subjek} ` },
-      { teks: "tetap", nada: "netral" },
-      { teks: " dibanding bulan lalu" },
-    ];
-  }
-  const naik = sekarang > dulu;
-  const baik = naik === (opsi.naikBaik ?? true);
-  return [
-    { teks: `${subjek} ${naik ? "naik" : "turun"} ` },
-    { teks: rupiah(Math.abs(sekarang - dulu)), nada: baik ? "baik" : "buruk" },
-    { teks: " dibanding bulan lalu" },
-  ];
-}
 
 /** Keterangan Saldo Lapangan / Saldo per jenis — pembanding potret akhir bulan lalu. */
 export const keteranganSaldo = (sekarang: number, dulu: number | undefined, jumlah: number) =>

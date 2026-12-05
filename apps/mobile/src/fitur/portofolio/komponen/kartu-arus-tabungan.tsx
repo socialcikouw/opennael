@@ -1,9 +1,9 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTerang } from "@/komponen/statistik/kapsul-terang";
 import { Ikon } from "@/komponen/ui/ikon";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { ArusTabunganVM, BarisArusVM } from "../inti/tabungan-portofolio";
-import { KapsulTerang } from "./kapsul-terang";
 
 /** "+Rp 1.500.000" / "−Rp 900.000" / "Rp 0". */
 const bertanda = (n: number) => (n > 0 ? `+${rupiah(n)}` : n < 0 ? `−${rupiah(-n)}` : rupiah(0));

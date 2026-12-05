@@ -5,7 +5,7 @@ import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
-import { DaftarBaris, DeretKepingRinci } from "./rincian-sorot";
+import { DaftarBaris, DeretKepingRinci, KepingRinciTunggal } from "./rincian-sorot";
 import { KapsulPersen, TandaSelisih } from "./tanda-selisih";
 import { type BagianTeksVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
 
@@ -26,10 +26,13 @@ import { type BagianTeksVM, type KepingVM, type SorotVM, teksNilai } from "./tip
 export function KartuSorot({
   vm,
   angkaSedang,
+  angkaKecil,
   deltaKapsul,
 }: {
   vm: SorotVM;
   angkaSedang?: boolean;
+  /** Angka 20 pt (Ringkasan per bulan, permintaan pemilik 6 Des 2026); menang atas `angkaSedang`. */
+  angkaKecil?: boolean;
   deltaKapsul?: boolean;
 }) {
   const kapsul = deltaKapsul && vm.selisih?.persen ? vm.selisih : null;
@@ -39,15 +42,22 @@ export function KartuSorot({
         nilai={vm.nilai}
         satuan={vm.satuan}
         rumus={vm.rumusBagian ?? vm.rumus}
-        sedang={angkaSedang}
+        sedang={angkaSedang || angkaKecil}
+        kecil={angkaKecil}
         akhiran={vm.akhiran}
         samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
       />
       {vm.selisih && !deltaKapsul ? <TandaSelisih vm={vm.selisih} sorot /> : null}
       {vm.baris?.length ? <DaftarBaris baris={vm.baris} /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
-      {deltaKapsul ? <DeretKepingRinci keping={vm.keping} /> : <DeretKeping keping={vm.keping} />}
-      {vm.kepingBawah ? (
+      {deltaKapsul ? (
+        <DeretKepingRinci keping={vm.keping} kecil={angkaKecil} />
+      ) : (
+        <DeretKeping keping={vm.keping} />
+      )}
+      {vm.kepingBawah && deltaKapsul ? (
+        <KepingRinciTunggal k={vm.kepingBawah} kecil={angkaKecil} />
+      ) : vm.kepingBawah ? (
         <View style={gaya.bawah}>
           <Keping k={vm.kepingBawah} tengah />
         </View>
@@ -88,6 +98,7 @@ export function AngkaSorot({
   satuan,
   rumus,
   sedang,
+  kecil,
   akhiran,
   samping,
 }: {
@@ -97,6 +108,8 @@ export function AngkaSorot({
   rumus: string | readonly BagianTeksVM[];
   /** Angka 24 pt & keterangan 11 pt (Saldo Lapangan). */
   sedang?: boolean | undefined;
+  /** Angka 20 pt (lebih kecil dari `sedang`). */
+  kecil?: boolean | undefined;
   /** Tulisan kecil redup tepat di kanan angka ("/hari"). */
   akhiran?: string | undefined;
   /** Di kanan angka, rata tengah tegak (kapsul persen). */
@@ -106,7 +119,7 @@ export function AngkaSorot({
     <View>
       <View style={gaya.angkaBaris}>
         <Text
-          style={[gaya.nilai, sedang ? gaya.nilaiSedang : null]}
+          style={[gaya.nilai, sedang ? gaya.nilaiSedang : null, kecil ? gaya.nilaiKecil : null]}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
@@ -116,7 +129,9 @@ export function AngkaSorot({
         {akhiran ? <Text style={gaya.akhiran}>{akhiran}</Text> : null}
         {samping}
       </View>
-      <Text style={[gaya.rumus, sedang ? gaya.rumusKecil : null]}>
+      <Text
+        style={[gaya.rumus, sedang ? gaya.rumusKecil : null, kecil ? gaya.rumusLebihKecil : null]}
+      >
         {typeof rumus === "string"
           ? rumus
           : rumus.map((b, i) => (
@@ -212,8 +227,11 @@ const gaya = StyleSheet.create({
   angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
   akhiran: { ...HURUF["2xs"], marginLeft: -RUANG[1], color: WARNA.teksSorotRedup },
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
+  nilaiKecil: { ...HURUF.xl, letterSpacing: -0.3 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
   rumusKecil: { ...HURUF["2xs"] },
+  /** Keterangan 10 pt (Ringkasan per bulan). */
+  rumusLebihKecil: { ...HURUF["3xs"] },
   /** Nominal naik / turun / kata "tetap" di keterangan (warna sama dengan kapsul persen). */
   rumusBaik: { fontWeight: TEBAL.tebal, color: WARNA.suksesDiAtasFoto },
   rumusBuruk: { fontWeight: TEBAL.tebal, color: WARNA.bahayaDiAtasFoto },

@@ -15,7 +15,7 @@ import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 
 /**
  * LEMBAR MENU Mode Rekap (opsi C, keputusan pemilik 28 Nov 2026) — dibuka tombol kanan tab
- * bar Rekap. Ubin layar-layar di luar tab (Portofolio · Foto · Performa): Ringkasan (Mutasi
+ * bar Rekap. Ubin layar-layar di luar tab (Portofolio · Foto · Performa): Mutasi Kas, Ringkasan (per bulan; Mutasi
  * Kas & laporan sore), Gaji, Riwayat Kas, Absensi, Buku; ubin boleh membawa angka kecil supaya menu ikut jadi layar pantau.
  * Mengetuk ubin menutup lembar lalu membuka layarnya. Isi lembar baru dipasang saat terbuka
  * (Modal), jadi bacaan ubin tak berjalan selama lembar tertutup.
@@ -24,6 +24,7 @@ export function LembarMenu({ terbuka, onTutup }: { terbuka: boolean; onTutup: ()
   const buka = (
     rute:
       | "/kolektor/ringkasan"
+      | "/kolektor/mutasi-kas"
       | "/kolektor/gaji"
       | "/kolektor/riwayat-kas"
       | "/kolektor/absensi"
@@ -35,6 +36,7 @@ export function LembarMenu({ terbuka, onTutup }: { terbuka: boolean; onTutup: ()
   return (
     <LembarBawah terbuka={terbuka} onTutup={onTutup} judul="Menu">
       <View style={gaya.grid}>
+        <UbinMutasiKas onPress={() => buka("/kolektor/mutasi-kas")} />
         <UbinRingkasan onPress={() => buka("/kolektor/ringkasan")} />
         <UbinGaji onPress={() => buka("/kolektor/gaji")} />
         <UbinRiwayatKas onPress={() => buka("/kolektor/riwayat-kas")} />
@@ -45,8 +47,8 @@ export function LembarMenu({ terbuka, onTutup }: { terbuka: boolean; onTutup: ()
   );
 }
 
-/** Ubin Ringkasan membawa tunai yang harus disetor hari ini (Mutasi Kas). */
-function UbinRingkasan({ onPress }: { onPress: () => void }) {
+/** Ubin Mutasi Kas membawa tunai yang harus disetor hari ini. */
+function UbinMutasiKas({ onPress }: { onPress: () => void }) {
   const hari = useKasHariIni().data;
   const st = hari?.serahTerima;
   const ket = st
@@ -54,7 +56,19 @@ function UbinRingkasan({ onPress }: { onPress: () => void }) {
     : hari?.rincian
       ? `Setor hari ini ${rupiah(hari.rincian.tunaiSeharusnya)}`
       : "Mutasi kas & laporan sore";
-  return <Ubin ikon="receipt-text" judul="Ringkasan" ket={ket} onPress={onPress} />;
+  return <Ubin ikon="receipt-text" judul="Mutasi Kas" ket={ket} onPress={onPress} />;
+}
+
+/** Ubin Ringkasan: rekap storting & droping per bulan. */
+function UbinRingkasan({ onPress }: { onPress: () => void }) {
+  return (
+    <Ubin
+      ikon="chart-column-increasing"
+      judul="Ringkasan"
+      ket="Storting & droping per bulan"
+      onPress={onPress}
+    />
+  );
 }
 
 /** Ubin Gaji membawa gaji yang belum dibayar (perkiraan). */

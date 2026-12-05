@@ -97,5 +97,13 @@ export const performaHarianSchema = z.object({
   persentase: z.number().nullable(),
 });
 
+/**
+ * `GET /ringkasan/bulan` — bulan (`YYYY-MM`, terbaru dulu, paling banyak 24) yang punya
+ * storting atau droping: setoran berlaku menurut pencatat, akad (bukan salinan) tak batal
+ * menurut pencair. Pil bulan Ringkasan HP (6 Des 2026). Kolektor: miliknya.
+ */
+export const saringBulanRingkasanSchema = z.object({ kolektorId: z.uuid().optional() });
+export const bulanRingkasanSchema = z.array(z.string());
+
 export type Ringkasan = z.infer<typeof ringkasanSchema>;
 export type AngkaPerJenis = z.infer<typeof angkaPerJenisSchema>;

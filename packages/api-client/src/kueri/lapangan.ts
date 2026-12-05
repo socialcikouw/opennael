@@ -142,6 +142,12 @@ export function kueriLapangan({ api, ambil }: Bahan) {
               }),
             ),
         }),
+      /** Bulan yang punya storting atau droping kolektor ini (pil bulan Ringkasan). */
+      bulanRingkasan: () =>
+        queryOptions({
+          queryKey: [...kunci.lapangan, "ringkasan-bulan"],
+          queryFn: () => ambil(() => api.pelaporan.ringkasan.bulan.$get({ query: {} })),
+        }),
       /** Perkiraan gaji kolektor ini satu rentang (aturan-usaha J) — kartu sorot Ringkasan. */
       gaji: (kolektorId: string, mulai: string, selesai: string) =>
         queryOptions({

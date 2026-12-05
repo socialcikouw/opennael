@@ -1,13 +1,10 @@
-import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGerbangMutasi } from "@/fitur/lapangan";
-import { usePengingat } from "@/fitur/notifikasi";
+import { useHariIni } from "@/fitur/lapangan";
 import { PilGulir } from "@/komponen/pil-gulir";
-import { PilJenis, type SaringJenis } from "@/komponen/pil-jenis";
-import { KartuRincian } from "@/komponen/statistik/kartu-rincian";
 import { KartuSorot } from "@/komponen/statistik/kartu-sorot";
+import { KartuSorotTerang } from "@/komponen/statistik/kartu-sorot-terang";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
 import { g } from "@/komponen/ui/gaya-bersama";
 import { PesanGalat } from "@/komponen/ui/isian";
@@ -15,93 +12,55 @@ import { Spanduk } from "@/komponen/ui/spanduk";
 import { Tombol } from "@/komponen/ui/tombol";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
-import { useBiayaHariIni, useGajiPeriode, useRingkasanPeriode } from "./data";
-import { susunKartu } from "./inti/kartu";
-import { daftarPeriode } from "./inti/periode";
-import { sorotGaji, sorotStortingJenis } from "./inti/sorot";
-import { SorotMutasiKas } from "./komponen/sorot-mutasi-kas";
+import { useBulanRingkasan, useRingkasanBulan } from "./data";
+import { daftarBulanRingkasan } from "./inti/bulan-ringkasan";
+import { kartuDroping, sorotStorting } from "./inti/kartu-ringkasan";
 
 /**
- * RINGKASAN (Mode Rekap › Menu, layar bertumpuk sejak 28 Nov 2026; rupa dari aplikasi lama,
- * 27 Nov 2026) — satu gulungan:
+ * RINGKASAN (Mode Rekap › Menu, layar bertumpuk; rekap PER BULAN sejak 6 Des 2026 — pil Hari
+ * Ini & Mutasi Kas pindah ke layar Mutasi Kas):
  *
- *   JUMAT, 27 NOV 2026            ← periode lengkap
- *   [Hari Ini][Pekan Ini][Bulan Ini][Oktober 2026] …   ← pil periode
- *   [Semua][Harian][Mingguan][Tempoan]                 ← pil jenis
- *   ███ KARTU SOROT ███  Hari Ini: Mutasi Kas (gembok, Buka Laporan, serah terima kasir);
- *                        periode lain: Gaji (perkiraan); satu jenis: Storting jenis itu
- *   kartu rincian: Storting · Droping · Potongan Akad · Operasional · Setoran Sore —
- *     rumus, bar komposisi, naik/turun terhadap periode sepadan sebelumnya; hari ini
- *     Storting & Droping bisa diketuk → daftar per nasabah.
+ *   DESEMBER 2026 · S/D 6
+ *   [Bulan Ini] [Bulan Lalu] [Oktober 26] …   ← hanya bulan yang punya data
+ *   ███ STORTING ███  Rp … [↗ %] · kalimat naik/turun · N setoran · bar per jenis ·
+ *                     Murni · Pelunasan
+ *   ┌ Droping ┐       Rp … [↗ %] · kalimat · N akad · bar per jenis · Drop Baru · Drop Gulung
  *
- * Keputusan isi (urutan, angka, aturan) di `inti/` (diuji); layar hanya merangkai.
- * Selalu dibuka di Hari Ini (tujuan "Buka Mutasi Kas" dari Notifikasi).
+ * Isi di `inti/` (diuji); layar hanya merangkai.
  */
 export function LayarRingkasan() {
   const bawah = useSafeAreaInsets().bottom;
-  const { hariIni, tagihan, kas, pengingat } = usePengingat();
-  const { gerbang, belum } = useGerbangMutasi();
+  const hariIni = useHariIni();
   const tanggal = hariIni.data?.kalender.tanggal;
+  const bulanAda = useBulanRingkasan();
 
-  const daftar = useMemo(() => (tanggal ? daftarPeriode(tanggal) : []), [tanggal]);
-  const [kunci, setKunci] = useState("hari-ini");
-  const [saring, setSaring] = useState<SaringJenis>("semua");
-  const periode = daftar.find((p) => p.kunci === kunci) ?? daftar[0] ?? null;
-  const jenis = saring === "semua" ? null : saring;
+  const daftar = useMemo(
+    () => (tanggal ? daftarBulanRingkasan(tanggal, bulanAda.data ?? []) : []),
+    [tanggal, bulanAda.data],
+  );
+  const [kunci, setKunci] = useState<string | null>(null);
+  const bulan = daftar.find((b) => b.kunci === kunci) ?? daftar[0] ?? null;
 
-  const angka = useRingkasanPeriode(periode?.rentang ?? null, jenis);
-  const banding = useRingkasanPeriode(periode?.pembanding?.rentang ?? null, jenis);
-  const pakaiGaji = periode !== null && !periode.hariIni && jenis === null;
-  const gaji = useGajiPeriode(pakaiGaji ? periode.rentang : null);
-  const biaya = useBiayaHariIni(periode?.hariIni ? tanggal : undefined);
+  const angka = useRingkasanBulan(bulan?.rentang ?? null);
+  const banding = useRingkasanBulan(bulan?.pembanding?.rentang ?? null);
 
   const segarkan = useCallback(
-    () =>
-      Promise.all([
-        hariIni.refetch(),
-        tagihan.refetch(),
-        kas.refetch(),
-        angka.refetch(),
-        banding.refetch(),
-        pakaiGaji ? gaji.refetch() : null,
-        periode?.hariIni ? biaya.refetch() : null,
-      ]),
-    [hariIni, tagihan, kas, angka, banding, gaji, biaya, pakaiGaji, periode?.hariIni],
+    () => Promise.all([hariIni.refetch(), bulanAda.refetch(), angka.refetch(), banding.refetch()]),
+    [hariIni, bulanAda, angka, banding],
   );
   const { aktif: menarik, tarik } = useTarikSegarkan(segarkan);
 
-  // Pembanding hanya bila periode ini punya dan angkanya milik rentang itu (bukan sisa
-  // periode sebelumnya yang ditahan `keepPreviousData`).
+  // Pembanding hanya bila angkanya milik rentang itu (bukan sisa pil sebelumnya yang ditahan).
   const pembanding = useMemo(
     () =>
-      periode?.pembanding && banding.data && !banding.isPlaceholderData
-        ? { data: banding.data, label: periode.pembanding.label }
+      bulan?.pembanding && banding.data && !banding.isPlaceholderData
+        ? { data: banding.data, label: bulan.pembanding.label }
         : null,
-    [periode, banding.data, banding.isPlaceholderData],
+    [bulan, banding.data, banding.isPlaceholderData],
   );
-  const kartu = useMemo(
-    () =>
-      angka.data && periode
-        ? susunKartu({
-            data: angka.data,
-            jenis,
-            hariIni: periode.hariIni,
-            pembanding,
-            biayaHariIni: biaya.data?.biaya
-              .filter((b) => !b.dibatalkanAt)
-              .map((b) => ({ keterangan: b.keterangan, nominal: b.nominal })),
-          })
-        : [],
-    [angka.data, periode, jenis, pembanding, biaya.data],
-  );
-
-  const penahan = (pengingat ?? []).filter(
-    (p) => p.jenis === "absen" || p.jenis === "gerbang" || p.jenis === "belum",
-  );
-  const gantiDimuat = angka.isPlaceholderData || (pakaiGaji && gaji.isPlaceholderData);
 
   let isi: React.ReactNode;
-  if (!periode || (angka.isPending && !angka.data)) {
+  if (!bulan || !angka.data) {
     isi =
       hariIni.isError || angka.isError ? (
         <View style={g.tumpuk3}>
@@ -109,43 +68,16 @@ export function LayarRingkasan() {
           <Tombol judul="Coba lagi" ikon="refresh-cw" onPress={() => void segarkan()} />
         </View>
       ) : (
-        <KerangkaStatistik />
+        <KerangkaStatistik kartu={2} />
       );
   } else {
-    const sorot =
-      periode.hariIni && jenis === null ? (
-        <SorotMutasiKas gerbang={gerbang} belum={belum.length} hari={kas.data} penahan={penahan} />
-      ) : jenis !== null ? (
-        angka.data ? (
-          <KartuSorot vm={sorotStortingJenis(angka.data, jenis, pembanding)} />
-        ) : null
-      ) : gaji.data ? (
-        <KartuSorot vm={sorotGaji(gaji.data)} />
-      ) : gaji.isError ? (
-        <Spanduk judul="Gaji belum bisa dihitung" isi={gaji.error.message} />
-      ) : null;
     isi = (
-      <View style={[gaya.kartu, gantiDimuat ? gaya.redup : null]}>
-        {sorot}
-        {kartu.map((k) => (
-          <KartuRincian
-            key={k.kunci}
-            vm={k}
-            onBuka={
-              k.daftar
-                ? () =>
-                    router.push(
-                      k.daftar === "storting" ? "/kolektor/storting" : "/kolektor/droping",
-                    )
-                : undefined
-            }
-          />
-        ))}
-        {periode.hariIni ? null : (
-          <Text style={g.teksMini}>
-            Angka dari catatan yang berlaku; transaksi yang dibatalkan tidak dihitung.
-          </Text>
-        )}
+      <View style={[gaya.kartu, angka.isPlaceholderData ? gaya.redup : null]}>
+        <KartuSorot vm={sorotStorting(angka.data, pembanding)} angkaKecil deltaKapsul />
+        <KartuSorotTerang vm={kartuDroping(angka.data, pembanding)} angkaKecil />
+        <Text style={g.teksMini}>
+          Angka dari catatan yang berlaku; transaksi yang dibatalkan tidak dihitung.
+        </Text>
       </View>
     );
   }
@@ -165,16 +97,13 @@ export function LayarRingkasan() {
       }
     >
       <Text style={gaya.periode} numberOfLines={1}>
-        {(periode?.judul ?? " ").toUpperCase()}
+        {(bulan?.judul ?? " ").toUpperCase()}
       </Text>
-      <View style={g.tumpuk2}>
-        <PilGulir
-          opsi={daftar.map((p) => ({ nilai: p.kunci, label: p.pil }))}
-          nilai={periode?.kunci ?? kunci}
-          onPilih={setKunci}
-        />
-        <PilJenis nilai={saring} onPilih={setSaring} />
-      </View>
+      <PilGulir
+        opsi={daftar.map((b) => ({ nilai: b.kunci, label: b.pil }))}
+        nilai={bulan?.kunci ?? ""}
+        onPilih={setKunci}
+      />
       {angka.isError && angka.data ? (
         <Spanduk
           judul="Gagal menyegarkan"
@@ -190,6 +119,6 @@ const gaya = StyleSheet.create({
   isi: { gap: RUANG[4], paddingHorizontal: RUANG[5], paddingTop: RUANG[2] },
   periode: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, letterSpacing: 0.8, color: WARNA.redup },
   kartu: { gap: RUANG[3] },
-  /** Periode/jenis baru sedang dimuat: angka lama tetap di tempat, diredupkan. */
+  /** Bulan baru sedang dimuat: angka lama tetap di tempat, diredupkan. */
   redup: { opacity: 0.45 },
 });

@@ -127,6 +127,9 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
       const tempoan = (await kirim("/ringkasan?jenis=tempoan", { token: t })).isi;
       expect(tempoan.penagihan.storting).toBe(0);
       expect(tempoan.akad.jumlahAkad).toBe(0);
+
+      // Bulan yang punya storting/droping (pil bulan HP): hanya bulan ini.
+      expect((await kirim("/ringkasan/bulan", { token: t })).isi).toEqual([hari.slice(0, 7)]);
     });
   }, 60_000);
 

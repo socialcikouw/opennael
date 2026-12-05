@@ -1,8 +1,10 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import {
+  bulanRingkasanSchema,
   performaHarianSchema,
   ringkasanKolektorSchema,
   ringkasanSchema,
+  saringBulanRingkasanSchema,
   saringPerformaSchema,
   saringRingkasanJenisSchema,
   saringRingkasanSchema,
@@ -55,6 +57,13 @@ const performa = baca(
   saringPerformaSchema,
 );
 
+const bulan = baca(
+  "/ringkasan/bulan",
+  "Bulan yang punya storting atau droping (YYYY-MM, terbaru dulu) — pil bulan Ringkasan HP",
+  bulanRingkasanSchema,
+  saringBulanRingkasanSchema,
+);
+
 export function ruteRingkasan(layanan: LayananRingkasan, periksa: PeriksaTokenAkses) {
   const router = buatRouter();
   const masuk = wajibMasuk(periksa);
@@ -69,5 +78,8 @@ export function ruteRingkasan(layanan: LayananRingkasan, periksa: PeriksaTokenAk
     )
     .openapi(performa, async (c) =>
       c.json(await layanan.performa(c.get("aktor"), c.req.valid("query")), 200),
+    )
+    .openapi(bulan, async (c) =>
+      c.json(await layanan.bulan(c.get("aktor"), c.req.valid("query")), 200),
     );
 }

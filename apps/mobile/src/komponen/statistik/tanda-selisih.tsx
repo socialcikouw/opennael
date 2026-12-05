@@ -51,7 +51,16 @@ export function TandaSelisih({
  * (diperkecil dari 14 pt atas permintaan pemilik, 6 Des 2026); `kecil` = 10 pt (keping).
  * Null bila tak ada persen.
  */
-export function KapsulPersen({ vm, kecil = false }: { vm: SelisihVM; kecil?: boolean }) {
+export function KapsulPersen({
+  vm,
+  kecil = false,
+  mini = false,
+}: {
+  vm: SelisihVM;
+  kecil?: boolean;
+  /** 9 pt (keping Ringkasan per bulan). */
+  mini?: boolean;
+}) {
   if (!vm.persen) return null;
   const latar =
     vm.nada === "buruk"
@@ -60,15 +69,24 @@ export function KapsulPersen({ vm, kecil = false }: { vm: SelisihVM; kecil?: boo
         ? WARNA.suksesDiAtasFoto
         : WARNA.teksSorot;
   return (
-    <View style={[gaya.kapsul, kecil ? gaya.kapsulKecil : null, { backgroundColor: latar }]}>
+    <View
+      style={[gaya.kapsul, kecil || mini ? gaya.kapsulKecil : null, { backgroundColor: latar }]}
+    >
       <Ikon
         nama={
           vm.arah === "naik" ? "trending-up" : vm.arah === "turun" ? "trending-down" : "move-right"
         }
-        ukuran={kecil ? 10 : 11}
+        ukuran={mini ? 9 : kecil ? 10 : 11}
         warna={WARNA.latarSorot}
       />
-      <Text style={[gaya.kapsulTeks, kecil ? gaya.kapsulTeksKecil : null]} numberOfLines={1}>
+      <Text
+        style={[
+          gaya.kapsulTeks,
+          kecil ? gaya.kapsulTeksKecil : null,
+          mini ? gaya.kapsulTeksMini : null,
+        ]}
+        numberOfLines={1}
+      >
         {vm.persen}
       </Text>
     </View>
@@ -89,6 +107,7 @@ const gaya = StyleSheet.create({
   },
   kapsulKecil: { paddingHorizontal: RUANG[1], gap: 2 },
   kapsulTeksKecil: { ...HURUF["3xs"] },
+  kapsulTeksMini: { ...HURUF["4xs"] },
   kapsulTeks: {
     ...HURUF["2xs"],
     fontWeight: TEBAL.tebal,

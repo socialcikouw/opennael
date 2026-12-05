@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHariIni } from "@/fitur/lapangan";
 import { PilGulir } from "@/komponen/pil-gulir";
 import { KartuSorot } from "@/komponen/statistik/kartu-sorot";
+import { KartuSorotTerang } from "@/komponen/statistik/kartu-sorot-terang";
 import { KepalaJudulBesar } from "@/komponen/statistik/kepala-judul-besar";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
 import { useRuangTab } from "@/komponen/tab-mengambang";
@@ -23,7 +24,6 @@ import { portofolioUntuk } from "./inti/portofolio";
 import { BagianPemutihan } from "./komponen/bagian-pemutihan";
 import { BagianSelesai } from "./komponen/bagian-selesai";
 import { KartuArusTabungan } from "./komponen/kartu-arus-tabungan";
-import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
 
 /**
  * PORTOFOLIO (tab pertama Mode Rekap; rupa aplikasi lama 27 Nov, ber-delta 28 Nov, per topik
@@ -106,7 +106,7 @@ export function LayarPortofolio() {
             <View style={g.bagian}>
               <Text style={[g.judulBagian, gaya.judulBagian]}>{vm.perJenis.judul}</Text>
               {vm.perJenis.kartu.map((s) => (
-                <KartuSaldoJenis key={s.label} vm={s} />
+                <KartuSorotTerang key={s.label} vm={s} />
               ))}
             </View>
           ) : null}

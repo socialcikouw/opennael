@@ -43,12 +43,28 @@ export function DaftarBaris({ baris }: { baris: readonly BarisSorotVM[] }) {
 }
 
 /** Keping rinci berdampingan (Berjalan · Macet). */
-export function DeretKepingRinci({ keping }: { keping: readonly KepingVM[] }) {
+export function DeretKepingRinci({
+  keping,
+  kecil = false,
+}: {
+  keping: readonly KepingVM[];
+  /** Rupa ringkas (Ringkasan per bulan): nominal 13 pt (bawaan 15 pt), tanpa baris besaran delta — persen cukup di kapsul. */
+  kecil?: boolean;
+}) {
   return (
     <View style={gaya.deret}>
       {keping.map((k) => (
-        <KepingRinci key={k.label} k={k} />
+        <KepingRinci key={k.label} k={k} kecil={kecil} />
       ))}
+    </View>
+  );
+}
+
+/** Satu keping rinci selebar kartu (mis. Tabungan Keluar di bawah Murni · Pelunasan, Ringkasan). */
+export function KepingRinciTunggal({ k, kecil = false }: { k: KepingVM; kecil?: boolean }) {
+  return (
+    <View style={gaya.deret}>
+      <KepingRinci k={k} kecil={kecil} />
     </View>
   );
 }
@@ -65,7 +81,7 @@ const WARNA_TITIK = [WARNA.komposisiSorot1, WARNA.komposisiSorot2, WARNA.komposi
  *
  * Tanpa pembanding: hanya label & nominal.
  */
-function KepingRinci({ k }: { k: KepingVM }) {
+function KepingRinci({ k, kecil }: { k: KepingVM; kecil: boolean }) {
   const s = k.selisih;
   const warnaBesaran =
     s?.nada === "baik"
@@ -84,9 +100,14 @@ function KepingRinci({ k }: { k: KepingVM }) {
         <Text style={gaya.label} numberOfLines={1}>
           {k.label}
         </Text>
-        {s ? <KapsulPersen vm={s} kecil /> : null}
+        {s ? <KapsulPersen vm={s} kecil mini={kecil} /> : null}
       </View>
-      <Text style={gaya.nilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text
+        style={[gaya.nilai, kecil ? gaya.nilaiKecil : null]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+      >
         {teksNilai(k.nilai, k.satuan, rupiah)}
       </Text>
       {k.keterangan ? (
@@ -94,7 +115,7 @@ function KepingRinci({ k }: { k: KepingVM }) {
           {k.keterangan}
         </Text>
       ) : null}
-      {s ? (
+      {s && !kecil ? (
         <Text
           style={[gaya.besaran, { color: warnaBesaran }]}
           numberOfLines={1}
@@ -140,6 +161,7 @@ const gaya = StyleSheet.create({
   kepala: { flexDirection: "row", alignItems: "center", gap: RUANG[1.5] },
   titik: { width: 7, height: 7, borderRadius: 4 },
   label: { ...HURUF["2xs"], flex: 1, fontWeight: TEBAL.semi, color: WARNA.teksSorotRedup },
+  nilaiKecil: { fontSize: 13, lineHeight: 18 },
   nilai: {
     fontSize: 15,
     lineHeight: 20,

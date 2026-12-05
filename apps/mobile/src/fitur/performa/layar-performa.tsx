@@ -120,7 +120,7 @@ export function LayarPerforma() {
                 gagal={d.tagihan.isError && !d.tagihan.data}
                 aksen={AKSEN}
                 // Laporan sore dibuka dari Ringkasan (Menu › Ringkasan).
-                onLaporan={() => router.push("/kolektor/ringkasan")}
+                onLaporan={() => router.push("/kolektor/mutasi-kas")}
               />
             )}
           </>

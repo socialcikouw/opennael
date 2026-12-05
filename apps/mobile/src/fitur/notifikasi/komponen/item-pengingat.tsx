@@ -67,7 +67,7 @@ export function ItemPengingat({ p, tanpaMutasi = false }: { p: Pengingat; tanpaM
     if (p.jenisPinjaman) beralihMode("kerja", ruteJenis(p.jenisPinjaman));
   };
   // Ringkasan = layar bertumpuk: dibuka di atas mode mana pun, ← kembali ke sini.
-  const keMutasi = () => router.push("/kolektor/ringkasan");
+  const keMutasi = () => router.push("/kolektor/mutasi-kas");
 
   return (
     <View style={gaya.wadah}>

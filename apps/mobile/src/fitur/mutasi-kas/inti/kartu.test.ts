@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { PratinjauGaji, Ringkasan } from "@opennael/contracts";
+import type { Ringkasan } from "@opennael/contracts";
 import { type BahanKartu, kartuSetoran, kartuStorting, susunKartu } from "./kartu";
-import { sorotGaji, sorotStortingJenis } from "./sorot";
 
 function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
   return {
@@ -120,55 +119,5 @@ describe("kartu rincian", () => {
     expect(k.nilai).toBe(21_000_000);
     expect(k.rincian.find((r) => r.label === "Tekor")?.nada).toBe("bahaya");
     expect(k.rincian.find((r) => r.label === "Lebih setor")?.nada).toBeUndefined();
-  });
-});
-
-describe("kartu sorot", () => {
-  const gaji = (ubah: Partial<PratinjauGaji> = {}): PratinjauGaji => ({
-    kolektor: { id: "k1", nama: "rian" },
-    periodeMulai: "2026-11-01",
-    periodeSelesai: "2026-11-27",
-    hari: [
-      { tanggal: "2026-11-02", storting: 4_000_000, tarifBp: 500, tekor: 0 },
-      { tanggal: "2026-11-03", storting: 0, tarifBp: 500, tekor: 50_000 },
-    ],
-    gajiKotor: 200_000,
-    potonganTekor: 50_000,
-    gajiBersih: 150_000,
-    halangan: "PERIODE_BELUM_BERAKHIR",
-    ...ubah,
-  });
-
-  test("gaji: perkiraan selama periode berjalan, rumus dari tarif sungguhan", () => {
-    expect(sorotGaji(gaji())).toMatchObject({
-      label: "Gaji",
-      nilai: 150_000,
-      lencana: "Perkiraan",
-      rumus: "5% storting − tekor",
-      keping: [
-        { label: "Gaji kotor", nilai: 200_000 },
-        { label: "Tekor", nilai: 50_000 },
-      ],
-    });
-    expect(sorotGaji(gaji({ halangan: "PERIODE_SUDAH_DIBAYAR" })).lencana).toBe("Sudah Dibayar");
-    expect(sorotGaji(gaji({ halangan: null })).lencana).toBeNull();
-    expect(sorotGaji(gaji({ gajiBersih: -10 })).lencana).toBe("Minus");
-    const duaTarif = gaji({
-      hari: [
-        { tanggal: "2026-11-02", storting: 1, tarifBp: 500, tekor: 0 },
-        { tanggal: "2026-11-12", storting: 1, tarifBp: 650, tekor: 0 },
-      ],
-    });
-    expect(sorotGaji(duaTarif).rumus).toBe("Tarif × storting − tekor");
-  });
-
-  test("storting satu jenis: murni & pelunasan, tabungan keluar di bawah", () => {
-    const s = sorotStortingJenis(ringkasan(), "harian", null);
-    expect(s).toMatchObject({
-      label: "Storting Harian",
-      nilai: 4_000_000,
-      kepingBawah: { label: "Tabungan keluar", nilai: 200_000 },
-    });
-    expect(s.segmen?.map((x) => x.persenTeks)).toEqual(["90%", "10%"]);
   });
 });

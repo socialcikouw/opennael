@@ -1,13 +1,22 @@
 import { StyleSheet, Text, View } from "react-native";
-import type { SelisihVM } from "@/komponen/statistik/komposisi";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
+import type { SelisihVM } from "./komposisi";
 
 /**
  * KAPSUL PERSEN di permukaan terang (kartu Portofolio putih): hijau / merah muda bertulisan tua,
  * tetap abu "→ 0%"; ikon tren. `kecil` = 10 pt (keping & baris arus). Null bila tanpa persen.
  */
-export function KapsulTerang({ s, kecil = false }: { s: SelisihVM; kecil?: boolean }) {
+export function KapsulTerang({
+  s,
+  kecil = false,
+  mini = false,
+}: {
+  s: SelisihVM;
+  kecil?: boolean;
+  /** 9 pt (keping Ringkasan per bulan). */
+  mini?: boolean;
+}) {
   if (!s.persen) return null;
   const [latar, teks] =
     s.nada === "baik"
@@ -16,15 +25,26 @@ export function KapsulTerang({ s, kecil = false }: { s: SelisihVM; kecil?: boole
         ? [WARNA.bahayaMuda, WARNA.bahayaTua]
         : [WARNA.isiNetralTegas, WARNA.teksKedua];
   return (
-    <View style={[gaya.kapsul, kecil ? gaya.kapsulKecil : null, { backgroundColor: latar }]}>
+    <View
+      style={[gaya.kapsul, kecil || mini ? gaya.kapsulKecil : null, { backgroundColor: latar }]}
+    >
       <Ikon
         nama={
           s.arah === "naik" ? "trending-up" : s.arah === "turun" ? "trending-down" : "move-right"
         }
-        ukuran={kecil ? 10 : 11}
+        ukuran={mini ? 9 : kecil ? 10 : 11}
         warna={teks}
       />
-      <Text style={[gaya.teks, kecil ? gaya.teksKecil : null, { color: teks }]}>{s.persen}</Text>
+      <Text
+        style={[
+          gaya.teks,
+          kecil ? gaya.teksKecil : null,
+          mini ? gaya.teksMini : null,
+          { color: teks },
+        ]}
+      >
+        {s.persen}
+      </Text>
     </View>
   );
 }
@@ -42,4 +62,5 @@ const gaya = StyleSheet.create({
   kapsulKecil: { paddingHorizontal: RUANG[1], gap: 2 },
   teks: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, fontVariant: ["tabular-nums"] },
   teksKecil: { ...HURUF["3xs"] },
+  teksMini: { ...HURUF["4xs"] },
 });

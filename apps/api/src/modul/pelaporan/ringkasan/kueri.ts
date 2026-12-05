@@ -1,7 +1,7 @@
 import type { JenisPerforma } from "@opennael/contracts";
 import type { JenisPinjaman } from "@opennael/domain";
 import { gabungPerforma, selisihHari } from "@opennael/domain";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { pengguna } from "../../../platform/db/skema";
 import type { Aktor } from "../../../platform/http/aktor";
 import { melanggar } from "../../../platform/http/galat";
@@ -25,6 +25,26 @@ export function buatKueriRingkasan(k: Konteks) {
         ...(await angka(k, aktor, mulai, selesai, kolektorId, s.jenis)),
         perJenis: await angkaPerJenis(k, aktor, mulai, selesai, kolektorId),
       };
+    },
+
+    /**
+     * Bulan yang punya storting atau droping (`YYYY-MM`, terbaru dulu, ≤ 24) — kantor, atau
+     * satu kolektor (pencatat setoran / pencair akad). Pil bulan Ringkasan HP.
+     */
+    async bulan(aktor: Aktor, s: { kolektorId?: string }): Promise<string[]> {
+      const { kolektorId } = await saring(k, aktor, s);
+      const olehSetor = kolektorId ? sql`and pencatat_id = ${kolektorId}` : sql``;
+      const olehAkad = kolektorId ? sql`and pencair_id = ${kolektorId}` : sql``;
+      const baris = (await k.db.execute(sql`
+        select bulan from (
+          select to_char(tanggal, 'YYYY-MM') as bulan from transaksi
+          where kantor_id = ${aktor.kantorId} and dibatalkan_at is null ${olehSetor}
+          union
+          select to_char(tanggal_akad, 'YYYY-MM') from pinjaman
+          where kantor_id = ${aktor.kantorId} and dibatalkan_at is null and asal <> 'migrasi'
+            ${olehAkad}
+        ) b order by bulan desc limit 24`)) as unknown as { bulan: string }[];
+      return baris.map((b) => b.bulan);
     },
 
     /** Angka satu rentang per kolektor (bos, pengawas). */

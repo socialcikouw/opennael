@@ -1,9 +1,6 @@
 import { LayarRingkasan } from "@/fitur/ringkasan";
 
-/**
- * Ringkasan — layar bertumpuk (28 Nov 2026; dulu tab pertama Mode Rekap): dari Menu Mode
- * Rekap, tombol "Buka Mutasi Kas" (Notifikasi), dan ajakan laporan di Performa.
- */
+/** Ringkasan — layar bertumpuk dari Menu Mode Rekap: storting & droping per bulan (6 Des 2026). */
 export default function Ringkasan() {
   return <LayarRingkasan />;
 }
