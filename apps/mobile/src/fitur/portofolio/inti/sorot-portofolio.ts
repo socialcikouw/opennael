@@ -1,8 +1,11 @@
-import type { Portofolio } from "@opennael/contracts";
+import type { Portofolio, PortofolioJenis } from "@opennael/contracts";
+import type { JenisPinjaman } from "@opennael/domain";
 import { LABEL_JENIS, rupiah } from "@opennael/format";
 import { susunSegmen } from "../../../komponen/statistik/komposisi";
 import type { BagianTeksVM, SorotVM } from "../../../komponen/statistik/tipe";
+import type { NamaIkon } from "../../../komponen/ui/daftar-ikon";
 import {
+  type Pembanding,
   pembandingUntuk,
   piutangAktif,
   portofolioUntuk,
@@ -11,9 +14,9 @@ import {
 } from "./portofolio";
 
 /**
- * KARTU SOROT PORTOFOLIO — angka utama tab Saldo (Saldo Lapangan) dan tab Tabungan (Tabungan
- * Nasabah), selalu semua jenis dijumlah dengan pecahan per jenis di bawah angkanya (6 Des 2026).
- * PURE.
+ * KARTU SALDO & TABUNGAN PORTOFOLIO (6 Des 2026) — rupa kartu sorot (`SorotVM`): tab Saldo =
+ * Saldo Lapangan semua jenis (kartu pekat) + Saldo Harian · Mingguan · Tempoan (kartu terang,
+ * isi sama lengkapnya); tab Tabungan = Tabungan Nasabah. PURE.
  */
 
 /**
@@ -43,21 +46,26 @@ export function keteranganSaldo(
   ];
 }
 
+const IKON_JENIS: Record<JenisPinjaman, NamaIkon> = {
+  harian: "calendar-days",
+  mingguan: "calendar-range",
+  tempoan: "calendar-clock",
+};
+
 /**
- * Kartu sorot Saldo Lapangan (tab Saldo): semua jenis dijumlah; di bawah angka Harian / Mingguan
- * / Tempoan — saldo aktif + banyak nasabah; keping Berjalan · Macet ber-delta.
+ * Saldo satu cakupan (semua jenis atau satu jenis) dalam rupa kartu sorot: angka aktif + persen
+ * delta, keterangan "Saldo naik Rp … dibanding bulan lalu", bar Berjalan · Macet, keping
+ * Berjalan · Macet (nilai, banyak nasabah, delta). Lencana "N% macet" bila ada macet.
  */
-export function sorotSaldoLapangan(data: Portofolio): SorotVM {
-  const p = portofolioUntuk(data, null);
-  const pb = pembandingUntuk(data.pembanding, null);
+function susunSaldo(p: PortofolioJenis, pb: Pembanding, label: string, ikon: NamaIkon): SorotVM {
   const aktif = piutangAktif(p);
   const t = pb.potret;
   const persenMacet = aktif.saldo > 0 ? Math.round((p.macet.saldo / aktif.saldo) * 100) : 0;
   const dulu = t ? t.saldoBerjalan + t.saldoMacet : undefined;
   const keterangan = keteranganSaldo(aktif.saldo, dulu, aktif.jumlah);
   return {
-    label: "Saldo Lapangan",
-    ikon: "chart-pie",
+    label,
+    ikon,
     nilai: aktif.saldo,
     lencana: p.macet.saldo > 0 ? `${persenMacet < 1 ? "<1" : persenMacet}% macet` : null,
     rumus: keterangan.map((b) => b.teks).join(""),
@@ -72,21 +80,44 @@ export function sorotSaldoLapangan(data: Portofolio): SorotVM {
         label: "Berjalan",
         titik: 0,
         nilai: p.berjalan.saldo,
+        keterangan: `${p.berjalan.jumlah} nasabah`,
         selisih: vsPotret(p.berjalan.saldo, t?.saldoBerjalan, pb),
       },
       {
         label: "Macet",
         titik: 1,
         nilai: p.macet.saldo,
+        keterangan: `${p.macet.jumlah} nasabah`,
         selisih: vsPotret(p.macet.saldo, t?.saldoMacet, pb, { naikBaik: false }),
       },
     ],
     kepingBawah: null,
-    baris: URUTAN_JENIS.map((j) => {
-      const a = piutangAktif(data[j]);
-      return { label: LABEL_JENIS[j], nilai: a.saldo, keterangan: `${a.jumlah} nasabah` };
-    }),
+    baris: null,
   };
+}
+
+/** Kartu sorot Saldo Lapangan (tab Saldo): semua jenis dijumlah. */
+export function sorotSaldoLapangan(data: Portofolio): SorotVM {
+  return susunSaldo(
+    portofolioUntuk(data, null),
+    pembandingUntuk(data.pembanding, null),
+    "Saldo Lapangan",
+    "chart-pie",
+  );
+}
+
+/**
+ * Saldo SATU jenis (tab Saldo, kartu terang di bawah Saldo Lapangan — 6 Des 2026 permintaan
+ * pemilik: saldo lapangan, berjalan & macet tiap jenis tampil lengkap). Pembandingnya potret
+ * jenis itu sendiri.
+ */
+export function saldoJenis(data: Portofolio, j: JenisPinjaman): SorotVM {
+  return susunSaldo(
+    data[j],
+    pembandingUntuk(data.pembanding, j),
+    `Saldo ${LABEL_JENIS[j]}`,
+    IKON_JENIS[j],
+  );
 }
 
 /**

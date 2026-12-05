@@ -47,6 +47,8 @@ export interface KepingVM {
   label: string;
   /** Bagian bar komposisi yang diwakilinya (0, 1, …) — titik sewarna di depan label. */
   titik?: number;
+  /** Baris kecil redup di bawah nilai (keping rinci): "40 nasabah". */
+  keterangan?: string;
   nilai: number;
   satuan?: string;
   selisih?: SelisihVM | null;

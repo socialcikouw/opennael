@@ -19,6 +19,7 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
 import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/kartu-portofolio";
+import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
 
 /**
  * PORTOFOLIO (tab pertama Mode Rekap; rupa aplikasi lama 27 Nov, ber-delta 28 Nov, per topik
@@ -27,7 +28,8 @@ import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/
  *   PEGANGAN · JUMAT, 27 NOV 2026
  *   Portofolio                           ← judul besar (kepala tab disembunyikan)
  *   [Saldo][Tabungan][Target][Selesai]   ← pil topik (bawaan Saldo; tanpa permintaan baru)
- *   Saldo    — ███ SALDO LAPANGAN ███ (Rp … [↗ 11%], per jenis, Berjalan · Macet) · Nasabah Aktif
+ *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
+ *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama) · Nasabah Aktif
  *   Tabungan — ███ TABUNGAN NASABAH ███ · Tabungan Keluar
  *   Target   — Target Harian · Target Mingguan · Target Tempoan
  *   Selesai  — Penyelesaian Piutang · Diputihkan
@@ -92,6 +94,14 @@ export function LayarPortofolio() {
       {vm ? (
         <View style={gaya.kartu}>
           {vm.sorot ? <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul /> : null}
+          {vm.saldoJenis.length ? (
+            <View style={g.bagian}>
+              <Text style={[g.judulBagian, gaya.judulBagian]}>PER JENIS</Text>
+              {vm.saldoJenis.map((s) => (
+                <KartuSaldoJenis key={s.label} vm={s} />
+              ))}
+            </View>
+          ) : null}
           {vm.kartu.map((k) => (
             <KartuRincian key={k.kunci} vm={k} />
           ))}
@@ -112,4 +122,5 @@ export function LayarPortofolio() {
 const gaya = StyleSheet.create({
   isi: { gap: RUANG[4], paddingHorizontal: RUANG[5] },
   kartu: { gap: RUANG[3] },
+  judulBagian: { marginTop: RUANG[2] },
 });

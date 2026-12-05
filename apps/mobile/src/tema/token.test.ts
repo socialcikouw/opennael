@@ -79,6 +79,9 @@ describe("kontras teks di atas isi berwarna", () => {
     ["teksAtasBahaya", "bahayaBingkai", 4.5],
     ["utamaTua", "utamaMuda", 4.5],
     ["suksesTua", "suksesMuda", 4.5],
+    ["teksKedua", "isiNetralTegas", 4.5], // kapsul persen tetap di kartu Saldo per jenis
+    ["sukses", "latar", 4.5], // besaran delta di keping terang
+    ["bahaya", "latar", 4.5],
     ["bahayaTua", "bahayaMuda", 4.5],
     ["waspadaTua", "waspadaMuda", 4.5],
     ["utama", "utamaLembut", 4.5],

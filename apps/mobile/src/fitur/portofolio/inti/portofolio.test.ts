@@ -8,7 +8,7 @@ import {
   susunPortofolio,
 } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
-import { keteranganSaldo, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
+import { keteranganSaldo, saldoJenis, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
 
 const nol = { jumlah: 0, saldo: 0, angsuran: 0, tabungan: 0 };
 const potretNol: PotretJenis = {
@@ -173,12 +173,29 @@ describe("kartu portofolio ber-delta", () => {
     expect(p.rincian[0]?.selisih?.arah).toBe("tetap");
   });
 
-  test("saldo lapangan: baris per jenis (saldo aktif + nasabah), jumlahnya = angka besar", () => {
-    const s = sorotSaldoLapangan(DATA);
-    const baris = s.baris ?? [];
-    expect(baris.map((b) => b.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
-    expect(baris[0]).toEqual({ label: "Harian", nilai: 21_500_000, keterangan: "43 nasabah" });
-    expect(baris.reduce((n, b) => n + b.nilai, 0)).toBe(s.nilai);
+  test("saldo per jenis: lengkap (berjalan, macet, nasabah, delta jenis itu); jumlahnya = semua", () => {
+    const h = saldoJenis(DATA, "harian");
+    expect(h).toMatchObject({ label: "Saldo Harian", nilai: 21_500_000, lencana: "7% macet" });
+    expect(h.selisih).toMatchObject({ persen: "13%", besaran: "+Rp 2.500.000", nada: "baik" });
+    expect(h.keping).toMatchObject([
+      {
+        label: "Berjalan",
+        nilai: 20_000_000,
+        keterangan: "40 nasabah",
+        selisih: { persen: "11%" },
+      },
+      { label: "Macet", nilai: 1_500_000, keterangan: "3 nasabah", selisih: { nada: "buruk" } },
+    ]);
+    // Mingguan sama dengan potretnya; tempoan potretnya nol → tanpa persen.
+    expect(saldoJenis(DATA, "mingguan").selisih).toMatchObject({ arah: "tetap", persen: "0%" });
+    expect(saldoJenis(DATA, "tempoan").selisih?.persen).toBeNull();
+    const semua = sorotSaldoLapangan(DATA);
+    expect(semua.baris).toBeNull();
+    expect(semua.keping[0]?.keterangan).toBe("52 nasabah");
+    const jenis = susunPortofolio(DATA, "saldo").saldoJenis;
+    expect(jenis.map((j) => j.label)).toEqual(["Saldo Harian", "Saldo Mingguan", "Saldo Tempoan"]);
+    expect(jenis.reduce((n, j) => n + j.nilai, 0)).toBe(semua.nilai);
+    expect(susunPortofolio(DATA, "target").saldoJenis).toEqual([]);
   });
 
   test("tabungan: sorot tanpa delta, baris hanya jenis bertabungan; keluar bulan ini ber-delta", () => {

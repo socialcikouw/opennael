@@ -11,13 +11,13 @@ import {
   vsLalu,
   vsPotret,
 } from "./portofolio";
-import { sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
+import { saldoJenis, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
 
 /**
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
  * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai**, dibuka di Saldo;
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
- *   Saldo    — sorot Saldo Lapangan + Nasabah Aktif;
+ *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan + Nasabah Aktif;
  *   Tabungan — sorot Tabungan Nasabah + Tabungan Keluar bulan ini;
  *   Target   — Target Harian · Mingguan · Tempoan (irama beda, tak dijumlah);
  *   Selesai  — Penyelesaian Piutang bulan ini + Diputihkan (bila ada).
@@ -226,11 +226,20 @@ const CATATAN: Record<TopikPortofolio, string | null> = {
   selesai: null,
 };
 
-/** Isi satu tab: kartu sorot (Saldo, Tabungan), kartu-kartu di bawahnya, dan catatan kaki. */
+/**
+ * Isi satu tab: kartu sorot (Saldo, Tabungan), saldo per jenis (Saldo), kartu-kartu di bawahnya,
+ * dan catatan kaki.
+ */
 export function susunPortofolio(
   data: Portofolio,
   topik: TopikPortofolio,
-): { sorot: SorotVM | null; kartu: KartuVM[]; pembanding: Pembanding; catatan: string | null } {
+): {
+  sorot: SorotVM | null;
+  saldoJenis: SorotVM[];
+  kartu: KartuVM[];
+  pembanding: Pembanding;
+  catatan: string | null;
+} {
   const p = portofolioUntuk(data, null);
   const pb = pembandingUntuk(data.pembanding, null);
   const isi: { sorot: SorotVM | null; kartu: (KartuVM | null)[] } =
@@ -243,6 +252,7 @@ export function susunPortofolio(
           : { sorot: null, kartu: [kartuPenyelesaian(p, pb), kartuDiputihkan(p)] };
   return {
     sorot: isi.sorot,
+    saldoJenis: topik === "saldo" ? URUTAN_JENIS.map((j) => saldoJenis(data, j)) : [],
     kartu: isi.kartu.filter((k): k is KartuVM => k !== null),
     pembanding: pb,
     catatan: CATATAN[topik],

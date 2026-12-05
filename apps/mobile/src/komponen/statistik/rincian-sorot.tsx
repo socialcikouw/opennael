@@ -60,6 +60,7 @@ const WARNA_TITIK = [WARNA.komposisiSorot1, WARNA.komposisiSorot2, WARNA.komposi
  *
  *   ● Berjalan        [↗ 12%]   ← titik sewarna bar, label 11 pt; kapsul persen 10 pt di kanan
  *   Rp 450.000.000              ← 15 pt tebal, menyusut sendiri bila puluhan miliar
+ *   40 nasabah                  ← keterangan 11 pt redup (bila ada)
  *   +Rp 48.000.000              ← besaran 11 pt berwarna arti (Tetap = putih)
  *
  * Tanpa pembanding: hanya label & nominal.
@@ -88,6 +89,11 @@ function KepingRinci({ k }: { k: KepingVM }) {
       <Text style={gaya.nilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {teksNilai(k.nilai, k.satuan, rupiah)}
       </Text>
+      {k.keterangan ? (
+        <Text style={gaya.keterangan} numberOfLines={1}>
+          {k.keterangan}
+        </Text>
+      ) : null}
       {s ? (
         <Text
           style={[gaya.besaran, { color: warnaBesaran }]}
@@ -141,5 +147,6 @@ const gaya = StyleSheet.create({
     color: WARNA.teksSorot,
     fontVariant: ["tabular-nums"],
   },
+  keterangan: { ...HURUF["2xs"], color: WARNA.teksSorotRedup },
   besaran: { ...HURUF["2xs"], fontWeight: TEBAL.semi, fontVariant: ["tabular-nums"] },
 });
