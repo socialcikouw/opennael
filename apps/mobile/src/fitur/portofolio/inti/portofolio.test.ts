@@ -117,7 +117,7 @@ describe("portofolio per jenis", () => {
 describe("kartu portofolio ber-delta", () => {
   const pbHarian = pembandingUntuk(DATA.pembanding, "harian");
 
-  test("saldo akhir naik = hijau; saldo macet naik = merah", () => {
+  test("saldo lapangan naik = hijau; saldo macet naik = merah", () => {
     const s = sorotSaldoAkhir(DATA.harian, pbHarian);
     expect(s.selisih).toEqual({
       arah: "naik",

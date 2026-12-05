@@ -15,11 +15,14 @@ import { type KepingVM, type SorotVM, teksNilai } from "./tipe";
  * Nilai minus tetap terang (merah di atas hitam sulit terbaca), ditandai lencana.
  *
  * `BingkaiSorot`, `AngkaSorot`, `DeretKeping` dipakai juga kartu Mutasi Kas.
+ *
+ * `angkaSedang`: angka 24 pt (bawaan 34 pt) — untuk nilai yang bisa sampai puluhan miliar
+ * (Saldo Lapangan Portofolio: "Rp 99.999.999.999" tetap muat satu baris di HP 360 pt).
  */
-export function KartuSorot({ vm }: { vm: SorotVM }) {
+export function KartuSorot({ vm, angkaSedang }: { vm: SorotVM; angkaSedang?: boolean }) {
   return (
     <BingkaiSorot ikon={vm.ikon} label={vm.label} lencana={vm.lencana}>
-      <AngkaSorot nilai={vm.nilai} satuan={vm.satuan} rumus={vm.rumus} />
+      <AngkaSorot nilai={vm.nilai} satuan={vm.satuan} rumus={vm.rumus} sedang={angkaSedang} />
       {vm.selisih ? <TandaSelisih vm={vm.selisih} sorot /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
       <DeretKeping keping={vm.keping} />
@@ -63,14 +66,21 @@ export function AngkaSorot({
   nilai,
   satuan,
   rumus,
+  sedang,
 }: {
   nilai: number;
   satuan?: string | undefined;
   rumus: string;
+  sedang?: boolean | undefined;
 }) {
   return (
     <View>
-      <Text style={gaya.nilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text
+        style={[gaya.nilai, sedang ? gaya.nilaiSedang : null]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+      >
         {teksNilai(nilai, satuan, rupiah)}
       </Text>
       <Text style={gaya.rumus}>{rumus}</Text>
@@ -145,6 +155,7 @@ const gaya = StyleSheet.create({
     color: WARNA.teksSorot,
     fontVariant: ["tabular-nums"],
   },
+  nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
   keping: {

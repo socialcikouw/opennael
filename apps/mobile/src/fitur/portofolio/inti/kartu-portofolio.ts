@@ -19,7 +19,7 @@ import {
  *     dibanding rentang sepadan bulan lalu;
  *   - warna delta = arti: saldo/berjalan naik hijau, macet naik merah;
  *   - Tabungan Nasabah & Diputihkan tanpa delta (tabungan tak dipotret harian; pemutihan jarang).
- * Kartu: sorot Saldo Akhir · Per Jenis (Semua) · Nasabah Aktif · Target Angsuran · Tabungan ·
+ * Kartu: sorot Saldo Lapangan · Per Jenis (Semua) · Nasabah Aktif · Target Angsuran · Tabungan ·
  * Penyelesaian Piutang (bulan ini) · Diputihkan (bila ada). PURE.
  */
 
@@ -42,7 +42,7 @@ export function sorotSaldoAkhir(p: PortofolioJenis, pb: Pembanding): SorotVM {
   const t = pb.potret;
   const persenMacet = aktif.saldo > 0 ? Math.round((p.macet.saldo / aktif.saldo) * 100) : 0;
   return {
-    label: "Saldo Akhir",
+    label: "Saldo Lapangan",
     ikon: "chart-pie",
     nilai: aktif.saldo,
     lencana: p.macet.saldo > 0 ? `${persenMacet < 1 ? "<1" : persenMacet}% macet` : null,
