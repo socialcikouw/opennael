@@ -65,6 +65,8 @@ export interface SelisihVM {
   teks: string;
   /** Persen perubahan saja ("12%", "<1%", tetap "0%"); null bila pembandingnya nol. */
   persen: string | null;
+  /** Besaran bertanda saja: "+Rp 250.000" / "−3 nasabah" / "Tetap". */
+  besaran: string;
 }
 
 /**
@@ -81,7 +83,7 @@ export function selisih(
   if (sekarang === 0 && dulu === 0) return null;
   if (sekarang === dulu) {
     const teks = `sama dengan ${label}`;
-    return { arah: "tetap", nada: "netral", teks, persen: "0%" };
+    return { arah: "tetap", nada: "netral", teks, persen: "0%", besaran: "Tetap" };
   }
   const arah = sekarang > dulu ? "naik" : "turun";
   const naikBaik = opsi.naikBaik ?? true;
@@ -89,8 +91,10 @@ export function selisih(
   const beda = Math.abs(sekarang - dulu);
   const besaran = opsi.satuan ? `${beda.toLocaleString("id-ID")} ${opsi.satuan}` : rupiah(beda);
   const tanda = arah === "naik" ? "+" : "−";
-  if (dulu <= 0) return { arah, nada, teks: `${tanda}${besaran} vs ${label}`, persen: null };
+  const bertanda = `${tanda}${besaran}`;
+  if (dulu <= 0)
+    return { arah, nada, teks: `${bertanda} vs ${label}`, persen: null, besaran: bertanda };
   const bulat = Math.round((beda / Math.abs(dulu)) * 100);
   const persen = `${bulat < 1 ? "<1" : bulat}%`;
-  return { arah, nada, teks: `${tanda}${besaran} (${persen}) vs ${label}`, persen };
+  return { arah, nada, teks: `${bertanda} (${persen}) vs ${label}`, persen, besaran: bertanda };
 }

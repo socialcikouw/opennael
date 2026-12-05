@@ -45,6 +45,8 @@ export interface KartuVM {
 /** Satu keping di kaki kartu sorot; `satuan` diisi = hitungan ("3 hari"), bukan rupiah. */
 export interface KepingVM {
   label: string;
+  /** Bagian bar komposisi yang diwakilinya (0, 1, …) — titik sewarna di depan label. */
+  titik?: number;
   nilai: number;
   satuan?: string;
   selisih?: SelisihVM | null;

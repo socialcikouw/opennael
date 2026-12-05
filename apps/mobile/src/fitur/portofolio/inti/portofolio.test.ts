@@ -125,6 +125,7 @@ describe("kartu portofolio ber-delta", () => {
       nada: "baik",
       teks: "+Rp 2.500.000 (13%) vs akhir Oktober",
       persen: "13%",
+      besaran: "+Rp 2.500.000",
     });
     expect(s.keping[1]?.selisih).toMatchObject({ arah: "naik", nada: "buruk" });
     expect(s.rumus).toBe("Saldo naik Rp 2.500.000 dibanding bulan lalu");

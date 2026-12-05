@@ -5,14 +5,9 @@ import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
+import { DaftarBaris, DeretKepingRinci } from "./rincian-sorot";
 import { KapsulPersen, TandaSelisih } from "./tanda-selisih";
-import {
-  type BagianTeksVM,
-  type BarisSorotVM,
-  type KepingVM,
-  type SorotVM,
-  teksNilai,
-} from "./tipe";
+import { type BagianTeksVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
 
 /**
  * KARTU SOROT — satu-satunya bidang pekat (`latarSorot`) di layar Rekap (Ringkasan,
@@ -24,20 +19,20 @@ import {
  *
  * `angkaSedang`: angka 24 pt (bawaan 34 pt) — untuk nilai yang bisa sampai puluhan miliar
  * (Saldo Lapangan Portofolio: "Rp 99.999.999.999" tetap muat satu baris di HP 360 pt).
- * `persenDiSamping`: persen delta jadi kapsul di kanan angka dan baris delta di bawahnya tak
- * dicetak — besarannya sudah dikatakan keterangan (`rumus`: "Saldo turun Rp … dibanding bulan
- * lalu", Saldo Lapangan).
+ * `deltaKapsul` (Saldo Lapangan): persen delta jadi kapsul di kanan angka dan baris delta di
+ * bawahnya tak dicetak — besarannya sudah dikatakan keterangan (`rumus`: "Saldo turun Rp …
+ * dibanding bulan lalu"); keping memakai rupa RINCI (`rincian-sorot.tsx`).
  */
 export function KartuSorot({
   vm,
   angkaSedang,
-  persenDiSamping,
+  deltaKapsul,
 }: {
   vm: SorotVM;
   angkaSedang?: boolean;
-  persenDiSamping?: boolean;
+  deltaKapsul?: boolean;
 }) {
-  const kapsul = persenDiSamping && vm.selisih?.persen ? vm.selisih : null;
+  const kapsul = deltaKapsul && vm.selisih?.persen ? vm.selisih : null;
   return (
     <BingkaiSorot ikon={vm.ikon} label={vm.label} lencana={vm.lencana}>
       <AngkaSorot
@@ -47,10 +42,10 @@ export function KartuSorot({
         sedang={angkaSedang}
         samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
       />
-      {vm.selisih && !persenDiSamping ? <TandaSelisih vm={vm.selisih} sorot /> : null}
+      {vm.selisih && !deltaKapsul ? <TandaSelisih vm={vm.selisih} sorot /> : null}
       {vm.baris?.length ? <DaftarBaris baris={vm.baris} /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
-      <DeretKeping keping={vm.keping} />
+      {deltaKapsul ? <DeretKepingRinci keping={vm.keping} /> : <DeretKeping keping={vm.keping} />}
       {vm.kepingBawah ? (
         <View style={gaya.bawah}>
           <Keping k={vm.kepingBawah} tengah />
@@ -141,38 +136,6 @@ export function AngkaSorot({
   );
 }
 
-/**
- * Baris di bawah angka besar — dua tingkat supaya nominal puluhan miliar tak berhimpit:
- * kiri label (12 pt) di atas keterangan (11 pt redup), kanan nominal (14 pt tebal) rata kanan,
- * menyusut sendiri bila kolomnya masih kurang. Antarbaris garis tipis.
- */
-function DaftarBaris({ baris }: { baris: readonly BarisSorotVM[] }) {
-  return (
-    <View>
-      {baris.map((b, i) => (
-        <View key={b.label} style={[gaya.baris, i > 0 ? gaya.barisGaris : null]}>
-          <View style={gaya.barisKiri}>
-            <Text style={gaya.barisLabel} numberOfLines={1}>
-              {b.label}
-            </Text>
-            <Text style={gaya.barisKet} numberOfLines={1}>
-              {b.keterangan}
-            </Text>
-          </View>
-          <Text
-            style={gaya.barisNilai}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-          >
-            {rupiah(b.nilai)}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export function DeretKeping({ keping }: { keping: readonly KepingVM[] }) {
   return (
     <View style={gaya.deret}>
@@ -249,27 +212,6 @@ const gaya = StyleSheet.create({
   rumusBaik: { fontWeight: TEBAL.tebal, color: WARNA.suksesDiAtasFoto },
   rumusBuruk: { fontWeight: TEBAL.tebal, color: WARNA.bahayaDiAtasFoto },
   rumusNetral: { fontWeight: TEBAL.tebal, color: WARNA.teksSorot },
-  baris: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: RUANG[3],
-    paddingVertical: RUANG[2],
-  },
-  barisGaris: {
-    borderTopWidth: 1,
-    borderTopColor: WARNA.isiSorot,
-  },
-  barisKiri: { flexShrink: 0 },
-  barisLabel: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.teksSorot },
-  barisKet: { ...HURUF["2xs"], color: WARNA.teksSorotRedup },
-  barisNilai: {
-    ...HURUF.sm,
-    flex: 1,
-    textAlign: "right",
-    fontWeight: TEBAL.tebal,
-    color: WARNA.teksSorot,
-    fontVariant: ["tabular-nums"],
-  },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
   keping: {
     flex: 1,

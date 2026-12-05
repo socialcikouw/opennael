@@ -92,12 +92,14 @@ export function sorotSaldoLapangan(
     ]),
     keping: [
       {
-        label: "Saldo berjalan",
+        label: "Berjalan",
+        titik: 0,
         nilai: p.berjalan.saldo,
         selisih: vsPotret(p.berjalan.saldo, t?.saldoBerjalan, pb),
       },
       {
-        label: "Saldo macet",
+        label: "Macet",
+        titik: 1,
         nilai: p.macet.saldo,
         selisih: vsPotret(p.macet.saldo, t?.saldoMacet, pb, { naikBaik: false }),
       },
