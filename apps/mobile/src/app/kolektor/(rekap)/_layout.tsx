@@ -10,7 +10,8 @@ const IKON = {
 } as const;
 
 /**
- * MODE REKAP — tab Foto · Performa · Portofolio (nama rute = nama tab); tombol kanan = MENU
+ * MODE REKAP — tab Portofolio · Foto · Performa (nama rute = nama tab; dibuka di Portofolio,
+ * 6 Des 2026); tombol kanan = MENU
  * (lembar ubin: Ringkasan, Gaji, Riwayat Kas, …; opsi C, 28 Nov 2026).
  */
 export default function TataLetakRekap() {
@@ -22,9 +23,9 @@ export default function TataLetakRekap() {
       screenOptions={OPSI_TAB}
     >
       {/* Ketiga layar Rekap memegang judul besarnya sendiri (ikut tergulung). */}
+      <Tabs.Screen name="portofolio" options={{ title: "Portofolio", headerShown: false }} />
       <Tabs.Screen name="foto" options={{ title: "Foto", headerShown: false }} />
       <Tabs.Screen name="performa" options={{ title: "Performa", headerShown: false }} />
-      <Tabs.Screen name="portofolio" options={{ title: "Portofolio", headerShown: false }} />
     </Tabs>
   );
 }

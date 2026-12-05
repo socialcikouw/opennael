@@ -15,7 +15,7 @@ import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 
 /**
  * LEMBAR MENU Mode Rekap (opsi C, keputusan pemilik 28 Nov 2026) — dibuka tombol kanan tab
- * bar Rekap. Ubin layar-layar di luar tab (Foto · Performa · Portofolio): Ringkasan (Mutasi
+ * bar Rekap. Ubin layar-layar di luar tab (Portofolio · Foto · Performa): Ringkasan (Mutasi
  * Kas & laporan sore), Gaji, Riwayat Kas, Absensi, Buku; ubin boleh membawa angka kecil supaya menu ikut jadi layar pantau.
  * Mengetuk ubin menutup lembar lalu membuka layarnya. Isi lembar baru dipasang saat terbuka
  * (Modal), jadi bacaan ubin tak berjalan selama lembar tertutup.

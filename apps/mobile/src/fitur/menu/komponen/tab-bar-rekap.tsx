@@ -5,8 +5,8 @@ import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { LembarMenu } from "./lembar-menu";
 
 /**
- * TAB BAR MODE REKAP — tab bar mode biasa (kiri: ganti mode; tengah: Foto · Performa ·
- * Portofolio) dengan tombol kanan MENU yang membuka lembar ubin (Ringkasan, Gaji, Riwayat
+ * TAB BAR MODE REKAP — tab bar mode biasa (kiri: ganti mode; tengah: Portofolio · Foto ·
+ * Performa) dengan tombol kanan MENU yang membuka lembar ubin (Ringkasan, Gaji, Riwayat
  * Kas, …). Opsi C, keputusan pemilik 28 Nov 2026.
  */
 export function TabBarRekap(props: BottomTabBarProps & { ikon: Record<string, NamaIkon> }) {

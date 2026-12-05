@@ -38,7 +38,7 @@ describe("beralih mode", () => {
     lepas.push(pasangPengarah(p), modeTerpasang.pasang("kerja"));
     beralihMode("rekap");
     expect(jejak).toEqual([]);
-    expect(ambilPermintaanMode()).toMatchObject({ mode: "rekap", ke: "/kolektor/foto" });
+    expect(ambilPermintaanMode()).toMatchObject({ mode: "rekap", ke: "/kolektor/portofolio" });
   });
 
   test("tanpa pengarah (di luar layar kolektor): tidak terjadi apa-apa", () => {
