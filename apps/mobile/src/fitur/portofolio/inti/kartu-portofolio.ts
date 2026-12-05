@@ -1,7 +1,5 @@
 import type { Portofolio, PortofolioJenis } from "@opennael/contracts";
-import type { JenisPinjaman } from "@opennael/domain";
-import { LABEL_JENIS, rupiah } from "@opennael/format";
-import { susunSegmen } from "../../../komponen/statistik/komposisi";
+import { rupiah } from "@opennael/format";
 import type { KartuVM, SorotVM } from "../../../komponen/statistik/tipe";
 import {
   type Pembanding,
@@ -9,10 +7,10 @@ import {
   portofolioUntuk,
   URUTAN_JENIS,
   vsLalu,
-  vsPotret,
 } from "./portofolio";
 import { saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
 import { type ArusTabunganVM, arusTabunganVM, sorotTabungan } from "./tabungan-portofolio";
+import { targetJenis } from "./target-portofolio";
 
 /**
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
@@ -20,7 +18,7 @@ import { type ArusTabunganVM, arusTabunganVM, sorotTabungan } from "./tabungan-p
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
  *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan;
  *   Tabungan — sorot Tabungan Nasabah (delta hitung mundur) + Arus Bulan Ini (masuk, keluar, …);
- *   Target   — Target Harian · Mingguan · Tempoan (irama beda, tak dijumlah);
+ *   Target   — sorot Target Harian + Target Mingguan · Tempoan (irama beda, tak dijumlah);
  *   Selesai  — Penyelesaian Piutang bulan ini + Diputihkan (bila ada).
  * Delta: POSISI vs potret akhir bulan lalu, ARUS bulan ini vs rentang sepadan bulan lalu; warna =
  * arti (saldo naik hijau, macet naik merah). PURE.
@@ -34,54 +32,6 @@ export const TOPIK_PORTOFOLIO: readonly { nilai: TopikPortofolio; label: string 
   { nilai: "target", label: "Target" },
   { nilai: "selesai", label: "Selesai" },
 ];
-
-const IRAMA: Record<JenisPinjaman, string> = {
-  harian: "per hari",
-  mingguan: "per minggu",
-  tempoan: "sekali bayar",
-};
-
-/**
- * Target angsuran satu jenis (tab Target: tiga kartu berdampingan). Irama tiap jenis beda
- * (per hari, per minggu, sekali bayar), jadi tak pernah dijumlah lintas jenis.
- */
-export function kartuAngsuran(data: Portofolio, j: JenisPinjaman): KartuVM {
-  const p = data[j];
-  const pb = pembandingUntuk(data.pembanding, j);
-  const t = pb.potret;
-  const total = p.berjalan.angsuran + p.macet.angsuran;
-  return {
-    kunci: `angsuran-${j}`,
-    judul: `Target ${LABEL_JENIS[j]}`,
-    ikon: "calendar",
-    nilai: total,
-    rumus: `Angsuran ${LABEL_JENIS[j].toLowerCase()} berjalan + macet, ${IRAMA[j]}`,
-    meta: `${p.berjalan.jumlah + p.macet.jumlah} nasabah aktif`,
-    selisih: vsPotret(total, t ? t.angsuranBerjalan + t.angsuranMacet : undefined, pb),
-    segmen: susunSegmen([
-      { label: "Berjalan", nilai: p.berjalan.angsuran },
-      { label: "Macet", nilai: p.macet.angsuran },
-    ]),
-    grid: false,
-    rincian: [
-      {
-        ikon: "trending-up",
-        label: "Berjalan",
-        nilai: p.berjalan.angsuran,
-        selisih: vsPotret(p.berjalan.angsuran, t?.angsuranBerjalan, pb),
-      },
-      {
-        ikon: "circle-alert",
-        label: "Macet",
-        nilai: p.macet.angsuran,
-        ...(p.macet.angsuran > 0 ? { nada: "bahaya" as const } : {}),
-        selisih: vsPotret(p.macet.angsuran, t?.angsuranMacet, pb, { naikBaik: false }),
-      },
-    ],
-    kaki: null,
-    daftar: null,
-  };
-}
 
 /** Penyelesaian piutang BULAN INI (pokok terlunasi murni, tabungan keluar, pokok berkurang). */
 export function kartuPenyelesaian(p: PortofolioJenis, pb: Pembanding): KartuVM {
@@ -143,7 +93,7 @@ const CATATAN: Record<TopikPortofolio, string | null> = {
 };
 
 /**
- * Isi satu tab: kartu sorot (Saldo, Tabungan), saldo per jenis (Saldo), arus tabungan
+ * Isi satu tab: kartu sorot (Saldo, Tabungan, Target), kartu per jenis (Saldo, Target), arus tabungan
  * (Tabungan), kartu-kartu di bawahnya, dan catatan kaki.
  */
 export function susunPortofolio(
@@ -151,7 +101,8 @@ export function susunPortofolio(
   topik: TopikPortofolio,
 ): {
   sorot: SorotVM | null;
-  saldoJenis: SorotVM[];
+  /** Kartu terang per jenis di bawah kartu pekat (Saldo: tiga jenis; Target: mingguan & tempoan). */
+  perJenis: { judul: string; kartu: SorotVM[] } | null;
   arusTabungan: ArusTabunganVM | null;
   kartu: KartuVM[];
   pembanding: Pembanding;
@@ -165,11 +116,19 @@ export function susunPortofolio(
       : topik === "tabungan"
         ? { sorot: sorotTabungan(data), kartu: [] }
         : topik === "target"
-          ? { sorot: null, kartu: URUTAN_JENIS.map((j) => kartuAngsuran(data, j)) }
+          ? { sorot: targetJenis(data, "harian"), kartu: [] }
           : { sorot: null, kartu: [kartuPenyelesaian(p, pb), kartuDiputihkan(p)] };
   return {
     sorot: isi.sorot,
-    saldoJenis: topik === "saldo" ? URUTAN_JENIS.map((j) => saldoJenis(data, j)) : [],
+    perJenis:
+      topik === "saldo"
+        ? { judul: "PER JENIS", kartu: URUTAN_JENIS.map((j) => saldoJenis(data, j)) }
+        : topik === "target"
+          ? {
+              judul: "JENIS LAIN",
+              kartu: [targetJenis(data, "mingguan"), targetJenis(data, "tempoan")],
+            }
+          : null,
     arusTabungan: topik === "tabungan" ? arusTabunganVM(data) : null,
     kartu: isi.kartu.filter((k): k is KartuVM => k !== null),
     pembanding: pb,

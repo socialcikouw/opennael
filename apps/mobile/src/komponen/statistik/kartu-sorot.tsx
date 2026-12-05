@@ -40,6 +40,7 @@ export function KartuSorot({
         satuan={vm.satuan}
         rumus={vm.rumusBagian ?? vm.rumus}
         sedang={angkaSedang}
+        akhiran={vm.akhiran}
         samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
       />
       {vm.selisih && !deltaKapsul ? <TandaSelisih vm={vm.selisih} sorot /> : null}
@@ -87,6 +88,7 @@ export function AngkaSorot({
   satuan,
   rumus,
   sedang,
+  akhiran,
   samping,
 }: {
   nilai: number;
@@ -95,6 +97,8 @@ export function AngkaSorot({
   rumus: string | readonly BagianTeksVM[];
   /** Angka 24 pt & keterangan 11 pt (Saldo Lapangan). */
   sedang?: boolean | undefined;
+  /** Tulisan kecil redup tepat di kanan angka ("/hari"). */
+  akhiran?: string | undefined;
   /** Di kanan angka, rata tengah tegak (kapsul persen). */
   samping?: ReactNode;
 }) {
@@ -109,6 +113,7 @@ export function AngkaSorot({
         >
           {teksNilai(nilai, satuan, rupiah)}
         </Text>
+        {akhiran ? <Text style={gaya.akhiran}>{akhiran}</Text> : null}
         {samping}
       </View>
       <Text style={[gaya.rumus, sedang ? gaya.rumusKecil : null]}>
@@ -205,6 +210,7 @@ const gaya = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
+  akhiran: { ...HURUF["2xs"], marginLeft: -RUANG[1], color: WARNA.teksSorotRedup },
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
   rumusKecil: { ...HURUF["2xs"] },

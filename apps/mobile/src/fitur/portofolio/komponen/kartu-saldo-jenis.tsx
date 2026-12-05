@@ -14,8 +14,9 @@ const warnaNada = (nada: SelisihVM["nada"] | BagianTeksVM["nada"]) =>
   nada === "baik" ? WARNA.sukses : nada === "buruk" ? WARNA.bahaya : WARNA.teks;
 
 /**
- * KARTU SALDO SATU JENIS (tab Saldo Portofolio, 6 Des 2026) — isi sama lengkapnya dengan kartu
- * pekat Saldo Lapangan, dalam rupa terang supaya kartu pekat tetap satu-satunya di layar:
+ * KARTU SALDO SATU JENIS (tab Saldo Portofolio, 6 Des 2026; dipakai juga Target Mingguan &
+ * Tempoan) — isi sama lengkapnya dengan kartu pekat, dalam rupa terang supaya kartu pekat tetap
+ * satu-satunya di layar:
  *
  *   [ikon] Saldo Harian                     7% macet
  *   Rp 21.500.000  [↗ 13%]
@@ -60,6 +61,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
               >
                 {rupiah(vm.nilai)}
               </Text>
+              {vm.akhiran ? <Text style={gaya.akhiran}>{vm.akhiran}</Text> : null}
               {vm.selisih ? <KapsulTerang s={vm.selisih} /> : null}
             </View>
             <Text style={gaya.keterangan}>
@@ -150,6 +152,7 @@ const gaya = StyleSheet.create({
   lencanaTeks: { ...HURUF["2xs"], fontWeight: TEBAL.ekstra, color: WARNA.bahayaTua },
   kosong: { ...HURUF.xs, color: WARNA.redup },
   angkaBaris: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
+  akhiran: { ...HURUF["2xs"], marginLeft: -RUANG[1], color: WARNA.redup },
   nilai: {
     ...HURUF["2xl"],
     flexShrink: 1,

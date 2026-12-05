@@ -58,6 +58,8 @@ export interface SorotVM {
   label: string;
   ikon: NamaIkon;
   nilai: number;
+  /** Tulisan kecil di samping angka ("/hari", "sekali bayar") — irama target. */
+  akhiran?: string;
   /** Diisi = hitungan ("21 hari"), bukan rupiah. */
   satuan?: string;
   /** Keping kecil di kepala: "Perkiraan", "Sudah Dibayar", "Minus", "12% macet". */

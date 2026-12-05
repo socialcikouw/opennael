@@ -32,7 +32,7 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
  *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
  *   Tabungan — ███ TABUNGAN NASABAH ███ (Rp … [↗ %], Berjalan · Macet) · Arus Bulan Ini
- *   Target   — Target Harian · Target Mingguan · Target Tempoan
+ *   Target   — ███ TARGET HARIAN ███ (Rp … /hari [↗ %]) · JENIS LAIN: Target Mingguan · Tempoan
  *   Selesai  — Penyelesaian Piutang · Diputihkan
  *
  * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
@@ -88,10 +88,10 @@ export function LayarPortofolio() {
       {vm ? (
         <View style={gaya.kartu}>
           {vm.sorot ? <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul /> : null}
-          {vm.saldoJenis.length ? (
+          {vm.perJenis ? (
             <View style={g.bagian}>
-              <Text style={[g.judulBagian, gaya.judulBagian]}>PER JENIS</Text>
-              {vm.saldoJenis.map((s) => (
+              <Text style={[g.judulBagian, gaya.judulBagian]}>{vm.perJenis.judul}</Text>
+              {vm.perJenis.kartu.map((s) => (
                 <KartuSaldoJenis key={s.label} vm={s} />
               ))}
             </View>

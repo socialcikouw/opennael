@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
-import { kartuAngsuran, kartuPenyelesaian, susunPortofolio } from "./kartu-portofolio";
+import { kartuPenyelesaian, susunPortofolio } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
 import { keteranganSaldo, saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
 import { arusTabunganVM, bersihTabungan, sorotTabungan } from "./tabungan-portofolio";
+import { targetJenis } from "./target-portofolio";
 
 const nol = { jumlah: 0, saldo: 0, angsuran: 0, tabungan: 0 };
 const potretNol: PotretJenis = {
@@ -148,13 +149,25 @@ describe("kartu portofolio ber-delta", () => {
     ]);
   });
 
-  test("target per jenis (tak dijumlah); penyelesaian bulan ini", () => {
-    expect(kartuAngsuran(DATA, "harian")).toMatchObject({
-      judul: "Target Harian",
+  test("target per jenis: irama, delta vs potret jenis itu, berjalan & macet; penyelesaian", () => {
+    const h = targetJenis(DATA, "harian");
+    expect(h).toMatchObject({
+      label: "Target Harian",
       nilai: 2_150_000,
-      meta: "43 nasabah aktif",
+      akhiran: "/hari",
+      lencana: "7% macet",
+      rumus: "Target naik Rp 200.000 dibanding bulan lalu",
     });
-    expect(kartuAngsuran(DATA, "tempoan").rumus).toContain("sekali bayar");
+    expect(h.selisih).toMatchObject({ persen: "10%", nada: "baik" });
+    expect(h.keping).toMatchObject([
+      { label: "Berjalan", nilai: 2_000_000, keterangan: "40 nasabah", selisih: { persen: "5%" } },
+      { label: "Macet", nilai: 150_000, keterangan: "3 nasabah", selisih: { nada: "buruk" } },
+    ]);
+    expect(targetJenis(DATA, "mingguan")).toMatchObject({ akhiran: "/minggu", nilai: 1_500_000 });
+    expect(targetJenis(DATA, "tempoan")).toMatchObject({
+      akhiran: "sekali bayar",
+      nilai: 3_750_000,
+    });
     const p = kartuPenyelesaian(DATA.harian, pbHarian);
     expect(p).toMatchObject({ nilai: 6_000_000 });
     expect(p.selisih?.teks).toBe("+Rp 2.000.000 (50%) vs Oktober 1–28");
@@ -180,10 +193,12 @@ describe("kartu portofolio ber-delta", () => {
     const semua = sorotSaldoLapangan(DATA);
     expect(semua.baris).toBeNull();
     expect(semua.keping[0]?.keterangan).toBe("52 nasabah");
-    const jenis = susunPortofolio(DATA, "saldo").saldoJenis;
+    const per = susunPortofolio(DATA, "saldo").perJenis;
+    expect(per?.judul).toBe("PER JENIS");
+    const jenis = per?.kartu ?? [];
     expect(jenis.map((j) => j.label)).toEqual(["Saldo Harian", "Saldo Mingguan", "Saldo Tempoan"]);
     expect(jenis.reduce((n, j) => n + j.nilai, 0)).toBe(semua.nilai);
-    expect(susunPortofolio(DATA, "target").saldoJenis).toEqual([]);
+    expect(susunPortofolio(DATA, "tabungan").perJenis).toBeNull();
   });
 
   test("tabungan: delta hitung mundur dari arus bulan ini; arus & bersih vs bulan lalu", () => {
@@ -218,8 +233,14 @@ describe("kartu portofolio ber-delta", () => {
     expect(kunci("tabungan")).toEqual([]);
     expect(susunPortofolio(DATA, "tabungan").arusTabungan?.baris[0]?.kunci).toBe("masuk");
     expect(susunPortofolio(DATA, "saldo").arusTabungan).toBeNull();
-    expect(susunPortofolio(DATA, "target").sorot).toBeNull();
-    expect(kunci("target")).toEqual(["angsuran-harian", "angsuran-mingguan", "angsuran-tempoan"]);
+    const target = susunPortofolio(DATA, "target");
+    expect(target.sorot?.label).toBe("Target Harian");
+    expect(target.perJenis?.judul).toBe("JENIS LAIN");
+    expect(target.perJenis?.kartu.map((k) => k.label)).toEqual([
+      "Target Mingguan",
+      "Target Tempoan",
+    ]);
+    expect(kunci("target")).toEqual([]);
     expect(kunci("selesai")).toEqual(["penyelesaian", "diputihkan"]);
     const tanpaPotret = { ...DATA, pembanding: { ...DATA.pembanding, potret: null } };
     expect(susunPortofolio(tanpaPotret, "saldo").sorot?.selisih).toBeNull();

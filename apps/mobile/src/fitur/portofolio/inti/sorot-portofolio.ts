@@ -54,7 +54,7 @@ export const keteranganSaldo = (sekarang: number, dulu: number | undefined, juml
     `Piutang yang masih di lapangan · ${jumlah} pinjaman`,
   );
 
-const IKON_JENIS: Record<JenisPinjaman, NamaIkon> = {
+export const IKON_JENIS: Record<JenisPinjaman, NamaIkon> = {
   harian: "calendar-days",
   mingguan: "calendar-range",
   tempoan: "calendar-clock",
