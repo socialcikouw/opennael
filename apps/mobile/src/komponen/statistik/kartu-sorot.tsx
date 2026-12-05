@@ -124,7 +124,13 @@ export function AngkaSorot({
                 // biome-ignore lint/suspicious/noArrayIndexKey: potongan kalimat tetap urutannya
                 key={i}
                 style={
-                  b.nada === "baik" ? gaya.rumusBaik : b.nada === "buruk" ? gaya.rumusBuruk : null
+                  b.nada === "baik"
+                    ? gaya.rumusBaik
+                    : b.nada === "buruk"
+                      ? gaya.rumusBuruk
+                      : b.nada === "netral"
+                        ? gaya.rumusNetral
+                        : null
                 }
               >
                 {b.teks}
@@ -239,9 +245,10 @@ const gaya = StyleSheet.create({
   nilaiSedang: { ...HURUF["2xl"], letterSpacing: -0.5 },
   rumus: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksSorotRedup },
   rumusKecil: { ...HURUF["2xs"] },
-  /** Nominal naik / turun di keterangan (warna sama dengan kapsul persen). */
+  /** Nominal naik / turun / kata "tetap" di keterangan (warna sama dengan kapsul persen). */
   rumusBaik: { fontWeight: TEBAL.tebal, color: WARNA.suksesDiAtasFoto },
   rumusBuruk: { fontWeight: TEBAL.tebal, color: WARNA.bahayaDiAtasFoto },
+  rumusNetral: { fontWeight: TEBAL.tebal, color: WARNA.teksSorot },
   baris: {
     flexDirection: "row",
     alignItems: "center",

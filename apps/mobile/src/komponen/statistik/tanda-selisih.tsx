@@ -46,17 +46,24 @@ export function TandaSelisih({
 
 /**
  * KAPSUL PERSEN di samping angka besar kartu sorot (6 Des 2026, permintaan pemilik:
- * "Rp 500.000.000 [↗ 11%]"): kapsul BERISI warna arti (hijau membaik / merah memburuk) di atas
- * kartu pekat, ikon tren naik/turun + persen, tulisan gelap 11 pt (diperkecil dari 14 pt atas
+ * "Rp 500.000.000 [↗ 11%]"): kapsul BERISI warna arti (hijau membaik / merah memburuk / putih
+ * tetap "→ 0%") di atas kartu pekat, ikon tren naik/turun/datar + persen, tulisan gelap 11 pt (diperkecil dari 14 pt atas
  * permintaan pemilik, 6 Des 2026). Null bila tak ada persen.
  */
 export function KapsulPersen({ vm }: { vm: SelisihVM }) {
-  if (!vm.persen || vm.arah === "tetap") return null;
-  const latar = vm.nada === "buruk" ? WARNA.bahayaDiAtasFoto : WARNA.suksesDiAtasFoto;
+  if (!vm.persen) return null;
+  const latar =
+    vm.nada === "buruk"
+      ? WARNA.bahayaDiAtasFoto
+      : vm.nada === "baik"
+        ? WARNA.suksesDiAtasFoto
+        : WARNA.teksSorot;
   return (
     <View style={[gaya.kapsul, { backgroundColor: latar }]}>
       <Ikon
-        nama={vm.arah === "naik" ? "trending-up" : "trending-down"}
+        nama={
+          vm.arah === "naik" ? "trending-up" : vm.arah === "turun" ? "trending-down" : "move-right"
+        }
         ukuran={11}
         warna={WARNA.latarSorot}
       />

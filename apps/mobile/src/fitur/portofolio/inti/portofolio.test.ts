@@ -138,7 +138,9 @@ describe("kartu portofolio ber-delta", () => {
       { teks: " dibanding bulan lalu" },
     ]);
     expect(keteranganSaldo(10_000_000, 10_000_000, 5)).toEqual([
-      { teks: "Saldo sama dengan bulan lalu" },
+      { teks: "Saldo " },
+      { teks: "tetap", nada: "netral" },
+      { teks: " dibanding bulan lalu" },
     ]);
     expect(keteranganSaldo(10_000_000, undefined, 5)).toEqual([
       { teks: "Piutang yang masih di lapangan · 5 pinjaman" },

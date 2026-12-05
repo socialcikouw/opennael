@@ -76,10 +76,10 @@ export interface SorotVM {
   rumusBagian?: BagianTeksVM[] | null;
 }
 
-/** Potongan kalimat; `nada` diisi = berwarna (baik hijau, buruk merah). */
+/** Potongan kalimat; `nada` diisi = berwarna tebal (baik hijau, buruk merah, netral putih). */
 export interface BagianTeksVM {
   teks: string;
-  nada?: "baik" | "buruk";
+  nada?: "baik" | "buruk" | "netral";
 }
 
 /** Satu baris di bawah angka kartu sorot; `nilai` rupiah. */

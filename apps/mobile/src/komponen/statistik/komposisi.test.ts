@@ -41,7 +41,7 @@ describe("komposisi & selisih", () => {
       arah: "tetap",
       nada: "netral",
       teks: "sama dengan pekan lalu",
-      persen: null,
+      persen: "0%",
     });
     expect(selisih(0, 0, "x")).toBeNull();
     expect(selisih(500, 0, "September")?.teks).toBe("+Rp 500 vs September");

@@ -63,7 +63,7 @@ export interface SelisihVM {
   nada: "baik" | "buruk" | "netral";
   /** "+Rp 250.000 (12%) vs akhir Oktober" / "−3 nasabah (8%) vs akhir Oktober" / "sama dengan …". */
   teks: string;
-  /** Persen perubahan saja ("12%", "<1%"); null bila tetap atau pembandingnya nol. */
+  /** Persen perubahan saja ("12%", "<1%", tetap "0%"); null bila pembandingnya nol. */
   persen: string | null;
 }
 
@@ -81,7 +81,7 @@ export function selisih(
   if (sekarang === 0 && dulu === 0) return null;
   if (sekarang === dulu) {
     const teks = `sama dengan ${label}`;
-    return { arah: "tetap", nada: "netral", teks, persen: null };
+    return { arah: "tetap", nada: "netral", teks, persen: "0%" };
   }
   const arah = sekarang > dulu ? "naik" : "turun";
   const naikBaik = opsi.naikBaik ?? true;

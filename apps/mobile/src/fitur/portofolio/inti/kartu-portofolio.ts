@@ -40,7 +40,8 @@ const vsLalu = (
 /**
  * Keterangan di bawah angka Saldo Lapangan (6 Des 2026, permintaan pemilik): "Saldo naik/turun
  * Rp … dibanding bulan lalu" — pembandingnya potret akhir bulan lalu; tanpa potret kembali ke
- * "Piutang yang masih di lapangan · N pinjaman". Nominalnya berwarna: naik hijau, turun merah.
+ * "Piutang yang masih di lapangan · N pinjaman". Berwarna: nominal naik hijau / turun merah,
+ * "tetap" putih (netral) — "Saldo tetap dibanding bulan lalu".
  */
 export function keteranganSaldo(
   sekarang: number,
@@ -48,7 +49,13 @@ export function keteranganSaldo(
   jumlah: number,
 ): BagianTeksVM[] {
   if (dulu === undefined) return [{ teks: `Piutang yang masih di lapangan · ${jumlah} pinjaman` }];
-  if (sekarang === dulu) return [{ teks: "Saldo sama dengan bulan lalu" }];
+  if (sekarang === dulu) {
+    return [
+      { teks: "Saldo " },
+      { teks: "tetap", nada: "netral" },
+      { teks: " dibanding bulan lalu" },
+    ];
+  }
   const naik = sekarang > dulu;
   return [
     { teks: `Saldo ${naik ? "naik" : "turun"} ` },

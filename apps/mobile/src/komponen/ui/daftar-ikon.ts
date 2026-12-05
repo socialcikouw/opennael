@@ -46,6 +46,7 @@ import Maximize2 from "lucide-react-native/icons/maximize-2";
 import MessageCircle from "lucide-react-native/icons/message-circle";
 import Moon from "lucide-react-native/icons/moon";
 import Motorbike from "lucide-react-native/icons/motorbike";
+import MoveRight from "lucide-react-native/icons/move-right";
 import Percent from "lucide-react-native/icons/percent";
 import Phone from "lucide-react-native/icons/phone";
 import PiggyBank from "lucide-react-native/icons/piggy-bank";
@@ -114,6 +115,7 @@ export const IKON = {
   "chevron-down": ChevronDown,
   "chevron-right": ChevronRight,
   "chevron-up": ChevronUp,
+  "move-right": MoveRight,
   circle: Circle,
   "circle-alert": CircleAlert,
   "circle-check": CircleCheck,
