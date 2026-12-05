@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { PemutihanLapangan } from "@opennael/contracts";
-import { kelompokPemutihan, LENCANA_PEMUTIHAN, ringkasPemutihan } from "./pemutihan";
+import {
+  kelompokPemutihan,
+  keteranganHutang,
+  LENCANA_PEMUTIHAN,
+  ringkasPemutihan,
+} from "./pemutihan";
 
 let n = 0;
 const putih = (
@@ -34,14 +39,19 @@ const DAFTAR = [
 ];
 
 describe("pemutihan (tab Pemutihan Portofolio)", () => {
-  test("ringkas: Σ saldo, banyak nasabah & tabungan tertahan (nasabah sama dihitung sekali)", () => {
-    // Ani dua kali diputihkan: tabungannya (40 rb) dihitung sekali.
-    expect(ringkasPemutihan(DAFTAR)).toEqual({
+  test("hutang = saldo − tabungan (nasabah sama dihitung sekali); keterangan per alasan", () => {
+    // Ani dua kali diputihkan: tabungannya (40 rb) dihitung sekali; Budi 25 rb.
+    const r = ringkasPemutihan(DAFTAR);
+    expect(r).toEqual({
       saldo: 2_200_000,
-      nasabah: 3,
-      tabunganTertahan: 65_000,
+      tabungan: 65_000,
+      hutang: 2_135_000,
+      perAlasan: { macet_lama: 2, meninggal: 1, lainnya: 1 },
     });
-    expect(ringkasPemutihan([])).toEqual({ saldo: 0, nasabah: 0, tabunganTertahan: 0 });
+    expect(keteranganHutang(r)).toBe(
+      "Saldo Rp 2.200.000 dikurangi Tabungan Rp 65.000\n1 kabur, 2 macet, 1 meninggal",
+    );
+    expect(ringkasPemutihan([])).toMatchObject({ saldo: 0, tabungan: 0, hutang: 0 });
   });
 
   test("dikelompokkan per kampung dengan total saldo, urutan server dipertahankan", () => {

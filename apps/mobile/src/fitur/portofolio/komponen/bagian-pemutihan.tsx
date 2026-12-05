@@ -2,23 +2,24 @@ import { rupiah } from "@opennael/format";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useDeferredValue, useMemo, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 import { JudulKampung } from "@/komponen/judul-kampung";
-import { AngkaSorot, BingkaiSorot, gayaSorot } from "@/komponen/statistik/kartu-sorot";
+import { AngkaSorot, BingkaiSorot } from "@/komponen/statistik/kartu-sorot";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
 import { Ikon } from "@/komponen/ui/ikon";
 import { PesanGalat } from "@/komponen/ui/isian";
 import { KotakKosong } from "@/komponen/ui/kotak-kosong";
 import { kueri } from "@/lib/api";
-import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
-import { kelompokPemutihan, ringkasPemutihan } from "../inti/pemutihan";
+import { HURUF, RUANG, SUDUT, WARNA } from "@/tema";
+import { kelompokPemutihan, keteranganHutang, ringkasPemutihan } from "../inti/pemutihan";
 import { KartuPemutihan } from "./kartu-pemutihan";
 
 /**
  * TAB PEMUTIHAN (Portofolio, 6 Des 2026 — permintaan pemilik "sederhana tapi mendetail"):
  *
- *   ███ SALDO DIPUTIHKAN ███   Rp 5.000.000 · 3 nasabah
- *   ███ Tabungan tertahan      Rp 155.000   ← tabungan nasabahnya, tak disentuh pemutihan
+ *   ███ HUTANG DIPUTIHKAN ███  Rp 3.425.000          ← saldo − tabungan nasabahnya
+ *       Saldo Rp 3.580.000 dikurangi Tabungan Rp 155.000
+ *       2 kabur, 2 macet, 2 meninggal
  *   [🔍 Cari nama atau kampung]
  *   [2] PULE                         Rp 800.000
  *    ├─ kartu pemutihan (lencana MACET TOTAL / PINDAH/KABUR / MENINGGAL)
@@ -41,24 +42,8 @@ export function BagianPemutihan() {
 
   return (
     <View style={gaya.bagian}>
-      <BingkaiSorot ikon="eraser" label="Saldo Diputihkan">
-        <AngkaSorot nilai={ringkas.saldo} rumus={`${ringkas.nasabah} nasabah`} sedang />
-        <View style={gaya.tertahan}>
-          <View style={gaya.tertahanKiri}>
-            <Text style={gayaSorot.teks}>Tabungan tertahan</Text>
-            <Text style={gayaSorot.teksRedup}>
-              Milik nasabah yang diputihkan, belum dikembalikan
-            </Text>
-          </View>
-          <Text
-            style={[gayaSorot.teks, gaya.tertahanNilai]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-          >
-            {rupiah(ringkas.tabunganTertahan)}
-          </Text>
-        </View>
+      <BingkaiSorot ikon="eraser" label="Hutang Diputihkan">
+        <AngkaSorot nilai={ringkas.hutang} rumus={keteranganHutang(ringkas)} sedang />
       </BingkaiSorot>
 
       {data.data.length > 0 ? (
@@ -117,21 +102,6 @@ export function BagianPemutihan() {
 
 const gaya = StyleSheet.create({
   bagian: { gap: RUANG[3] },
-  tertahan: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: RUANG[3],
-    paddingTop: RUANG[3],
-    borderTopWidth: 1,
-    borderTopColor: WARNA.isiSorot,
-  },
-  tertahanKiri: { flex: 1, minWidth: 0 },
-  tertahanNilai: {
-    flexShrink: 0,
-    maxWidth: "50%",
-    fontWeight: TEBAL.ekstra,
-    fontVariant: ["tabular-nums"],
-  },
   cari: {
     height: 40,
     flexDirection: "row",

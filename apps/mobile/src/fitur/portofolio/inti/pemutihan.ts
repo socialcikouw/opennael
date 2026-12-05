@@ -1,5 +1,6 @@
 import type { PemutihanLapangan } from "@opennael/contracts";
 import { kunciWilayah } from "@opennael/domain";
+import { rupiah } from "@opennael/format";
 
 type Alasan = PemutihanLapangan["alasan"];
 
@@ -55,19 +56,30 @@ export function kelompokPemutihan(
 }
 
 /**
- * Saldo diputihkan seluruhnya, banyaknya nasabah, dan TABUNGAN TERTAHAN (tabungan nasabah yang
- * diputihkan — tak disentuh pemutihan, aturan-usaha K). Satu nasabah bisa diputihkan > 1 kali:
- * nasabah & tabungannya dihitung sekali.
+ * Kartu HUTANG DIPUTIHKAN (6 Des 2026, permintaan pemilik): hutang bersih = saldo diputihkan −
+ * tabungan nasabahnya (tabungan tak disentuh pemutihan, aturan-usaha K — masih milik nasabah,
+ * menutup sebagian hutangnya). Satu nasabah bisa diputihkan > 1 kali: tabungannya dihitung
+ * sekali. Banyaknya per alasan = banyak pinjaman diputihkan.
  */
 export function ringkasPemutihan(daftar: readonly PemutihanLapangan[]): {
   saldo: number;
-  nasabah: number;
-  tabunganTertahan: number;
+  tabungan: number;
+  hutang: number;
+  perAlasan: Record<Alasan, number>;
 } {
-  const tabungan = new Map(daftar.map((p) => [p.nasabah.id, p.tabungan]));
-  return {
-    saldo: daftar.reduce((n, p) => n + p.saldo, 0),
-    nasabah: tabungan.size,
-    tabunganTertahan: [...tabungan.values()].reduce((n, t) => n + t, 0),
-  };
+  const tabunganNasabah = new Map(daftar.map((p) => [p.nasabah.id, p.tabungan]));
+  const saldo = daftar.reduce((n, p) => n + p.saldo, 0);
+  const tabungan = [...tabunganNasabah.values()].reduce((n, t) => n + t, 0);
+  const perAlasan: Record<Alasan, number> = { macet_lama: 0, meninggal: 0, lainnya: 0 };
+  for (const p of daftar) perAlasan[p.alasan] += 1;
+  return { saldo, tabungan, hutang: saldo - tabungan, perAlasan };
+}
+
+/** "Saldo Rp … dikurangi Tabungan Rp …" lalu "N kabur, N macet, N meninggal". */
+export function keteranganHutang(r: ReturnType<typeof ringkasPemutihan>): string {
+  const { lainnya, macet_lama, meninggal } = r.perAlasan;
+  return [
+    `Saldo ${rupiah(r.saldo)} dikurangi Tabungan ${rupiah(r.tabungan)}`,
+    `${lainnya} kabur, ${macet_lama} macet, ${meninggal} meninggal`,
+  ].join("\n");
 }
