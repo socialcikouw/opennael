@@ -2,7 +2,12 @@ import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
 import { BarKomposisi } from "@/komponen/statistik/bar-komposisi";
 import type { SelisihVM } from "@/komponen/statistik/komposisi";
-import type { BagianTeksVM, KepingVM, SorotVM } from "@/komponen/statistik/tipe";
+import {
+  type BagianTeksVM,
+  type KepingVM,
+  type SorotVM,
+  teksNilai,
+} from "@/komponen/statistik/tipe";
 import { Ikon } from "@/komponen/ui/ikon";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { KapsulTerang } from "./kapsul-terang";
@@ -27,7 +32,7 @@ const warnaNada = (nada: SelisihVM["nada"] | BagianTeksVM["nada"]) =>
  *   │ 40 nasabah            │ │ 3 nasabah             │
  *   │ +Rp 2.000.000         │ │ +Rp 500.000           │
  *
- * Jenis tanpa pinjaman aktif & tanpa pembanding = kartu ringkas "Belum ada pinjaman aktif".
+ * Angka 0 tanpa pembanding = kartu ringkas `teksKosong` (bawaan "Belum ada pinjaman aktif").
  */
 export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
   const kosong = vm.nilai === 0 && vm.selisih === null;
@@ -48,7 +53,7 @@ export function KartuSaldoJenis({ vm }: { vm: SorotVM }) {
       </View>
 
       {kosong ? (
-        <Text style={gaya.kosong}>Belum ada pinjaman aktif</Text>
+        <Text style={gaya.kosong}>{vm.teksKosong ?? "Belum ada pinjaman aktif"}</Text>
       ) : (
         <>
           <View>
@@ -104,7 +109,7 @@ function KepingTerang({ k }: { k: KepingVM }) {
         {s ? <KapsulTerang s={s} kecil /> : null}
       </View>
       <Text style={gaya.kepingNilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {rupiah(k.nilai)}
+        {teksNilai(k.nilai, k.satuan, rupiah)}
       </Text>
       {k.keterangan ? (
         <Text style={gaya.kepingKet} numberOfLines={1}>

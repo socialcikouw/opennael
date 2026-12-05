@@ -33,7 +33,8 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
  *   Tabungan — ███ TABUNGAN NASABAH ███ (Rp … [↗ %], Berjalan · Macet) · Arus Bulan Ini
  *   Target   — ███ TARGET HARIAN ███ (Rp … /hari [↗ %]) · JENIS LAIN: Target Mingguan · Tempoan
- *   Selesai  — Penyelesaian Piutang · Diputihkan
+ *   Selesai  — ███ LUNAS BULAN INI ███ · PER JENIS: Lunas Harian · Mingguan · Tempoan ·
+ *              SEPANJANG MASA: Lunas Sepanjang Masa · Diputihkan
  *
  * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
  */
@@ -97,6 +98,9 @@ export function LayarPortofolio() {
             </View>
           ) : null}
           {vm.arusTabungan ? <KartuArusTabungan vm={vm.arusTabungan} /> : null}
+          {vm.judulKartu && vm.kartu.length ? (
+            <Text style={[g.judulBagian, gaya.judulBagian]}>{vm.judulKartu}</Text>
+          ) : null}
           {vm.kartu.map((k) => (
             <KartuRincian key={k.kunci} vm={k} />
           ))}

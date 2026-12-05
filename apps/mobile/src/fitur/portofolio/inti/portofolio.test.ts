@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
-import { kartuPenyelesaian, susunPortofolio } from "./kartu-portofolio";
+import { susunPortofolio } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
+import { kartuSepanjangMasa, lunasJenis, sorotLunas } from "./selesai-portofolio";
 import { keteranganSaldo, saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
 import { arusTabunganVM, bersihTabungan, sorotTabungan } from "./tabungan-portofolio";
 import { targetJenis } from "./target-portofolio";
@@ -116,8 +117,6 @@ describe("portofolio per jenis", () => {
 });
 
 describe("kartu portofolio ber-delta", () => {
-  const pbHarian = pembandingUntuk(DATA.pembanding, "harian");
-
   test("saldo lapangan (semua jenis) naik = hijau; saldo macet naik = merah", () => {
     const s = sorotSaldoLapangan(DATA);
     expect(s.nilai).toBe(34_250_000);
@@ -149,7 +148,7 @@ describe("kartu portofolio ber-delta", () => {
     ]);
   });
 
-  test("target per jenis: irama, delta vs potret jenis itu, berjalan & macet; penyelesaian", () => {
+  test("target per jenis: irama, delta vs potret jenis itu, berjalan & macet", () => {
     const h = targetJenis(DATA, "harian");
     expect(h).toMatchObject({
       label: "Target Harian",
@@ -168,10 +167,6 @@ describe("kartu portofolio ber-delta", () => {
       akhiran: "sekali bayar",
       nilai: 3_750_000,
     });
-    const p = kartuPenyelesaian(DATA.harian, pbHarian);
-    expect(p).toMatchObject({ nilai: 6_000_000 });
-    expect(p.selisih?.teks).toBe("+Rp 2.000.000 (50%) vs Oktober 1–28");
-    expect(p.rincian[0]?.selisih?.arah).toBe("tetap");
   });
 
   test("saldo per jenis: lengkap (berjalan, macet, nasabah, delta jenis itu); jumlahnya = semua", () => {
@@ -224,6 +219,36 @@ describe("kartu portofolio ber-delta", () => {
     expect(a.bersih).toMatchObject({ nilai: 100_000, selisih: { arah: "naik", persen: "25%" } });
   });
 
+  test("selesai: lunas bulan ini vs bulan lalu, per jenis, sepanjang masa", () => {
+    const l = sorotLunas(DATA);
+    expect(l).toMatchObject({
+      label: "Lunas Bulan Ini",
+      nilai: 6_000_000,
+      rumus: "Pokok lunas naik Rp 2.000.000 dibanding bulan lalu",
+    });
+    expect(l.selisih).toMatchObject({ persen: "50%", nada: "baik" });
+    expect(l.keping).toMatchObject([
+      {
+        label: "Pinjaman lunas",
+        nilai: 6,
+        satuan: "pinjaman",
+        selisih: { besaran: "+2 pinjaman" },
+      },
+      { label: "Pokok berkurang (gulung)", nilai: 0, selisih: null },
+    ]);
+    expect(l.segmen?.map((g) => g.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
+    // Mingguan tanpa lunas kedua bulan → kartu ringkas.
+    const m = lunasJenis(DATA, "mingguan");
+    expect(m).toMatchObject({
+      nilai: 0,
+      selisih: null,
+      teksKosong: "Belum ada yang lunas bulan ini",
+    });
+    const s = kartuSepanjangMasa(portofolioUntuk(DATA, null));
+    expect(s).toMatchObject({ nilai: 130_000_000, meta: "132 pinjaman lunas" });
+    expect(s.rincian.map((r) => r.nilai)).toEqual([500_000, 1_000_000]);
+  });
+
   test("susunan per topik; tanpa potret = tanpa delta posisi", () => {
     const kunci = (t: Parameters<typeof susunPortofolio>[1]) =>
       susunPortofolio(DATA, t).kartu.map((k) => k.kunci);
@@ -241,7 +266,11 @@ describe("kartu portofolio ber-delta", () => {
       "Target Tempoan",
     ]);
     expect(kunci("target")).toEqual([]);
-    expect(kunci("selesai")).toEqual(["penyelesaian", "diputihkan"]);
+    const selesai = susunPortofolio(DATA, "selesai");
+    expect(selesai.sorot?.label).toBe("Lunas Bulan Ini");
+    expect(selesai.perJenis?.kartu).toHaveLength(3);
+    expect(selesai.judulKartu).toBe("SEPANJANG MASA");
+    expect(kunci("selesai")).toEqual(["sepanjang-masa", "diputihkan"]);
     const tanpaPotret = { ...DATA, pembanding: { ...DATA.pembanding, potret: null } };
     expect(susunPortofolio(tanpaPotret, "saldo").sorot?.selisih).toBeNull();
   });

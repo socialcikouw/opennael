@@ -60,6 +60,8 @@ export interface SorotVM {
   nilai: number;
   /** Tulisan kecil di samping angka ("/hari", "sekali bayar") — irama target. */
   akhiran?: string;
+  /** Kartu terang tanpa isi (angka 0, tanpa pembanding): kalimat penggantinya. */
+  teksKosong?: string;
   /** Diisi = hitungan ("21 hari"), bukan rupiah. */
   satuan?: string;
   /** Keping kecil di kepala: "Perkiraan", "Sudah Dibayar", "Minus", "12% macet". */
