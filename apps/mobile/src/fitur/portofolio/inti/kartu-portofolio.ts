@@ -1,19 +1,18 @@
 import type { Portofolio } from "@opennael/contracts";
-import type { KartuVM, SorotVM } from "../../../komponen/statistik/tipe";
-import { type Pembanding, pembandingUntuk, portofolioUntuk, URUTAN_JENIS } from "./portofolio";
-import { kartuSepanjangMasa, lunasJenis, sorotLunas } from "./selesai-portofolio";
+import type { SorotVM } from "../../../komponen/statistik/tipe";
+import { URUTAN_JENIS } from "./portofolio";
 import { saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
 import { type ArusTabunganVM, arusTabunganVM, sorotTabungan } from "./tabungan-portofolio";
 import { targetJenis } from "./target-portofolio";
 
 /**
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
- * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai · Pemutihan**, dibuka di Saldo;
+ * Harian · Mingguan · Tempoan): tab **Saldo · Target · Tabungan · Pemutihan · Selesai** (urutan pemilik 6 Des 2026), dibuka di Saldo;
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
  *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan;
  *   Tabungan — sorot Tabungan Nasabah (delta hitung mundur) + Arus Bulan Ini (masuk, keluar, …);
  *   Target   — sorot Target Harian + Target Mingguan · Tempoan (irama beda, tak dijumlah);
- *   Selesai  — sorot Lunas Bulan Ini + Lunas per jenis + Lunas Sepanjang Masa;
+ *   Selesai  — daftar lunas bulan ini per kampung (`komponen/bagian-selesai.tsx`, data sendiri);
  *   Pemutihan — daftar pinjaman diputihkan per kampung (`komponen/bagian-pemutihan.tsx`, data sendiri).
  * Delta: POSISI vs potret akhir bulan lalu, ARUS bulan ini vs rentang sepadan bulan lalu; warna =
  * arti (saldo naik hijau, macet naik merah). PURE.
@@ -23,10 +22,10 @@ export type TopikPortofolio = "saldo" | "tabungan" | "target" | "selesai" | "pem
 
 export const TOPIK_PORTOFOLIO: readonly { nilai: TopikPortofolio; label: string }[] = [
   { nilai: "saldo", label: "Saldo" },
-  { nilai: "tabungan", label: "Tabungan" },
   { nilai: "target", label: "Target" },
-  { nilai: "selesai", label: "Selesai" },
+  { nilai: "tabungan", label: "Tabungan" },
   { nilai: "pemutihan", label: "Pemutihan" },
+  { nilai: "selesai", label: "Selesai" },
 ];
 
 const CATATAN: Record<TopikPortofolio, string | null> = {
@@ -35,14 +34,16 @@ const CATATAN: Record<TopikPortofolio, string | null> = {
     "Tabungan tidak dipotret harian: posisi akhir bulan lalu dihitung mundur dari arus bulan ini.",
   target:
     "Target tiap jenis tidak dijumlah karena iramanya beda: per hari, per minggu, sekali bayar.",
-  selesai: "Lunas = dibayar habis oleh nasabah. Piutang yang dihapus bos ada di tab Pemutihan.",
+  // Selesai & Pemutihan: daftar sendiri (`BagianSelesai`, `BagianPemutihan`), tanpa catatan kaki.
+  selesai: null,
   // Pemutihan: daftar sendiri (`BagianPemutihan`), tanpa catatan kaki.
   pemutihan: null,
 };
 
 /**
- * Isi satu tab: kartu sorot (Saldo, Tabungan, Target), kartu per jenis (Saldo, Target), arus tabungan
- * (Tabungan), kartu-kartu di bawahnya, dan catatan kaki.
+ * Isi satu tab berangka Portofolio: kartu pekat (Saldo, Tabungan, Target), kartu terang per jenis
+ * (Saldo, Target), arus tabungan (Tabungan), dan catatan kaki. Selesai & Pemutihan memakai
+ * datanya sendiri (daftar per kampung) — di sini kosong.
  */
 export function susunPortofolio(
   data: Portofolio,
@@ -52,26 +53,17 @@ export function susunPortofolio(
   /** Kartu terang per jenis di bawah kartu pekat (Saldo: tiga jenis; Target: mingguan & tempoan). */
   perJenis: { judul: string; kartu: SorotVM[] } | null;
   arusTabungan: ArusTabunganVM | null;
-  /** Judul bagian di atas `kartu` (Selesai: "SEPANJANG MASA"). */
-  judulKartu: string | null;
-  kartu: KartuVM[];
-  pembanding: Pembanding;
   catatan: string | null;
 } {
-  const p = portofolioUntuk(data, null);
-  const pb = pembandingUntuk(data.pembanding, null);
-  const isi: { sorot: SorotVM | null; kartu: (KartuVM | null)[] } =
-    topik === "saldo"
-      ? { sorot: sorotSaldoLapangan(data), kartu: [] }
-      : topik === "tabungan"
-        ? { sorot: sorotTabungan(data), kartu: [] }
-        : topik === "target"
-          ? { sorot: targetJenis(data, "harian"), kartu: [] }
-          : topik === "selesai"
-            ? { sorot: sorotLunas(data), kartu: [kartuSepanjangMasa(p)] }
-            : { sorot: null, kartu: [] };
   return {
-    sorot: isi.sorot,
+    sorot:
+      topik === "saldo"
+        ? sorotSaldoLapangan(data)
+        : topik === "tabungan"
+          ? sorotTabungan(data)
+          : topik === "target"
+            ? targetJenis(data, "harian")
+            : null,
     perJenis:
       topik === "saldo"
         ? { judul: "PER JENIS", kartu: URUTAN_JENIS.map((j) => saldoJenis(data, j)) }
@@ -80,13 +72,8 @@ export function susunPortofolio(
               judul: "JENIS LAIN",
               kartu: [targetJenis(data, "mingguan"), targetJenis(data, "tempoan")],
             }
-          : topik === "selesai"
-            ? { judul: "PER JENIS", kartu: URUTAN_JENIS.map((j) => lunasJenis(data, j)) }
-            : null,
-    judulKartu: topik === "selesai" ? "SEPANJANG MASA" : null,
+          : null,
     arusTabungan: topik === "tabungan" ? arusTabunganVM(data) : null,
-    kartu: isi.kartu.filter((k): k is KartuVM => k !== null),
-    pembanding: pb,
     catatan: CATATAN[topik],
   };
 }

@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
 import { susunPortofolio } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
-import { kartuSepanjangMasa, lunasJenis, sorotLunas } from "./selesai-portofolio";
 import { keteranganSaldo, saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
 import { arusTabunganVM, bersihTabungan, sorotTabungan } from "./tabungan-portofolio";
 import { targetJenis } from "./target-portofolio";
@@ -230,43 +229,9 @@ describe("kartu portofolio ber-delta", () => {
     expect(a.bersih).toMatchObject({ nilai: 100_000, selisih: { arah: "naik", persen: "25%" } });
   });
 
-  test("selesai: lunas bulan ini vs bulan lalu, per jenis, sepanjang masa", () => {
-    const l = sorotLunas(DATA);
-    expect(l).toMatchObject({
-      label: "Lunas Bulan Ini",
-      nilai: 6_000_000,
-      rumus: "Pokok lunas naik Rp 2.000.000 dibanding bulan lalu",
-    });
-    expect(l.selisih).toMatchObject({ persen: "50%", nada: "baik" });
-    expect(l.keping).toMatchObject([
-      {
-        label: "Pinjaman lunas",
-        nilai: 6,
-        satuan: "pinjaman",
-        selisih: { besaran: "+2 pinjaman" },
-      },
-      { label: "Pokok berkurang (gulung)", nilai: 0, selisih: null },
-    ]);
-    expect(l.segmen?.map((g) => g.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
-    // Mingguan tanpa lunas kedua bulan → kartu ringkas.
-    const m = lunasJenis(DATA, "mingguan");
-    expect(m).toMatchObject({
-      nilai: 0,
-      selisih: null,
-      teksKosong: "Belum ada yang lunas bulan ini",
-    });
-    const s = kartuSepanjangMasa(portofolioUntuk(DATA, null));
-    expect(s).toMatchObject({ nilai: 130_000_000, meta: "132 pinjaman lunas" });
-    expect(s.rincian.map((r) => r.nilai)).toEqual([500_000, 1_000_000]);
-  });
-
   test("susunan per topik; tanpa potret = tanpa delta posisi", () => {
-    const kunci = (t: Parameters<typeof susunPortofolio>[1]) =>
-      susunPortofolio(DATA, t).kartu.map((k) => k.kunci);
     expect(susunPortofolio(DATA, "saldo").sorot?.label).toBe("Saldo Lapangan");
-    expect(kunci("saldo")).toEqual([]);
     expect(susunPortofolio(DATA, "tabungan").sorot?.label).toBe("Tabungan Nasabah");
-    expect(kunci("tabungan")).toEqual([]);
     expect(susunPortofolio(DATA, "tabungan").arusTabungan?.baris[0]?.kunci).toBe("masuk");
     expect(susunPortofolio(DATA, "saldo").arusTabungan).toBeNull();
     const target = susunPortofolio(DATA, "target");
@@ -276,15 +241,11 @@ describe("kartu portofolio ber-delta", () => {
       "Target Mingguan",
       "Target Tempoan",
     ]);
-    expect(kunci("target")).toEqual([]);
-    const selesai = susunPortofolio(DATA, "selesai");
-    expect(selesai.sorot?.label).toBe("Lunas Bulan Ini");
-    expect(selesai.perJenis?.kartu).toHaveLength(3);
-    expect(selesai.judulKartu).toBe("SEPANJANG MASA");
-    expect(kunci("selesai")).toEqual(["sepanjang-masa"]);
-    // Pemutihan memakai datanya sendiri (daftar), bukan kartu Portofolio.
-    const pemutihan = susunPortofolio(DATA, "pemutihan");
-    expect([pemutihan.sorot, pemutihan.perJenis, pemutihan.kartu]).toEqual([null, null, []]);
+    // Selesai & Pemutihan memakai datanya sendiri (daftar per kampung).
+    for (const t of ["selesai", "pemutihan"] as const) {
+      const v = susunPortofolio(DATA, t);
+      expect([v.sorot, v.perJenis, v.arusTabungan]).toEqual([null, null, null]);
+    }
     const tanpaPotret = { ...DATA, pembanding: { ...DATA.pembanding, potret: null } };
     expect(susunPortofolio(tanpaPotret, "saldo").sorot?.selisih).toBeNull();
   });

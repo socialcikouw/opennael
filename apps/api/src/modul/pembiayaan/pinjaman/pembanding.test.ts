@@ -50,10 +50,24 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
             ${isi.status === "lunas" ? 0 : 500000}, ${isi.status},
             ${isi.status === "macet" ? isi.tanggal : null}, ${isi.status === "lunas" ? isi.tanggal : null})`);
       // Lunas: satu bulan ini, dua bulan lalu (di rentang sepadan); macet baru: satu bulan ini.
-      await pinjaman({ nasabahId: await nasabahBaru("ani"), status: "lunas", tanggal: awalIni });
+      const ani = await nasabahBaru("ani");
+      await pinjaman({ nasabahId: ani, status: "lunas", tanggal: awalIni });
+      // Ani sudah akad lagi (pinjaman ke-2 berjalan) → SUDAH PINJAM LAGI.
+      await tx.execute(sql`
+        insert into pinjaman (kantor_id, pencair_id, dibuat_oleh, nasabah_id, pinjaman_ke, jenis, tenor,
+          asal, tanggal_akad, tanggal_disalin, pokok, potongan_admin, tabungan_masuk, pencairan,
+          total_kembali, angsuran, saldo_awal, drop_baru, saldo, status)
+        values (${kantorId}, ${andiId}, ${bos.pengguna.id}, ${ani}, 2, 'harian', 25, 'migrasi',
+          '2026-01-01', '2026-01-02', 1000000, 0, 0, 0, 1250000, 50000, 1250000, 0, 1250000, 'berjalan')`);
       await pinjaman({ nasabahId: await nasabahBaru("budi"), status: "lunas", tanggal: awalLalu });
       await pinjaman({ nasabahId: await nasabahBaru("citra"), status: "lunas", tanggal: awalLalu });
       await pinjaman({ nasabahId: await nasabahBaru("dewi"), status: "macet", tanggal: hari });
+      // Fajar lunas bulan ini lalu diblokir bos.
+      const fajar = await nasabahBaru("fajar");
+      await pinjaman({ nasabahId: fajar, status: "lunas", tanggal: awalIni });
+      await tx.execute(sql`
+        update nasabah set diblokir_at = now(), diblokir_oleh = ${bos.pengguna.id}, alasan_blokir = 'uji'
+        where id = ${fajar}`);
       // Diputihkan bos hari ini (meninggal), saldo 500 rb.
       await tx.execute(sql`
         insert into pinjaman (kantor_id, pencair_id, dibuat_oleh, nasabah_id, pinjaman_ke, jenis, tenor,
@@ -63,6 +77,17 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
         values (${kantorId}, ${andiId}, ${bos.pengguna.id}, ${await nasabahBaru("eko")}, 1, 'harian', 25,
           'migrasi', '2026-01-01', '2026-01-02', 1000000, 0, 0, 0, 1250000, 50000, 1250000, 0,
           500000, 'diputihkan', ${hari}, now(), ${bos.pengguna.id}, 'meninggal', 'nasabah meninggal')`);
+
+      // Daftar lunas bulan ini (tab Selesai HP): ani & fajar, bukan budi/citra (bulan lalu).
+      const daftarLunas = (await kirim("/lapangan/lunas", { token: andi.tokenAkses }))
+        .isi as unknown as { nasabah: { nama: string }; tanggalLunas: string; setelah: string }[];
+      expect(daftarLunas.map((l) => [l.nasabah.nama, l.tanggalLunas, l.setelah])).toEqual([
+        ["ani", awalIni, "pinjam_lagi"],
+        ["fajar", awalIni, "diblokir"],
+      ]);
+      expect((await kirim("/lapangan/lunas", { token: bos.tokenAkses })).isi.kode).toBe(
+        "PERAN_DILARANG",
+      );
 
       const p = (await kirim("/lapangan/portofolio", { token: andi.tokenAkses }))
         .isi as unknown as {
@@ -87,8 +112,8 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
       expect(pb.bulanIni).toMatchObject({ mulai: awalIni, selesai: hari });
       expect(pb.bulanLalu.mulai).toBe(awalLalu);
       expect(pb.bulanIni.arus.harian).toMatchObject({
-        lunas: 1,
-        pokokLunas: 1_000_000,
+        lunas: 2,
+        pokokLunas: 2_000_000,
         macetBaru: 1,
         diputihkan: 1,
         saldoDiputihkan: 500_000,

@@ -1,6 +1,6 @@
 import type { PemutihanLapangan } from "@opennael/contracts";
-import { kunciWilayah } from "@opennael/domain";
 import { rupiah } from "@opennael/format";
+import { kelompokPerKampung } from "./per-kampung";
 
 type Alasan = PemutihanLapangan["alasan"];
 
@@ -16,44 +16,12 @@ export const LENCANA_PEMUTIHAN: Record<Alasan, { teks: string; nada: "merah" | "
     meninggal: { teks: "MENINGGAL", nada: "abu" },
   };
 
-export interface KelompokPemutihan {
-  /** Kunci kampung (dinormalkan) — kunci render. */
-  kunci: string;
-  kampung: string;
-  daftar: PemutihanLapangan[];
-  /** Σ saldo diputihkan kampung ini — di judul kampung. */
-  total: number;
-}
-
 /**
- * TAB PEMUTIHAN PORTOFOLIO (6 Des 2026): ringkasan "Saldo Diputihkan Rp … · N nasabah" dan
- * daftar pinjaman diputihkan per kampung (urutan server = rute kolektor, kampung, nama —
- * dipertahankan). `cari` (nama atau kampung, tanpa peduli huruf besar & spasi ganda)
- * menyaring kartu; kampung tanpa kartu cocok hilang; kampung yang namanya cocok tampil utuh.
- * PURE.
+ * TAB PEMUTIHAN PORTOFOLIO (6 Des 2026): daftar pinjaman diputihkan per kampung (total = Σ saldo
+ * diputihkan), cari nama atau kampung — lihat `kelompokPerKampung`. PURE.
  */
-export function kelompokPemutihan(
-  daftar: readonly PemutihanLapangan[],
-  cari = "",
-): KelompokPemutihan[] {
-  const kunciCari = kunciWilayah(cari);
-  const kelompok = new Map<string, KelompokPemutihan>();
-  for (const p of daftar) {
-    const kunci = kunciWilayah(p.nasabah.kampung);
-    if (
-      kunciCari &&
-      !kunciWilayah(p.nasabah.nama).includes(kunciCari) &&
-      !kunci.includes(kunciCari)
-    ) {
-      continue;
-    }
-    const k = kelompok.get(kunci) ?? { kunci, kampung: p.nasabah.kampung, daftar: [], total: 0 };
-    k.daftar.push(p);
-    k.total += p.saldo;
-    kelompok.set(kunci, k);
-  }
-  return [...kelompok.values()];
-}
+export const kelompokPemutihan = (daftar: readonly PemutihanLapangan[], cari = "") =>
+  kelompokPerKampung(daftar, (p) => p.saldo, cari);
 
 /**
  * Kartu HUTANG DIPUTIHKAN (6 Des 2026, permintaan pemilik): hutang bersih = saldo diputihkan −

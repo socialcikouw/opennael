@@ -1,18 +1,21 @@
-import { rupiah } from "@opennael/format";
+import { rupiah, tampilKampung, tanggalHariBulan } from "@opennael/format";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useDeferredValue, useMemo, useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
-import { JudulKampung } from "@/komponen/judul-kampung";
+import { StyleSheet, View } from "react-native";
 import { AngkaSorot, BingkaiSorot } from "@/komponen/statistik/kartu-sorot";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
-import { Ikon } from "@/komponen/ui/ikon";
 import { PesanGalat } from "@/komponen/ui/isian";
-import { KotakKosong } from "@/komponen/ui/kotak-kosong";
 import { kueri } from "@/lib/api";
-import { HURUF, RUANG, SUDUT, WARNA } from "@/tema";
-import { kelompokPemutihan, keteranganHutang, ringkasPemutihan } from "../inti/pemutihan";
-import { KartuPemutihan } from "./kartu-pemutihan";
+import { RUANG } from "@/tema";
+import {
+  kelompokPemutihan,
+  keteranganHutang,
+  LENCANA_PEMUTIHAN,
+  ringkasPemutihan,
+} from "../inti/pemutihan";
+import { DaftarRiwayat } from "./daftar-riwayat";
+import { KartuRiwayat } from "./kartu-riwayat";
 
 /**
  * TAB PEMUTIHAN (Portofolio, 6 Des 2026 — permintaan pemilik "sederhana tapi mendetail"):
@@ -22,7 +25,7 @@ import { KartuPemutihan } from "./kartu-pemutihan";
  *       2 kabur, 2 macet, 2 meninggal
  *   [🔍 Cari nama atau kampung]
  *   [2] PULE                         Rp 800.000
- *    ├─ kartu pemutihan (lencana MACET TOTAL / PINDAH/KABUR / MENINGGAL)
+ *    ├─ kartu (lencana MACET TOTAL / PINDAH/KABUR / MENINGGAL)
  *    ╰─ …
  *
  * Data: `GET /lapangan/pemutihan` (pinjaman diputihkan nasabah pegangan), urut rute kolektor.
@@ -45,73 +48,41 @@ export function BagianPemutihan() {
       <BingkaiSorot ikon="eraser" label="Hutang Diputihkan">
         <AngkaSorot nilai={ringkas.hutang} rumus={keteranganHutang(ringkas)} sedang />
       </BingkaiSorot>
-
-      {data.data.length > 0 ? (
-        <View style={gaya.cari}>
-          <Ikon nama="search" ukuran={17} warna={WARNA.samar} />
-          <TextInput
-            style={gaya.teksCari}
-            value={cari}
-            onChangeText={setCari}
-            placeholder="Cari nama atau kampung"
-            placeholderTextColor={WARNA.samar}
-            returnKeyType="search"
-            autoCorrect={false}
-            underlineColorAndroid="transparent"
+      <DaftarRiwayat
+        adaData={data.data.length > 0}
+        cari={cari}
+        onCari={setCari}
+        kelompok={kelompok}
+        arti={(t) => `saldo diputihkan ${rupiah(t)}`}
+        kosong={{
+          ikon: "eraser",
+          judul: "Belum ada pemutihan",
+          isi: "Piutang yang dihapus bos (macet total, pindah/kabur, meninggal) tampil di sini.",
+        }}
+        render={(p, akhir) => (
+          <KartuRiwayat
+            jenis={p.jenis}
+            nama={p.nasabah.nama}
+            lencana={LENCANA_PEMUTIHAN[p.alasan]}
+            sub={[
+              `${tampilKampung(p.nasabah.kampung)} · pinjaman ke-${p.pinjamanKe}`,
+              `Diputihkan ${tanggalHariBulan(p.tanggalDiputihkan)}`,
+            ]}
+            {...(p.keterangan ? { kutipan: p.keterangan } : {})}
+            kiri={{ label: "Pokok", nilai: rupiah(p.pokok) }}
+            kanan={{ label: "Saldo Diputihkan", nilai: rupiah(p.saldo) }}
+            kananBahaya
+            akhir={akhir}
+            onBuka={() =>
+              router.push({ pathname: "/kolektor/buku/[id]", params: { id: p.nasabah.id } })
+            }
           />
-        </View>
-      ) : null}
-
-      {kelompok.length === 0 ? (
-        <KotakKosong
-          ikon="eraser"
-          judul={cari ? "Tidak ditemukan" : "Belum ada pemutihan"}
-          isi={
-            cari
-              ? "Tidak ada nasabah atau kampung yang cocok dengan pencarian ini."
-              : "Piutang yang dihapus bos (macet total, pindah/kabur, meninggal) tampil di sini."
-          }
-        />
-      ) : (
-        <View>
-          {kelompok.map((k) => (
-            <View key={k.kunci}>
-              <JudulKampung
-                kampung={k.kampung}
-                jumlah={k.daftar.length}
-                total={k.total}
-                arti={`saldo diputihkan ${rupiah(k.total)}`}
-              />
-              {k.daftar.map((p, i) => (
-                <KartuPemutihan
-                  key={p.id}
-                  p={p}
-                  akhir={i === k.daftar.length - 1}
-                  onBuka={() =>
-                    router.push({ pathname: "/kolektor/buku/[id]", params: { id: p.nasabah.id } })
-                  }
-                />
-              ))}
-            </View>
-          ))}
-        </View>
-      )}
+        )}
+      />
     </View>
   );
 }
 
 const gaya = StyleSheet.create({
   bagian: { gap: RUANG[3] },
-  cari: {
-    height: 40,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: RUANG[2],
-    paddingHorizontal: RUANG[3],
-    borderRadius: SUDUT.besar,
-    borderWidth: 1,
-    borderColor: WARNA.garis,
-    backgroundColor: WARNA.permukaan,
-  },
-  teksCari: { ...HURUF.sm, flex: 1, paddingVertical: 0, color: WARNA.teks },
 });

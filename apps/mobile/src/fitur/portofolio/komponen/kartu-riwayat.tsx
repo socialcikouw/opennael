@@ -1,55 +1,62 @@
-import type { PemutihanLapangan } from "@opennael/contracts";
-import { rupiah, tampilKampung, tampilNama, tanggalHariBulan } from "@opennael/format";
+import type { JenisPinjaman } from "@opennael/domain";
+import { tampilNama } from "@opennael/format";
 import { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { BarisRel, JARAK_KARTU } from "@/komponen/rel-kartu";
 import { Tekan } from "@/komponen/ui/tekan";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
-import { LENCANA_PEMUTIHAN } from "../inti/pemutihan";
 
 const HURUF_JENIS = { harian: "H", mingguan: "M", tempoan: "T" } as const;
 const UKURAN_LINGKARAN = 36;
 /** Jarak dari atas kartu ke cabang rel — garis tengah lingkaran jenis. */
 const CABANG = RUANG[2.5] + UKURAN_LINGKARAN / 2;
 
-const NADA = {
+export type NadaLencana = "merah" | "kuning" | "hijau" | "abu";
+
+const NADA: Record<NadaLencana, { latar: string; teks: string }> = {
   merah: { latar: WARNA.bahayaMuda, teks: WARNA.bahayaTua },
   kuning: { latar: WARNA.waspadaMuda, teks: WARNA.waspadaTua },
+  hijau: { latar: WARNA.suksesMuda, teks: WARNA.suksesTua },
   abu: { latar: WARNA.isiNetralTegas, teks: WARNA.teks },
-} as const;
+};
 
 /**
- * KARTU PEMUTIHAN (tab Pemutihan Portofolio, 6 Des 2026) — rupa kartu tagih: bercabang ke rel
- * kampung, rapat.
+ * KARTU RIWAYAT PINJAMAN (tab Pemutihan & Selesai Portofolio, 6 Des 2026) — rupa kartu tagih:
+ * bercabang ke rel kampung, rapat.
  *
- *   (H)  budi santoso                 [MENINGGAL]   ← huruf jenis; lencana alasan
- *        PULE BARAT · pinjaman ke-3
+ *   (H)  budi santoso                 [LENCANA]     ← huruf jenis; lencana (alasan / sesudah lunas)
+ *        PULE BARAT · pinjaman ke-3                 ← `sub` (satu baris per butir)
  *        Diputihkan Jumat, 4 Desember 26
- *        "nasabah meninggal dunia"                   ← keterangan bos (bila ada)
- *   Pokok Rp 1.000.000          Saldo Diputihkan Rp 500.000
+ *        "keterangan bos"                            ← `kutipan` (bila ada)
+ *   Pokok Rp 1.000.000              Kanan Rp 500.000  ← kanan tebal; `kananBahaya` = merah
  *
- * Ketuk = berkas Buku nasabah itu.
+ * Ketuk = berkas Buku nasabah (pemanggil yang menentukan).
  */
-export const KartuPemutihan = memo(function KartuPemutihan(props: {
-  p: PemutihanLapangan;
+export const KartuRiwayat = memo(function KartuRiwayat(props: {
+  jenis: JenisPinjaman;
+  nama: string;
+  lencana: { teks: string; nada: NadaLencana };
+  sub: readonly string[];
+  kutipan?: string;
+  kiri: { label: string; nilai: string };
+  kanan: { label: string; nilai: string };
+  kananBahaya?: boolean;
   akhir: boolean;
   onBuka: () => void;
 }) {
-  const { p } = props;
-  const lencana = LENCANA_PEMUTIHAN[p.alasan];
-  const nada = NADA[lencana.nada];
-  const nama = tampilNama(p.nasabah.nama);
+  const nada = NADA[props.lencana.nada];
+  const nama = tampilNama(props.nama);
   return (
     <BarisRel cabang={CABANG} akhir={props.akhir} jarak={JARAK_KARTU}>
       <Tekan
         onPress={props.onBuka}
         accessibilityRole="button"
-        accessibilityLabel={`${nama}, ${lencana.teks.toLowerCase()}, saldo diputihkan ${rupiah(p.saldo)}. Ketuk untuk buku nasabah.`}
+        accessibilityLabel={`${nama}, ${props.lencana.teks.toLowerCase()}, ${props.kanan.label} ${props.kanan.nilai}. Ketuk untuk buku nasabah.`}
         style={({ pressed }) => [gaya.kartu, pressed ? gaya.ditekan : null]}
       >
         <View style={gaya.baris}>
           <View style={gaya.lingkaran}>
-            <Text style={gaya.lingkaranTeks}>{HURUF_JENIS[p.jenis]}</Text>
+            <Text style={gaya.lingkaranTeks}>{HURUF_JENIS[props.jenis]}</Text>
           </View>
           <View style={gaya.identitas}>
             <View style={gaya.barisNama}>
@@ -57,38 +64,37 @@ export const KartuPemutihan = memo(function KartuPemutihan(props: {
                 {nama}
               </Text>
               <View style={[gaya.lencana, { backgroundColor: nada.latar }]}>
-                <Text style={[gaya.lencanaTeks, { color: nada.teks }]}>{lencana.teks}</Text>
+                <Text style={[gaya.lencanaTeks, { color: nada.teks }]}>{props.lencana.teks}</Text>
               </View>
             </View>
-            <Text style={gaya.sub} numberOfLines={1}>
-              {tampilKampung(p.nasabah.kampung)} · pinjaman ke-{p.pinjamanKe}
-            </Text>
-            <Text style={gaya.sub} numberOfLines={1}>
-              Diputihkan {tanggalHariBulan(p.tanggalDiputihkan)}
-            </Text>
-            {p.keterangan ? (
+            {props.sub.map((b) => (
+              <Text key={b} style={gaya.sub} numberOfLines={1}>
+                {b}
+              </Text>
+            ))}
+            {props.kutipan ? (
               <Text style={gaya.keterangan} numberOfLines={2}>
-                “{p.keterangan}”
+                “{props.kutipan}”
               </Text>
             ) : null}
           </View>
         </View>
         <View style={gaya.angka}>
           <View style={gaya.kolom}>
-            <Text style={gaya.label}>Pokok</Text>
+            <Text style={gaya.label}>{props.kiri.label}</Text>
             <Text style={gaya.nilai} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-              {rupiah(p.pokok)}
+              {props.kiri.nilai}
             </Text>
           </View>
           <View style={gaya.kolom}>
-            <Text style={[gaya.label, gaya.kanan]}>Saldo Diputihkan</Text>
+            <Text style={[gaya.label, gaya.kanan]}>{props.kanan.label}</Text>
             <Text
-              style={[gaya.saldo, gaya.kanan]}
+              style={[gaya.saldo, props.kananBahaya ? gaya.bahaya : null, gaya.kanan]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
             >
-              {rupiah(p.saldo)}
+              {props.kanan.nilai}
             </Text>
           </View>
         </View>
@@ -141,8 +147,9 @@ const gaya = StyleSheet.create({
   saldo: {
     ...HURUF.sm,
     fontWeight: TEBAL.ekstra,
-    color: WARNA.bahayaTeks,
+    color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
+  bahaya: { color: WARNA.bahayaTeks },
   kanan: { textAlign: "right" },
 });

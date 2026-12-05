@@ -150,6 +150,27 @@ export const pemutihanLapanganSchema = z.object({
 });
 export type PemutihanLapangan = z.infer<typeof pemutihanLapanganSchema>;
 
+/**
+ * `GET /lapangan/lunas` — pinjaman LUNAS BULAN INI (tanggal selesai 1 s/d hari ini) nasabah
+ * pegangan kolektor (6 Des 2026, tab Selesai Portofolio HP). `setelah` = yang terjadi sesudah
+ * lunas: `diblokir` (nasabah kini diblokir; didahulukan), `pinjam_lagi` (sudah akad pinjaman ke-
+ * berikutnya), `belum`.
+ */
+export const lunasLapanganSchema = z.object({
+  id: z.uuid(),
+  nasabah: z.object({ id: z.uuid(), nama: z.string(), kampung: z.string() }),
+  ruteKe: z.number().nullable(),
+  pinjamanKe: z.number(),
+  jenis: jenisPinjamanSchema,
+  pokok: z.number(),
+  tanggalAkad: z.string(),
+  tanggalLunas: z.string(),
+  /** Σ tabungan keluar setoran berlaku pinjaman ini (pelunasan ditutup tabungan, D1). */
+  tabunganKeluar: z.number(),
+  setelah: z.enum(["pinjam_lagi", "belum", "diblokir"]),
+});
+export type LunasLapangan = z.infer<typeof lunasLapanganSchema>;
+
 /** Potret posisi satu jenis pada satu tanggal (`posisi_harian`, sapuan tutup hari). */
 export const potretJenisSchema = z.object({
   jumlahBerjalan: z.number(),

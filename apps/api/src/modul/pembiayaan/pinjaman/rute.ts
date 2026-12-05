@@ -4,6 +4,7 @@ import {
   indeksBukuSchema,
   kartuPinjamanSchema,
   kartuTagihSchema,
+  lunasLapanganSchema,
   pemutihanLapanganSchema,
   portofolioSchema,
   rincianPinjamanSchema,
@@ -114,6 +115,18 @@ const pemutihan = createRoute({
   },
 });
 
+const lunas = createRoute({
+  method: "get",
+  path: "/lapangan/lunas",
+  tags: ["lapangan"],
+  summary: "Pinjaman lunas bulan ini nasabah pegangan kolektor ini (dan sesudahnya: pinjam lagi?)",
+  security: aman,
+  responses: {
+    200: { description: "Daftar lunas bulan ini", ...json(z.array(lunasLapanganSchema)) },
+    ...galatLapangan,
+  },
+});
+
 export function rutePinjaman(layanan: LayananPinjaman, periksa: PeriksaTokenAkses) {
   const router = buatRouter();
   const masuk = wajibMasuk(periksa);
@@ -136,5 +149,6 @@ export function rutePinjaman(layanan: LayananPinjaman, periksa: PeriksaTokenAkse
     .openapi(daftarPegangan, async (c) => c.json(await layanan.daftarPinjaman(c.get("aktor")), 200))
     .openapi(portofolio, async (c) => c.json(await layanan.portofolio(c.get("aktor")), 200))
     .openapi(buku, async (c) => c.json(await layanan.buku(c.get("aktor")), 200))
-    .openapi(pemutihan, async (c) => c.json(await layanan.pemutihan(c.get("aktor")), 200));
+    .openapi(pemutihan, async (c) => c.json(await layanan.pemutihan(c.get("aktor")), 200))
+    .openapi(lunas, async (c) => c.json(await layanan.lunas(c.get("aktor")), 200));
 }

@@ -421,6 +421,13 @@ const KASUS: [string, unknown, readonly unknown[], string, unknown[]][] = [
     [],
   ],
   [
+    "lapangan.lunas",
+    kueri.lapangan.lunas(),
+    ["lapangan", "lunas"],
+    "pembiayaan.lapangan.lunas.$get",
+    [],
+  ],
+  [
     "lapangan.pemutihan",
     kueri.lapangan.pemutihan(),
     ["lapangan", "pemutihan"],

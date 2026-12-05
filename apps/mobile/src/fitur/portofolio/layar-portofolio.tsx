@@ -6,7 +6,6 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHariIni } from "@/fitur/lapangan";
 import { PilGulir } from "@/komponen/pil-gulir";
-import { KartuRincian } from "@/komponen/statistik/kartu-rincian";
 import { KartuSorot } from "@/komponen/statistik/kartu-sorot";
 import { KepalaJudulBesar } from "@/komponen/statistik/kepala-judul-besar";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
@@ -19,7 +18,9 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
 import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/kartu-portofolio";
+import { portofolioUntuk } from "./inti/portofolio";
 import { BagianPemutihan } from "./komponen/bagian-pemutihan";
+import { BagianSelesai } from "./komponen/bagian-selesai";
 import { KartuArusTabungan } from "./komponen/kartu-arus-tabungan";
 import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
 
@@ -29,13 +30,13 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *
  *   PEGANGAN · JUMAT, 27 NOV 2026
  *   Portofolio                           ← judul besar (kepala tab disembunyikan)
- *   [Saldo][Tabungan][Target][Selesai][Pemutihan] ← pil topik (bawaan Saldo; tanpa permintaan baru)
+ *   [Saldo][Target][Tabungan][Pemutihan][Selesai] ← pil topik (bawaan Saldo; tanpa permintaan baru)
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
  *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
  *   Tabungan — ███ TABUNGAN NASABAH ███ (Rp … [↗ %], Berjalan · Macet) · Arus Bulan Ini
  *   Target   — ███ TARGET HARIAN ███ (Rp … /hari [↗ %]) · JENIS LAIN: Target Mingguan · Tempoan
- *   Selesai  — ███ LUNAS BULAN INI ███ · PER JENIS: Lunas Harian · Mingguan · Tempoan ·
- *              SEPANJANG MASA: Lunas Sepanjang Masa
+ *   Selesai  — ███ POKOK LUNAS BULAN INI ███ (Rp · N pinjaman · sepanjang masa) · cari · kartu per
+ *              kampung + rel (SUDAH PINJAM LAGI / BELUM PINJAM LAGI / DIBLOKIR)
  *   Pemutihan — ███ SALDO DIPUTIHKAN ███ (Rp … · N nasabah) · cari · kartu per kampung + rel
  *
  * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
@@ -90,6 +91,8 @@ export function LayarPortofolio() {
 
       {topik === "pemutihan" ? (
         <BagianPemutihan />
+      ) : topik === "selesai" ? (
+        <BagianSelesai sepanjangMasa={data.data ? portofolioUntuk(data.data, null).lunas : null} />
       ) : vm ? (
         <View style={gaya.kartu}>
           {vm.sorot ? <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul /> : null}
@@ -102,12 +105,6 @@ export function LayarPortofolio() {
             </View>
           ) : null}
           {vm.arusTabungan ? <KartuArusTabungan vm={vm.arusTabungan} /> : null}
-          {vm.judulKartu && vm.kartu.length ? (
-            <Text style={[g.judulBagian, gaya.judulBagian]}>{vm.judulKartu}</Text>
-          ) : null}
-          {vm.kartu.map((k) => (
-            <KartuRincian key={k.kunci} vm={k} />
-          ))}
           {vm.catatan ? <Text style={g.teksMini}>{vm.catatan}</Text> : null}
         </View>
       ) : data.isError ? (
