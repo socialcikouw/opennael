@@ -195,6 +195,22 @@ describe.skipIf(!URL_DB)("portofolio kolektor", () => {
         penyelesaian: hPenyelesaian,
       });
 
+      // Daftar pemutihan (tab Pemutihan HP): Dewi dengan saldo yang dihapus, alasan, keterangan.
+      const daftarPutih = await kirim("/lapangan/pemutihan", { token: k });
+      expect(daftarPutih.status).toBe(200);
+      expect(daftarPutih.isi).toHaveLength(1);
+      expect(daftarPutih.isi[0]).toMatchObject({
+        id: pDewi,
+        nasabah: { nama: "dewi", kampung: "pule" },
+        jenis: "harian",
+        saldo: 300_000,
+        tabungan: 0,
+        alasan: "macet_lama",
+        keterangan: "tak tertagih 6 bulan",
+      });
+      expect(typeof daftarPutih.isi[0].tanggalDiputihkan).toBe("string");
+      expect(kode(await kirim("/lapangan/pemutihan", { token: b }))).toBe("PERAN_DILARANG");
+
       // Batal pemutihan: kembali macet.
       await kirim(`/pinjaman/${pDewi}/putihkan/batal`, {
         isi: { alasan: "salah pinjaman" },

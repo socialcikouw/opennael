@@ -4,6 +4,7 @@ import {
   indeksBukuSchema,
   kartuPinjamanSchema,
   kartuTagihSchema,
+  pemutihanLapanganSchema,
   portofolioSchema,
   rincianPinjamanSchema,
   riwayatStatusSchema,
@@ -101,6 +102,18 @@ const buku = createRoute({
   },
 });
 
+const pemutihan = createRoute({
+  method: "get",
+  path: "/lapangan/pemutihan",
+  tags: ["lapangan"],
+  summary: "Pinjaman diputihkan nasabah pegangan kolektor ini (saldo dihapus, alasan, tanggal)",
+  security: aman,
+  responses: {
+    200: { description: "Daftar pemutihan", ...json(z.array(pemutihanLapanganSchema)) },
+    ...galatLapangan,
+  },
+});
+
 export function rutePinjaman(layanan: LayananPinjaman, periksa: PeriksaTokenAkses) {
   const router = buatRouter();
   const masuk = wajibMasuk(periksa);
@@ -122,5 +135,6 @@ export function rutePinjaman(layanan: LayananPinjaman, periksa: PeriksaTokenAkse
     )
     .openapi(daftarPegangan, async (c) => c.json(await layanan.daftarPinjaman(c.get("aktor")), 200))
     .openapi(portofolio, async (c) => c.json(await layanan.portofolio(c.get("aktor")), 200))
-    .openapi(buku, async (c) => c.json(await layanan.buku(c.get("aktor")), 200));
+    .openapi(buku, async (c) => c.json(await layanan.buku(c.get("aktor")), 200))
+    .openapi(pemutihan, async (c) => c.json(await layanan.pemutihan(c.get("aktor")), 200));
 }

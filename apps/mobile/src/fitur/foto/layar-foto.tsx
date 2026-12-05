@@ -3,6 +3,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { FlatList, RefreshControl, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTagihan } from "@/fitur/lapangan";
+import { JudulKampung } from "@/komponen/judul-kampung";
 import { KepalaJudulBesar } from "@/komponen/statistik/kepala-judul-besar";
 import { useRuangTab } from "@/komponen/tab-mengambang";
 import { g } from "@/komponen/ui/gaya-bersama";
@@ -14,7 +15,6 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, SUDUT, WARNA } from "@/tema";
 import { berfoto, type FotoBerfoto, type FotoNasabah, kelompokFoto } from "./inti/kelompok-foto";
 import { FotoLayarPenuh } from "./komponen/foto-layar-penuh";
-import { JudulKampung } from "./komponen/judul-kampung";
 import { KartuFoto } from "./komponen/kartu-foto";
 
 type BarisFoto =

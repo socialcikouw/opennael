@@ -157,6 +157,12 @@ export function kueriLapangan({ api, ambil }: Bahan) {
           queryKey: [...kunci.lapangan, "buku"],
           queryFn: () => ambil(() => api.pembiayaan.lapangan.buku.$get()),
         }),
+      /** Pinjaman diputihkan nasabah pegangan (tab Pemutihan Portofolio). */
+      pemutihan: () =>
+        queryOptions({
+          queryKey: [...kunci.lapangan, "pemutihan"],
+          queryFn: () => ambil(() => api.pembiayaan.lapangan.pemutihan.$get()),
+        }),
       kampung: () =>
         queryOptions({
           queryKey: [...kunci.lapangan, "kampung"],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { orang } from "../bersama/dasar";
+import { alasanPemutihanSchema } from "./pemutihan";
 
 export const jenisPinjamanSchema = z.enum(["harian", "mingguan", "tempoan"]);
 
@@ -123,6 +124,31 @@ export const indeksBukuSchema = z.object({
   }),
 });
 export type IndeksBuku = z.infer<typeof indeksBukuSchema>;
+
+/**
+ * `GET /lapangan/pemutihan` — pinjaman DIPUTIHKAN nasabah pegangan kolektor (6 Des 2026, tab
+ * Pemutihan Portofolio HP): saldo yang dihapus bos, alasan & keterangan pemutihan, tanggal
+ * diputihkan (= tanggal selesai). Urut rute kolektor, kampung, nama.
+ */
+export const pemutihanLapanganSchema = z.object({
+  id: z.uuid(),
+  nasabah: z.object({ id: z.uuid(), nama: z.string(), kampung: z.string() }),
+  /** Urutan kampung di rute kolektor; null = di luar rute. */
+  ruteKe: z.number().nullable(),
+  pinjamanKe: z.number(),
+  jenis: jenisPinjamanSchema,
+  pokok: z.number(),
+  angsuran: z.number(),
+  /** Saldo saat diputihkan (tak disentuh pemutihan) = nilai yang dihapus. */
+  saldo: z.number(),
+  /** Saldo tabungan nasabahnya sekarang — tak disentuh pemutihan, TERTAHAN (aturan-usaha K). */
+  tabungan: z.number(),
+  tanggalAkad: z.string(),
+  tanggalDiputihkan: z.string(),
+  alasan: alasanPemutihanSchema,
+  keterangan: z.string(),
+});
+export type PemutihanLapangan = z.infer<typeof pemutihanLapanganSchema>;
 
 /** Potret posisi satu jenis pada satu tanggal (`posisi_harian`, sapuan tutup hari). */
 export const potretJenisSchema = z.object({

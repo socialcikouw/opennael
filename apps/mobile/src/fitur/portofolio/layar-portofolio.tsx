@@ -19,6 +19,7 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
 import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/kartu-portofolio";
+import { BagianPemutihan } from "./komponen/bagian-pemutihan";
 import { KartuArusTabungan } from "./komponen/kartu-arus-tabungan";
 import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
 
@@ -35,7 +36,7 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *   Target   — ███ TARGET HARIAN ███ (Rp … /hari [↗ %]) · JENIS LAIN: Target Mingguan · Tempoan
  *   Selesai  — ███ LUNAS BULAN INI ███ · PER JENIS: Lunas Harian · Mingguan · Tempoan ·
  *              SEPANJANG MASA: Lunas Sepanjang Masa
- *   Pemutihan — ███ PIUTANG DIPUTIHKAN ███ (sepanjang masa, bar per alasan) · PER JENIS
+ *   Pemutihan — ███ SALDO DIPUTIHKAN ███ (Rp … · N nasabah) · cari · kartu per kampung + rel
  *
  * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
  */
@@ -87,7 +88,9 @@ export function LayarPortofolio() {
         />
       ) : null}
 
-      {vm ? (
+      {topik === "pemutihan" ? (
+        <BagianPemutihan />
+      ) : vm ? (
         <View style={gaya.kartu}>
           {vm.sorot ? <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul /> : null}
           {vm.perJenis ? (
