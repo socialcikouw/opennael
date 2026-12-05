@@ -1,5 +1,5 @@
 import { kunci } from "@opennael/api-client";
-import { tanggal as formatTanggal } from "@opennael/format";
+import { tanggal as formatTanggal, judul as kapital } from "@opennael/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -14,6 +14,7 @@ import { g } from "@/komponen/ui/gaya-bersama";
 import { PesanGalat } from "@/komponen/ui/isian";
 import { Spanduk } from "@/komponen/ui/spanduk";
 import { Tombol } from "@/komponen/ui/tombol";
+import { useSesi } from "@/lib/sesi";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
@@ -28,7 +29,7 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  * PORTOFOLIO (tab pertama Mode Rekap; rupa aplikasi lama 27 Nov, ber-delta 28 Nov, per topik
  * 6 Des 2026) — pegangan kolektor saat ini:
  *
- *   PEGANGAN · JUMAT, 27 NOV 2026
+ *   Ciko Minggu, 6 Des 2026             ← nama depan pengguna + tanggal kantor (apa adanya)
  *   Portofolio                           ← judul besar (kepala tab disembunyikan)
  *   [Saldo][Target][Tabungan][Pemutihan][Selesai] ← pil topik (bawaan Saldo; tanpa permintaan baru)
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
@@ -48,6 +49,8 @@ export function LayarPortofolio() {
   const data = useDataPortofolio();
   const hariIni = useHariIni();
   const [topik, setTopik] = useState<TopikPortofolio>("saldo");
+  // Overline: nama depan pengguna + tanggal kantor — "Ciko Minggu, 6 Des 2026" (pemilik 6 Des 2026).
+  const namaDepan = kapital(useSesi()?.pengguna.nama.split(" ")[0] ?? "");
 
   const segarkan = useCallback(
     () => klien.invalidateQueries({ queryKey: kunci.lapangan }),
@@ -77,7 +80,10 @@ export function LayarPortofolio() {
       }
     >
       <KepalaJudulBesar
-        overline={tanggal ? `Pegangan · ${formatTanggal(tanggal, "panjang")}` : "Pegangan"}
+        overline={[namaDepan, tanggal ? formatTanggal(tanggal, "panjang") : ""]
+          .filter(Boolean)
+          .join(" ")}
+        apaAdanya
         judul="Portofolio"
       />
       <PilGulir opsi={TOPIK_PORTOFOLIO} nilai={topik} onPilih={setTopik} />

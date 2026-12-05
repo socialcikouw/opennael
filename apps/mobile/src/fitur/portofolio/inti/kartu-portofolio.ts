@@ -29,7 +29,7 @@ export const TOPIK_PORTOFOLIO: readonly { nilai: TopikPortofolio; label: string 
 ];
 
 const CATATAN: Record<TopikPortofolio, string | null> = {
-  saldo: "Nasabah yang kini Anda pegang. Pinjaman lunas, digulung, dan batal tidak masuk saldo.",
+  saldo: "Data pinjaman nasabah lunas, diputihkan, dan batal tidak masuk saldo",
   tabungan:
     "Tabungan tidak dipotret harian: posisi akhir bulan lalu dihitung mundur dari arus bulan ini.",
   target:

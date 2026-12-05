@@ -6,11 +6,20 @@ import { HURUF, TEBAL, WARNA } from "@/tema";
  * "JUMAT, 27 NOV 2026") + judul. Kepala navigasi tab disembunyikan untuk layar ini, jadi
  * yang dibaca mendapat seluruh layar.
  */
-export function KepalaJudulBesar({ overline, judul }: { overline: string; judul: string }) {
+export function KepalaJudulBesar({
+  overline,
+  judul,
+  apaAdanya = false,
+}: {
+  overline: string;
+  judul: string;
+  /** Overline dicetak apa adanya, tanpa huruf besar semua (Portofolio: "Ciko Minggu, 6 Des 2026"). */
+  apaAdanya?: boolean;
+}) {
   return (
     <View>
       <Text style={gaya.overline} numberOfLines={1}>
-        {overline.toUpperCase()}
+        {apaAdanya ? overline : overline.toUpperCase()}
       </Text>
       <Text style={gaya.judul} accessibilityRole="header">
         {judul}
