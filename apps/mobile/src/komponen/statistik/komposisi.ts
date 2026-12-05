@@ -65,8 +65,6 @@ export interface SelisihVM {
   teks: string;
   /** Persen perubahan saja ("12%", "<1%"); null bila tetap atau pembandingnya nol. */
   persen: string | null;
-  /** `teks` tanpa persen ("+Rp 250.000 vs akhir Oktober") — bila persennya tampil di kapsul. */
-  ringkas: string;
 }
 
 /**
@@ -83,7 +81,7 @@ export function selisih(
   if (sekarang === 0 && dulu === 0) return null;
   if (sekarang === dulu) {
     const teks = `sama dengan ${label}`;
-    return { arah: "tetap", nada: "netral", teks, persen: null, ringkas: teks };
+    return { arah: "tetap", nada: "netral", teks, persen: null };
   }
   const arah = sekarang > dulu ? "naik" : "turun";
   const naikBaik = opsi.naikBaik ?? true;
@@ -91,9 +89,8 @@ export function selisih(
   const beda = Math.abs(sekarang - dulu);
   const besaran = opsi.satuan ? `${beda.toLocaleString("id-ID")} ${opsi.satuan}` : rupiah(beda);
   const tanda = arah === "naik" ? "+" : "−";
-  const ringkas = `${tanda}${besaran} vs ${label}`;
-  if (dulu <= 0) return { arah, nada, teks: ringkas, persen: null, ringkas };
+  if (dulu <= 0) return { arah, nada, teks: `${tanda}${besaran} vs ${label}`, persen: null };
   const bulat = Math.round((beda / Math.abs(dulu)) * 100);
   const persen = `${bulat < 1 ? "<1" : bulat}%`;
-  return { arah, nada, teks: `${tanda}${besaran} (${persen}) vs ${label}`, persen, ringkas };
+  return { arah, nada, teks: `${tanda}${besaran} (${persen}) vs ${label}`, persen };
 }

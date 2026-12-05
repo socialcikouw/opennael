@@ -38,6 +38,18 @@ const vsLalu = (
 ) => selisih(sekarang, dulu, pb.labelArus, opsi);
 
 /**
+ * Keterangan di bawah angka Saldo Lapangan (6 Des 2026, permintaan pemilik): "Saldo naik/turun
+ * Rp … dibanding bulan lalu" — pembandingnya potret akhir bulan lalu; tanpa potret kembali ke
+ * "Piutang yang masih di lapangan · N pinjaman".
+ */
+export function keteranganSaldo(sekarang: number, dulu: number | undefined, jumlah: number) {
+  if (dulu === undefined) return `Piutang yang masih di lapangan · ${jumlah} pinjaman`;
+  if (sekarang === dulu) return "Saldo sama dengan bulan lalu";
+  const arah = sekarang > dulu ? "naik" : "turun";
+  return `Saldo ${arah} ${rupiah(Math.abs(sekarang - dulu))} dibanding bulan lalu`;
+}
+
+/**
  * Kartu sorot Saldo Lapangan. `perJenis` diisi (hanya Semua Jenis, 6 Des 2026 permintaan
  * pemilik) → di bawah angka: Harian / Mingguan / Tempoan, saldo aktif + banyak nasabah.
  */
@@ -49,13 +61,14 @@ export function sorotSaldoLapangan(
   const aktif = piutangAktif(p);
   const t = pb.potret;
   const persenMacet = aktif.saldo > 0 ? Math.round((p.macet.saldo / aktif.saldo) * 100) : 0;
+  const dulu = t ? t.saldoBerjalan + t.saldoMacet : undefined;
   return {
     label: "Saldo Lapangan",
     ikon: "chart-pie",
     nilai: aktif.saldo,
     lencana: p.macet.saldo > 0 ? `${persenMacet < 1 ? "<1" : persenMacet}% macet` : null,
-    rumus: `Piutang yang masih di lapangan · ${aktif.jumlah} pinjaman`,
-    selisih: vsPotret(aktif.saldo, t ? t.saldoBerjalan + t.saldoMacet : undefined, pb),
+    rumus: keteranganSaldo(aktif.saldo, dulu, aktif.jumlah),
+    selisih: vsPotret(aktif.saldo, dulu, pb),
     segmen: susunSegmen([
       { label: "Berjalan", nilai: p.berjalan.saldo },
       { label: "Macet", nilai: p.macet.saldo },

@@ -28,7 +28,6 @@ describe("komposisi & selisih", () => {
       nada: "baik",
       teks: "+Rp 120.000 (12%) vs Oktober 1–27",
       persen: "12%",
-      ringkas: "+Rp 120.000 vs Oktober 1–27",
     });
     // Macet yang naik = buruk; hitungan memakai satuan.
     expect(selisih(5, 3, "akhir Oktober", { naikBaik: false, satuan: "nasabah" })).toEqual({
@@ -36,7 +35,6 @@ describe("komposisi & selisih", () => {
       nada: "buruk",
       teks: "+2 nasabah (67%) vs akhir Oktober",
       persen: "67%",
-      ringkas: "+2 nasabah vs akhir Oktober",
     });
     expect(selisih(900, 1_000, "pekan lalu")).toMatchObject({ arah: "turun", nada: "buruk" });
     expect(selisih(5, 5, "pekan lalu")).toEqual({
@@ -44,7 +42,6 @@ describe("komposisi & selisih", () => {
       nada: "netral",
       teks: "sama dengan pekan lalu",
       persen: null,
-      ringkas: "sama dengan pekan lalu",
     });
     expect(selisih(0, 0, "x")).toBeNull();
     expect(selisih(500, 0, "September")?.teks).toBe("+Rp 500 vs September");

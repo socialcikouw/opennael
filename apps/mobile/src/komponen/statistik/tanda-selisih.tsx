@@ -12,13 +12,10 @@ export function TandaSelisih({
   vm,
   sorot = false,
   kecil = false,
-  tanpaPersen = false,
 }: {
   vm: SelisihVM;
   sorot?: boolean;
   kecil?: boolean;
-  /** Persennya sudah tampil di `KapsulPersen` di samping angka → cetak `ringkas`. */
-  tanpaPersen?: boolean;
 }) {
   const warna = sorot
     ? vm.nada === "baik"
@@ -41,7 +38,7 @@ export function TandaSelisih({
         />
       )}
       <Text style={[gaya.teks, kecil ? gaya.teksKecil : null, { color: warna }]} numberOfLines={1}>
-        {tanpaPersen ? vm.ringkas : vm.teks}
+        {vm.teks}
       </Text>
     </View>
   );

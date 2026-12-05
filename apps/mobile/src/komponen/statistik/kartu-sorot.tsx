@@ -18,8 +18,9 @@ import { type BarisSorotVM, type KepingVM, type SorotVM, teksNilai } from "./tip
  *
  * `angkaSedang`: angka 24 pt (bawaan 34 pt) — untuk nilai yang bisa sampai puluhan miliar
  * (Saldo Lapangan Portofolio: "Rp 99.999.999.999" tetap muat satu baris di HP 360 pt).
- * `persenDiSamping`: persen delta jadi kapsul di kanan angka; baris delta di bawahnya tinggal
- * besaran + pembanding.
+ * `persenDiSamping`: persen delta jadi kapsul di kanan angka dan baris delta di bawahnya tak
+ * dicetak — besarannya sudah dikatakan keterangan (`rumus`: "Saldo turun Rp … dibanding bulan
+ * lalu", Saldo Lapangan).
  */
 export function KartuSorot({
   vm,
@@ -40,7 +41,7 @@ export function KartuSorot({
         sedang={angkaSedang}
         samping={kapsul ? <KapsulPersen vm={kapsul} /> : null}
       />
-      {vm.selisih ? <TandaSelisih vm={vm.selisih} sorot tanpaPersen={kapsul !== null} /> : null}
+      {vm.selisih && !persenDiSamping ? <TandaSelisih vm={vm.selisih} sorot /> : null}
       {vm.baris?.length ? <DaftarBaris baris={vm.baris} /> : null}
       {vm.segmen ? <BarKomposisi segmen={vm.segmen} sorot /> : null}
       <DeretKeping keping={vm.keping} />
