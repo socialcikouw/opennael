@@ -50,7 +50,8 @@ export function TandaSelisih({
 /**
  * KAPSUL PERSEN di samping angka besar kartu sorot (6 Des 2026, permintaan pemilik:
  * "Rp 500.000.000 [↗ 11%]"): kapsul BERISI warna arti (hijau membaik / merah memburuk) di atas
- * kartu pekat, ikon tren naik/turun + persen, tulisan gelap. Null bila tak ada persen.
+ * kartu pekat, ikon tren naik/turun + persen, tulisan gelap 11 pt (diperkecil dari 14 pt atas
+ * permintaan pemilik, 6 Des 2026). Null bila tak ada persen.
  */
 export function KapsulPersen({ vm }: { vm: SelisihVM }) {
   if (!vm.persen || vm.arah === "tetap") return null;
@@ -59,7 +60,7 @@ export function KapsulPersen({ vm }: { vm: SelisihVM }) {
     <View style={[gaya.kapsul, { backgroundColor: latar }]}>
       <Ikon
         nama={vm.arah === "naik" ? "trending-up" : "trending-down"}
-        ukuran={14}
+        ukuran={11}
         warna={WARNA.latarSorot}
       />
       <Text style={gaya.kapsulTeks} numberOfLines={1}>
@@ -76,14 +77,14 @@ const gaya = StyleSheet.create({
   kapsul: {
     flexDirection: "row",
     alignItems: "center",
-    gap: RUANG[1],
-    paddingHorizontal: RUANG[2],
-    paddingVertical: RUANG[0.5],
+    gap: RUANG[0.5],
+    paddingHorizontal: RUANG[1.5],
+    paddingVertical: 1,
     borderRadius: SUDUT.bulat,
   },
   kapsulTeks: {
-    ...HURUF.sm,
-    fontWeight: TEBAL.ekstra,
+    ...HURUF["2xs"],
+    fontWeight: TEBAL.tebal,
     color: WARNA.latarSorot,
     fontVariant: ["tabular-nums"],
   },
