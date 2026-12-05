@@ -7,6 +7,7 @@ import type {
 } from "@opennael/contracts";
 import type { JenisPinjaman } from "@opennael/domain";
 import { namaBulan } from "@opennael/format";
+import { selisih } from "../../../komponen/statistik/komposisi";
 
 /**
  * PORTOFOLIO pegangan kolektor — penjumlahan per jenis & pembanding bulan lalu. Server memberi
@@ -86,3 +87,17 @@ export function pembandingUntuk(pb: PembandingPortofolio, jenis: JenisPinjaman |
     labelArus: `${bulanLalu} 1–${Number(pb.bulanLalu.selesai.slice(8, 10))}`,
   };
 }
+
+type OpsiSelisih = { naikBaik?: boolean; satuan?: string };
+
+/** Posisi vs potret akhir bulan lalu; null bila potretnya belum ada. */
+export const vsPotret = (
+  sekarang: number,
+  dulu: number | undefined,
+  pb: Pembanding,
+  opsi?: OpsiSelisih,
+) => (dulu === undefined ? null : selisih(sekarang, dulu, pb.labelPotret, opsi));
+
+/** Arus bulan ini vs rentang sepadan bulan lalu. */
+export const vsLalu = (sekarang: number, dulu: number, pb: Pembanding, opsi?: OpsiSelisih) =>
+  selisih(sekarang, dulu, pb.labelArus, opsi);

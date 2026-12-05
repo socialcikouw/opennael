@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHariIni } from "@/fitur/lapangan";
-import { PilJenis, type SaringJenis } from "@/komponen/pil-jenis";
+import { PilGulir } from "@/komponen/pil-gulir";
 import { KartuRincian } from "@/komponen/statistik/kartu-rincian";
 import { KartuSorot } from "@/komponen/statistik/kartu-sorot";
 import { KepalaJudulBesar } from "@/komponen/statistik/kepala-judul-besar";
@@ -18,21 +18,21 @@ import { Tombol } from "@/komponen/ui/tombol";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
-import { susunPortofolio } from "./inti/kartu-portofolio";
+import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/kartu-portofolio";
 
 /**
- * PORTOFOLIO (tab ketiga Mode Rekap; rupa aplikasi lama 27 Nov, ber-delta 28 Nov 2026) — pegangan kolektor
- * saat ini, satu gulungan:
+ * PORTOFOLIO (tab pertama Mode Rekap; rupa aplikasi lama 27 Nov, ber-delta 28 Nov, per topik
+ * 6 Des 2026) — pegangan kolektor saat ini:
  *
  *   PEGANGAN · JUMAT, 27 NOV 2026
- *   Portofolio                          ← judul besar (kepala tab disembunyikan)
- *   [Semua][Harian][Mingguan][Tempoan]  ← pil jenis (tanpa permintaan baru)
- *   ███ SALDO LAPANGAN █                ← Rp … [↗ 11%] / "Saldo naik Rp … dibanding bulan
- *                                          lalu" (Semua: + baris per jenis),
- *                                          bar berjalan vs macet
- *   Per Jenis · Nasabah Aktif · Target Angsuran · Tabungan Nasabah · Diputihkan
+ *   Portofolio                           ← judul besar (kepala tab disembunyikan)
+ *   [Saldo][Tabungan][Target][Selesai]   ← pil topik (bawaan Saldo; tanpa permintaan baru)
+ *   Saldo    — ███ SALDO LAPANGAN ███ (Rp … [↗ 11%], per jenis, Berjalan · Macet) · Nasabah Aktif
+ *   Tabungan — ███ TABUNGAN NASABAH ███ · Tabungan Keluar
+ *   Target   — Target Harian · Target Mingguan · Target Tempoan
+ *   Selesai  — Penyelesaian Piutang · Diputihkan
  *
- * Isi & urutan di `inti/portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
+ * Isi & urutan di `inti/kartu-portofolio.ts` (diuji); komponen kartu bersama `komponen/statistik`.
  */
 export function LayarPortofolio() {
   const atas = useSafeAreaInsets().top;
@@ -40,8 +40,7 @@ export function LayarPortofolio() {
   const klien = useQueryClient();
   const data = useDataPortofolio();
   const hariIni = useHariIni();
-  const [saring, setSaring] = useState<SaringJenis>("semua");
-  const jenis = saring === "semua" ? null : saring;
+  const [topik, setTopik] = useState<TopikPortofolio>("saldo");
 
   const segarkan = useCallback(
     () => klien.invalidateQueries({ queryKey: kunci.lapangan }),
@@ -50,8 +49,8 @@ export function LayarPortofolio() {
   const { aktif: menarik, tarik } = useTarikSegarkan(segarkan);
 
   const vm = useMemo(
-    () => (data.data ? susunPortofolio(data.data, jenis) : null),
-    [data.data, jenis],
+    () => (data.data ? susunPortofolio(data.data, topik) : null),
+    [data.data, topik],
   );
   const tanggal = hariIni.data?.kalender.tanggal;
 
@@ -74,7 +73,7 @@ export function LayarPortofolio() {
         overline={tanggal ? `Pegangan · ${formatTanggal(tanggal, "panjang")}` : "Pegangan"}
         judul="Portofolio"
       />
-      <PilJenis nilai={saring} onPilih={setSaring} />
+      <PilGulir opsi={TOPIK_PORTOFOLIO} nilai={topik} onPilih={setTopik} />
       {vm ? (
         <Text style={g.teksMini}>
           Posisi dibanding {vm.pembanding.labelPotret}
@@ -92,13 +91,11 @@ export function LayarPortofolio() {
 
       {vm ? (
         <View style={gaya.kartu}>
-          <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul />
+          {vm.sorot ? <KartuSorot vm={vm.sorot} angkaSedang deltaKapsul /> : null}
           {vm.kartu.map((k) => (
             <KartuRincian key={k.kunci} vm={k} />
           ))}
-          <Text style={g.teksMini}>
-            Nasabah yang kini Anda pegang. Pinjaman lunas, digulung, dan batal tidak masuk saldo.
-          </Text>
+          {vm.catatan ? <Text style={g.teksMini}>{vm.catatan}</Text> : null}
         </View>
       ) : data.isError ? (
         <View style={g.tumpuk3}>
