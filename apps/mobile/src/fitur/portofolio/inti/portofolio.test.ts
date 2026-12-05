@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
 import {
   kartuAngsuran,
-  kartuNasabah,
   kartuPenyelesaian,
   kartuTabunganKeluar,
   susunPortofolio,
@@ -149,17 +148,6 @@ describe("kartu portofolio ber-delta", () => {
     ]);
   });
 
-  test("nasabah aktif: delta hitungan; macet baru & lunas bulan ini vs bulan lalu", () => {
-    const k = kartuNasabah(DATA.harian, pbHarian);
-    expect(k.selisih?.teks).toBe("+4 nasabah (10%) vs akhir Oktober");
-    const baris = Object.fromEntries(k.rincian.map((r) => [r.label, r]));
-    expect(baris["Macet baru bulan ini"]).toMatchObject({
-      nilai: 2,
-      selisih: { nada: "buruk", teks: "+1 orang (100%) vs Oktober 1–28" },
-    });
-    expect(baris["Lunas bulan ini"]?.selisih).toMatchObject({ nada: "baik" });
-  });
-
   test("target per jenis (tak dijumlah); penyelesaian bulan ini", () => {
     expect(kartuAngsuran(DATA, "harian")).toMatchObject({
       judul: "Target Harian",
@@ -213,7 +201,7 @@ describe("kartu portofolio ber-delta", () => {
     const kunci = (t: Parameters<typeof susunPortofolio>[1]) =>
       susunPortofolio(DATA, t).kartu.map((k) => k.kunci);
     expect(susunPortofolio(DATA, "saldo").sorot?.label).toBe("Saldo Lapangan");
-    expect(kunci("saldo")).toEqual(["nasabah"]);
+    expect(kunci("saldo")).toEqual([]);
     expect(susunPortofolio(DATA, "tabungan").sorot?.label).toBe("Tabungan Nasabah");
     expect(kunci("tabungan")).toEqual(["tabungan-keluar"]);
     expect(susunPortofolio(DATA, "target").sorot).toBeNull();

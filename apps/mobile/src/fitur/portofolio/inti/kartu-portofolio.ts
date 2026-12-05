@@ -17,7 +17,7 @@ import { saldoJenis, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofoli
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
  * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai**, dibuka di Saldo;
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
- *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan + Nasabah Aktif;
+ *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan;
  *   Tabungan — sorot Tabungan Nasabah + Tabungan Keluar bulan ini;
  *   Target   — Target Harian · Mingguan · Tempoan (irama beda, tak dijumlah);
  *   Selesai  — Penyelesaian Piutang bulan ini + Diputihkan (bila ada).
@@ -33,64 +33,6 @@ export const TOPIK_PORTOFOLIO: readonly { nilai: TopikPortofolio; label: string 
   { nilai: "target", label: "Target" },
   { nilai: "selesai", label: "Selesai" },
 ];
-
-export function kartuNasabah(p: PortofolioJenis, pb: Pembanding): KartuVM {
-  const t = pb.potret;
-  const aktif = p.berjalan.jumlah + p.macet.jumlah;
-  return {
-    kunci: "nasabah",
-    judul: "Nasabah Aktif",
-    ikon: "users",
-    nilai: aktif,
-    satuan: "nasabah",
-    rumus: "Berjalan + macet",
-    meta: `Lunas sepanjang masa: ${p.lunas.jumlah} pinjaman`,
-    selisih: vsPotret(aktif, t ? t.jumlahBerjalan + t.jumlahMacet : undefined, pb, {
-      satuan: "nasabah",
-    }),
-    segmen: susunSegmen([
-      { label: "Berjalan", nilai: p.berjalan.jumlah },
-      { label: "Macet", nilai: p.macet.jumlah },
-    ]),
-    grid: false,
-    rincian: [
-      {
-        ikon: "circle-check",
-        label: "Berjalan",
-        nilai: p.berjalan.jumlah,
-        satuan: "orang",
-        selisih: vsPotret(p.berjalan.jumlah, t?.jumlahBerjalan, pb, { satuan: "orang" }),
-      },
-      {
-        ikon: "triangle-alert",
-        label: "Macet",
-        nilai: p.macet.jumlah,
-        satuan: "orang",
-        ...(p.macet.jumlah > 0 ? { nada: "bahaya" as const } : {}),
-        selisih: vsPotret(p.macet.jumlah, t?.jumlahMacet, pb, { naikBaik: false, satuan: "orang" }),
-      },
-      {
-        ikon: "circle-alert",
-        label: "Macet baru bulan ini",
-        nilai: pb.ini.macetBaru,
-        satuan: "orang",
-        selisih: vsLalu(pb.ini.macetBaru, pb.lalu.macetBaru, pb, {
-          naikBaik: false,
-          satuan: "orang",
-        }),
-      },
-      {
-        ikon: "badge-check",
-        label: "Lunas bulan ini",
-        nilai: pb.ini.lunas,
-        satuan: "pinjaman",
-        selisih: vsLalu(pb.ini.lunas, pb.lalu.lunas, pb, { satuan: "pinjaman" }),
-      },
-    ],
-    kaki: null,
-    daftar: null,
-  };
-}
 
 const IRAMA: Record<JenisPinjaman, string> = {
   harian: "per hari",
@@ -244,7 +186,7 @@ export function susunPortofolio(
   const pb = pembandingUntuk(data.pembanding, null);
   const isi: { sorot: SorotVM | null; kartu: (KartuVM | null)[] } =
     topik === "saldo"
-      ? { sorot: sorotSaldoLapangan(data), kartu: [kartuNasabah(p, pb)] }
+      ? { sorot: sorotSaldoLapangan(data), kartu: [] }
       : topik === "tabungan"
         ? { sorot: sorotTabungan(data), kartu: [kartuTabunganKeluar(data)] }
         : topik === "target"

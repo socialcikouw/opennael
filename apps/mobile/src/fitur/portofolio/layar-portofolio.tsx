@@ -29,7 +29,7 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *   Portofolio                           ← judul besar (kepala tab disembunyikan)
  *   [Saldo][Tabungan][Target][Selesai]   ← pil topik (bawaan Saldo; tanpa permintaan baru)
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
- *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama) · Nasabah Aktif
+ *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
  *   Tabungan — ███ TABUNGAN NASABAH ███ · Tabungan Keluar
  *   Target   — Target Harian · Target Mingguan · Target Tempoan
  *   Selesai  — Penyelesaian Piutang · Diputihkan
@@ -76,13 +76,6 @@ export function LayarPortofolio() {
         judul="Portofolio"
       />
       <PilGulir opsi={TOPIK_PORTOFOLIO} nilai={topik} onPilih={setTopik} />
-      {vm ? (
-        <Text style={g.teksMini}>
-          Posisi dibanding {vm.pembanding.labelPotret}
-          {vm.pembanding.potret ? "" : " (belum ada potret)"}; arus bulan ini dibanding{" "}
-          {vm.pembanding.labelArus}. Hijau = membaik, merah = memburuk.
-        </Text>
-      ) : null}
 
       {data.isError && data.data ? (
         <Spanduk
