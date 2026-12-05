@@ -9,42 +9,50 @@ import {
   pembandingUntuk,
   piutangAktif,
   portofolioUntuk,
-  URUTAN_JENIS,
   vsPotret,
 } from "./portofolio";
 
 /**
  * KARTU SALDO & TABUNGAN PORTOFOLIO (6 Des 2026) — rupa kartu sorot (`SorotVM`): tab Saldo =
  * Saldo Lapangan semua jenis (kartu pekat) + Saldo Harian · Mingguan · Tempoan (kartu terang,
- * isi sama lengkapnya); tab Tabungan = Tabungan Nasabah. PURE.
+ * isi sama lengkapnya). Tab Tabungan: `tabungan-portofolio.ts`. PURE.
  */
 
 /**
- * Keterangan di bawah angka Saldo Lapangan (6 Des 2026, permintaan pemilik): "Saldo naik/turun
- * Rp … dibanding bulan lalu" — pembandingnya potret akhir bulan lalu; tanpa potret kembali ke
- * "Piutang yang masih di lapangan · N pinjaman". Berwarna: nominal naik hijau / turun merah,
- * "tetap" putih (netral) — "Saldo tetap dibanding bulan lalu".
+ * Kalimat naik/turun di bawah angka kartu (6 Des 2026, permintaan pemilik): "<Subjek> naik/turun
+ * Rp … dibanding bulan lalu" — nominal naik hijau / turun merah, "tetap" putih (netral). Tanpa
+ * pembanding = kalimat `cadangan`.
  */
-export function keteranganSaldo(
+export function keteranganNaikTurun(
+  subjek: string,
   sekarang: number,
   dulu: number | undefined,
-  jumlah: number,
+  cadangan: string,
 ): BagianTeksVM[] {
-  if (dulu === undefined) return [{ teks: `Piutang yang masih di lapangan · ${jumlah} pinjaman` }];
+  if (dulu === undefined) return [{ teks: cadangan }];
   if (sekarang === dulu) {
     return [
-      { teks: "Saldo " },
+      { teks: `${subjek} ` },
       { teks: "tetap", nada: "netral" },
       { teks: " dibanding bulan lalu" },
     ];
   }
   const naik = sekarang > dulu;
   return [
-    { teks: `Saldo ${naik ? "naik" : "turun"} ` },
+    { teks: `${subjek} ${naik ? "naik" : "turun"} ` },
     { teks: rupiah(Math.abs(sekarang - dulu)), nada: naik ? "baik" : "buruk" },
     { teks: " dibanding bulan lalu" },
   ];
 }
+
+/** Keterangan Saldo Lapangan / Saldo per jenis — pembanding potret akhir bulan lalu. */
+export const keteranganSaldo = (sekarang: number, dulu: number | undefined, jumlah: number) =>
+  keteranganNaikTurun(
+    "Saldo",
+    sekarang,
+    dulu,
+    `Piutang yang masih di lapangan · ${jumlah} pinjaman`,
+  );
 
 const IKON_JENIS: Record<JenisPinjaman, NamaIkon> = {
   harian: "calendar-days",
@@ -118,39 +126,4 @@ export function saldoJenis(data: Portofolio, j: JenisPinjaman): SorotVM {
     `Saldo ${LABEL_JENIS[j]}`,
     IKON_JENIS[j],
   );
-}
-
-/**
- * Kartu sorot Tabungan Nasabah (tab Tabungan): tabungan yang masih dipegang nasabah berjalan +
- * macet. Tanpa delta — tabungan tak dipotret harian. Baris per jenis hanya jenis yang
- * bertabungan (dan hanya bila lebih dari satu jenis — satu baris sama dengan angka besarnya).
- */
-export function sorotTabungan(data: Portofolio): SorotVM {
-  const p = portofolioUntuk(data, null);
-  const total = p.berjalan.tabungan + p.macet.tabungan;
-  const baris = URUTAN_JENIS.flatMap((j) => {
-    const nilai = data[j].berjalan.tabungan + data[j].macet.tabungan;
-    if (nilai === 0) return [];
-    return [
-      { label: LABEL_JENIS[j], nilai, keterangan: `${piutangAktif(data[j]).jumlah} nasabah` },
-    ];
-  });
-  return {
-    label: "Tabungan Nasabah",
-    ikon: "piggy-bank",
-    nilai: total,
-    lencana: null,
-    rumus: "Masih dipegang nasabah berjalan + macet · tanpa pembanding bulan lalu",
-    selisih: null,
-    segmen: susunSegmen([
-      { label: "Berjalan", nilai: p.berjalan.tabungan },
-      { label: "Macet", nilai: p.macet.tabungan },
-    ]),
-    keping: [
-      { label: "Berjalan", titik: 0, nilai: p.berjalan.tabungan },
-      { label: "Macet", titik: 1, nilai: p.macet.tabungan },
-    ],
-    kepingBawah: null,
-    baris: baris.length > 1 ? baris : null,
-  };
 }

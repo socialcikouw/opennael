@@ -128,7 +128,7 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
       expect(tempoan.penagihan.storting).toBe(0);
       expect(tempoan.akad.jumlahAkad).toBe(0);
     });
-  });
+  }, 60_000);
 
   test("ringkasan, per kolektor, performa (contoh N), posisi modal", async () => {
     await dalamTransaksi(async (tx) => {

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { geserTanggal } from "@opennael/domain";
 import { sql } from "drizzle-orm";
 import { dalamTransaksi, siapkanKantor, URL_DB } from "../../../uji/bantu";
+import { siapkanLapangan } from "../../../uji/lapangan";
 
 /**
  * Pembanding Portofolio (`GET /lapangan/portofolio` → `pembanding`, 28 Nov 2026): potret
@@ -84,6 +85,67 @@ describe.skipIf(!URL_DB)("pembanding portofolio", () => {
         lunas: 2,
         pokokLunas: 2_000_000,
         macetBaru: 0,
+      });
+    });
+  }, 60_000);
+
+  test("arus tabungan: masuk, pembuka, ditarik, koreksi per rentang, pegangan sendiri", async () => {
+    await dalamTransaksi(async (tx) => {
+      const { kirim, bos, andi, k, kantorId, akadBaru, absen } = await siapkanLapangan(tx);
+      const andiId = andi.pengguna.id;
+      const bosId = bos.pengguna.id;
+      const baris = async <T>(q: ReturnType<typeof sql>) => (await tx.execute(q)) as unknown as T[];
+      const [h] = await baris<{ t: string }>(sql`select kantor_hari_ini(${kantorId})::text as t`);
+      const hari = h?.t as string;
+      const awalIni = `${hari.slice(0, 7)}-01`;
+      const awalLalu = `${geserTanggal(awalIni, -1).slice(0, 7)}-01`;
+
+      // Akad baru hari ini: potongan tabungan harian 5% = 50 rb masuk.
+      expect((await absen()).status).toBe(201);
+      const akad = await akadBaru("ani");
+      expect(akad.status).toBe(201);
+      const [ani] = await baris<{ id: string; w: string }>(sql`
+        select id, wilayah_id as w from nasabah where kantor_id = ${kantorId} and nama = 'ani'`);
+
+      // Salinan bertabungan pembuka 200 rb, disalin awal bulan lalu (sudah lunas).
+      const [budi] = await baris<{ id: string }>(sql`
+        insert into nasabah (kantor_id, kolektor_id, nama, wilayah_id)
+        values (${kantorId}, ${andiId}, 'budi', ${ani?.w}) returning id`);
+      await tx.execute(sql`
+        insert into pinjaman (kantor_id, pencair_id, dibuat_oleh, nasabah_id, pinjaman_ke, jenis, tenor,
+          asal, tanggal_akad, tanggal_disalin, pokok, potongan_admin, tabungan_masuk, pencairan,
+          total_kembali, angsuran, saldo_awal, drop_baru, saldo, status, tanggal_selesai)
+        values (${kantorId}, ${andiId}, ${bosId}, ${budi?.id}, 1, 'harian', 25, 'migrasi', ${awalLalu},
+          ${awalLalu}, 1000000, 0, 200000, 0, 1250000, 50000, 1250000, 0, 0, 'lunas', ${awalLalu})`);
+
+      // Bos menyerahkan 10 rb tabungan ani hari ini; koreksi −5 rb bulan lalu.
+      await tx.execute(sql`
+        insert into buku_kas (kantor_id, tanggal_buka, dibuka_oleh)
+        values (${kantorId}, ${awalLalu}, ${bosId}) on conflict do nothing`);
+      await tx.execute(sql`
+        insert into penarikan_tabungan (kantor_id, nasabah_id, tanggal, nominal, dari_akun,
+          saldo_sebelum, alasan_penarikan, dibuat_oleh)
+        values (${kantorId}, ${ani?.id}, ${hari}, 10000, 'tunai', 50000, 'diambil sebagian', ${bosId})`);
+      await tx.execute(sql`
+        insert into koreksi_tabungan (kantor_id, nasabah_id, tanggal, saldo_sebelum, selisih,
+          alasan_koreksi, dibuat_oleh)
+        values (${kantorId}, ${budi?.id}, ${awalLalu}, 200000, -5000, 'salah salin', ${bosId})`);
+
+      const p = await kirim("/lapangan/portofolio", undefined, k);
+      expect(p.status).toBe(200);
+      expect(p.isi.pembanding.tabungan.ini).toEqual({
+        masuk: 50_000,
+        pembuka: 0,
+        keluar: 0,
+        ditarik: 10_000,
+        koreksi: 0,
+      });
+      expect(p.isi.pembanding.tabungan.lalu).toEqual({
+        masuk: 0,
+        pembuka: 200_000,
+        keluar: 0,
+        ditarik: 0,
+        koreksi: -5_000,
       });
     });
   }, 60_000);

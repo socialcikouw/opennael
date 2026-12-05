@@ -5,6 +5,7 @@ import type { SelisihVM } from "@/komponen/statistik/komposisi";
 import type { BagianTeksVM, KepingVM, SorotVM } from "@/komponen/statistik/tipe";
 import { Ikon } from "@/komponen/ui/ikon";
 import { AKSEN, HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
+import { KapsulTerang } from "./kapsul-terang";
 
 const WARNA_TITIK = [WARNA.komposisi1, WARNA.komposisi2, WARNA.komposisi3];
 
@@ -122,31 +123,6 @@ function KepingTerang({ k }: { k: KepingVM }) {
   );
 }
 
-/** Kapsul persen di permukaan terang: hijau / merah muda bertulisan tua, tetap abu. */
-function KapsulTerang({ s, kecil = false }: { s: SelisihVM; kecil?: boolean }) {
-  if (!s.persen) return null;
-  const [latar, teks] =
-    s.nada === "baik"
-      ? [WARNA.suksesMuda, WARNA.suksesTua]
-      : s.nada === "buruk"
-        ? [WARNA.bahayaMuda, WARNA.bahayaTua]
-        : [WARNA.isiNetralTegas, WARNA.teksKedua];
-  return (
-    <View style={[gaya.kapsul, kecil ? gaya.kapsulKecil : null, { backgroundColor: latar }]}>
-      <Ikon
-        nama={
-          s.arah === "naik" ? "trending-up" : s.arah === "turun" ? "trending-down" : "move-right"
-        }
-        ukuran={kecil ? 10 : 11}
-        warna={teks}
-      />
-      <Text style={[gaya.kapsulTeks, kecil ? gaya.kapsulTeksKecil : null, { color: teks }]}>
-        {s.persen}
-      </Text>
-    </View>
-  );
-}
-
 const gaya = StyleSheet.create({
   kartu: {
     gap: RUANG[3],
@@ -206,15 +182,4 @@ const gaya = StyleSheet.create({
   },
   kepingKet: { ...HURUF["2xs"], color: WARNA.redup },
   kepingBesaran: { ...HURUF["2xs"], fontWeight: TEBAL.semi, fontVariant: ["tabular-nums"] },
-  kapsul: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: RUANG[0.5],
-    paddingHorizontal: RUANG[1.5],
-    paddingVertical: 1,
-    borderRadius: SUDUT.bulat,
-  },
-  kapsulKecil: { paddingHorizontal: RUANG[1], gap: 2 },
-  kapsulTeks: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, fontVariant: ["tabular-nums"] },
-  kapsulTeksKecil: { ...HURUF["3xs"] },
 });

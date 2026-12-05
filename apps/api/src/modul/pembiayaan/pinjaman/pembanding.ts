@@ -4,6 +4,7 @@ import { and, between, eq, gte, isNull, lte, max, ne, sql } from "drizzle-orm";
 import type { Db } from "../../../platform/db/klien";
 import { nasabah, pinjaman, posisiHarian, transaksi } from "../../../platform/db/skema";
 import type { Aktor } from "../../../platform/http/aktor";
+import { arusTabungan } from "./arus-tabungan";
 
 const URUTAN: readonly JenisPinjaman[] = ["harian", "mingguan", "tempoan"];
 
@@ -18,9 +19,9 @@ function akhirBulan(bulan: string): string {
 }
 
 /**
- * Pembanding Portofolio pegangan kolektor ini — lihat `pembandingPortofolioSchema`. Tiga kueri:
- * potret akhir bulan lalu, arus pinjaman (lunas / macet baru / pokok berkurang) dua rentang
- * sekaligus, dan tabungan keluar dua rentang sekaligus.
+ * Pembanding Portofolio pegangan kolektor ini — lihat `pembandingPortofolioSchema`: potret akhir
+ * bulan lalu, arus pinjaman (lunas / macet baru / pokok berkurang) dua rentang sekaligus, tabungan
+ * keluar dua rentang sekaligus, dan arus tabungan lainnya (`arus-tabungan.ts`).
  */
 export async function pembandingPortofolio(
   db: Db,
@@ -119,7 +120,7 @@ export async function pembandingPortofolio(
       ),
     )
     .groupBy(pinjaman.jenis);
-  const arusTabungan = await db
+  const tabunganKeluar = await db
     .select({
       jenis: pinjaman.jenis,
       ini: jumlahBila(dalam(transaksi.tanggal, ini), transaksi.tabunganKeluar),
@@ -141,7 +142,7 @@ export async function pembandingPortofolio(
   const susun = (sisi: "Ini" | "Lalu") => {
     const arus = (j: JenisPinjaman): ArusJenis => {
       const p = arusPinjaman.find((x) => x.jenis === j);
-      const tb = arusTabungan.find((x) => x.jenis === j);
+      const tb = tabunganKeluar.find((x) => x.jenis === j);
       return {
         lunas: p?.[`lunas${sisi}`] ?? 0,
         pokokLunas: p?.[`pokokLunas${sisi}`] ?? 0,
@@ -153,10 +154,16 @@ export async function pembandingPortofolio(
     return Object.fromEntries(URUTAN.map((j) => [j, arus(j)])) as Record<JenisPinjaman, ArusJenis>;
   };
 
+  const tabungan = await arusTabungan(db, aktor, ini, lalu);
+  const keluar = (sisi: "ini" | "lalu") => tabunganKeluar.reduce((n, b) => n + b[sisi], 0);
   return {
     tanggalPotret,
     potret,
     bulanIni: { ...ini, arus: susun("Ini") },
     bulanLalu: { ...lalu, arus: susun("Lalu") },
+    tabungan: {
+      ini: { ...tabungan.ini, keluar: keluar("ini") },
+      lalu: { ...tabungan.lalu, keluar: keluar("lalu") },
+    },
   };
 }

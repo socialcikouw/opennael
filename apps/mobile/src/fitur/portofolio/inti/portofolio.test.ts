@@ -1,13 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { ArusJenis, Portofolio, PotretJenis } from "@opennael/contracts";
-import {
-  kartuAngsuran,
-  kartuPenyelesaian,
-  kartuTabunganKeluar,
-  susunPortofolio,
-} from "./kartu-portofolio";
+import { kartuAngsuran, kartuPenyelesaian, susunPortofolio } from "./kartu-portofolio";
 import { pembandingUntuk, piutangAktif, portofolioUntuk } from "./portofolio";
-import { keteranganSaldo, saldoJenis, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
+import { keteranganSaldo, saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
+import { arusTabunganVM, bersihTabungan, sorotTabungan } from "./tabungan-portofolio";
 
 const nol = { jumlah: 0, saldo: 0, angsuran: 0, tabungan: 0 };
 const potretNol: PotretJenis = {
@@ -76,6 +72,10 @@ const DATA: Portofolio = {
         mingguan: arusNol,
         tempoan: arusNol,
       },
+    },
+    tabungan: {
+      ini: { masuk: 500_000, pembuka: 0, keluar: 300_000, ditarik: 100_000, koreksi: 0 },
+      lalu: { masuk: 400_000, pembuka: 0, keluar: 300_000, ditarik: 0, koreksi: -20_000 },
     },
     bulanLalu: {
       mulai: "2026-10-01",
@@ -186,15 +186,27 @@ describe("kartu portofolio ber-delta", () => {
     expect(susunPortofolio(DATA, "target").saldoJenis).toEqual([]);
   });
 
-  test("tabungan: sorot tanpa delta, baris hanya jenis bertabungan; keluar bulan ini ber-delta", () => {
+  test("tabungan: delta hitung mundur dari arus bulan ini; arus & bersih vs bulan lalu", () => {
+    expect(bersihTabungan(DATA.pembanding.tabungan.ini)).toBe(100_000);
     const t = sorotTabungan(DATA);
-    expect(t).toMatchObject({ nilai: 3_100_000, selisih: null });
-    // Hanya harian yang bertabungan → satu baris = angka besar → tak dicetak.
-    expect(t.baris).toBeNull();
-    const k = kartuTabunganKeluar(DATA);
-    expect(k.nilai).toBe(300_000);
-    expect(k.selisih?.arah).toBe("tetap");
-    expect(k.rincian.map((r) => r.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
+    // 3.100.000 sekarang, bersih bulan ini +100.000 → akhir Oktober 3.000.000.
+    expect(t).toMatchObject({ nilai: 3_100_000, baris: null });
+    expect(t.selisih).toMatchObject({ arah: "naik", persen: "3%", besaran: "+Rp 100.000" });
+    expect(t.rumus).toBe("Tabungan naik Rp 100.000 dibanding bulan lalu");
+    expect(t.keping.map((k) => k.keterangan)).toEqual(["52 nasabah", "4 nasabah"]);
+
+    const a = arusTabunganVM(DATA);
+    expect(a.pembanding).toBe("dibanding Oktober 1–28");
+    // Pembuka tak pernah ada → tak tampil; koreksi ada bulan lalu → tampil.
+    expect(a.baris.map((b) => [b.kunci, b.nilai])).toEqual([
+      ["masuk", 500_000],
+      ["keluar", -300_000],
+      ["ditarik", -100_000],
+      ["koreksi", 0],
+    ]);
+    expect(a.baris[0]?.selisih).toMatchObject({ nada: "baik", persen: "25%" });
+    expect(a.baris[2]?.selisih).toMatchObject({ arah: "naik", nada: "buruk", persen: null });
+    expect(a.bersih).toMatchObject({ nilai: 100_000, selisih: { arah: "naik", persen: "25%" } });
   });
 
   test("susunan per topik; tanpa potret = tanpa delta posisi", () => {
@@ -203,7 +215,9 @@ describe("kartu portofolio ber-delta", () => {
     expect(susunPortofolio(DATA, "saldo").sorot?.label).toBe("Saldo Lapangan");
     expect(kunci("saldo")).toEqual([]);
     expect(susunPortofolio(DATA, "tabungan").sorot?.label).toBe("Tabungan Nasabah");
-    expect(kunci("tabungan")).toEqual(["tabungan-keluar"]);
+    expect(kunci("tabungan")).toEqual([]);
+    expect(susunPortofolio(DATA, "tabungan").arusTabungan?.baris[0]?.kunci).toBe("masuk");
+    expect(susunPortofolio(DATA, "saldo").arusTabungan).toBeNull();
     expect(susunPortofolio(DATA, "target").sorot).toBeNull();
     expect(kunci("target")).toEqual(["angsuran-harian", "angsuran-mingguan", "angsuran-tempoan"]);
     expect(kunci("selesai")).toEqual(["penyelesaian", "diputihkan"]);

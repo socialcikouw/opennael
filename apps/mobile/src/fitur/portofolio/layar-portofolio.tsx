@@ -19,6 +19,7 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPortofolio } from "./data";
 import { susunPortofolio, TOPIK_PORTOFOLIO, type TopikPortofolio } from "./inti/kartu-portofolio";
+import { KartuArusTabungan } from "./komponen/kartu-arus-tabungan";
 import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
 
 /**
@@ -30,7 +31,7 @@ import { KartuSaldoJenis } from "./komponen/kartu-saldo-jenis";
  *   [Saldo][Tabungan][Target][Selesai]   ← pil topik (bawaan Saldo; tanpa permintaan baru)
  *   Saldo    — ███ SALDO LAPANGAN ███ (semua: Rp … [↗ 11%], Berjalan · Macet) ·
  *              PER JENIS: Saldo Harian · Mingguan · Tempoan (kartu terang, isi sama)
- *   Tabungan — ███ TABUNGAN NASABAH ███ · Tabungan Keluar
+ *   Tabungan — ███ TABUNGAN NASABAH ███ (Rp … [↗ %], Berjalan · Macet) · Arus Bulan Ini
  *   Target   — Target Harian · Target Mingguan · Target Tempoan
  *   Selesai  — Penyelesaian Piutang · Diputihkan
  *
@@ -95,6 +96,7 @@ export function LayarPortofolio() {
               ))}
             </View>
           ) : null}
+          {vm.arusTabungan ? <KartuArusTabungan vm={vm.arusTabungan} /> : null}
           {vm.kartu.map((k) => (
             <KartuRincian key={k.kunci} vm={k} />
           ))}

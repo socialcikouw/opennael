@@ -142,6 +142,20 @@ export const arusJenisSchema = z.object({
 const perJenis = <T extends z.ZodType>(s: T) => z.object({ harian: s, mingguan: s, tempoan: s });
 
 /**
+ * Arus tabungan nasabah pegangan kolektor dalam satu rentang (aturan-usaha H1; 6 Des 2026, tab
+ * Tabungan Portofolio): masuk (potongan akad baru/gulung), pembuka (pinjaman salinan), keluar
+ * (pelunasan), ditarik (bos, kas kantor), koreksi (bertanda). Semua jenis dijumlah — tabungan
+ * milik nasabah, bukan pinjaman.
+ */
+export const arusTabunganSchema = z.object({
+  masuk: z.number(),
+  pembuka: z.number(),
+  keluar: z.number(),
+  ditarik: z.number(),
+  koreksi: z.number(),
+});
+
+/**
  * Pembanding Portofolio (28 Nov 2026, delta bulan ini vs bulan lalu): POSISI dibanding potret
  * akhir bulan lalu (potret terakhir bulan itu; null bila belum ada), ARUS bulan ini (1 s/d hari
  * ini) dibanding rentang sepadan bulan lalu (1 s/d tanggal yang sama, dipangkas ke akhir bulan).
@@ -151,7 +165,10 @@ export const pembandingPortofolioSchema = z.object({
   potret: perJenis(potretJenisSchema).nullable(),
   bulanIni: z.object({ mulai: z.string(), selesai: z.string(), arus: perJenis(arusJenisSchema) }),
   bulanLalu: z.object({ mulai: z.string(), selesai: z.string(), arus: perJenis(arusJenisSchema) }),
+  /** Arus tabungan bulan ini & rentang sepadan bulan lalu (6 Des 2026). */
+  tabungan: z.object({ ini: arusTabunganSchema, lalu: arusTabunganSchema }),
 });
+export type ArusTabungan = z.infer<typeof arusTabunganSchema>;
 export type PembandingPortofolio = z.infer<typeof pembandingPortofolioSchema>;
 export type PotretJenis = z.infer<typeof potretJenisSchema>;
 export type ArusJenis = z.infer<typeof arusJenisSchema>;

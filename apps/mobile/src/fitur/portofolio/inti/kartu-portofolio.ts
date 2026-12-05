@@ -11,14 +11,15 @@ import {
   vsLalu,
   vsPotret,
 } from "./portofolio";
-import { saldoJenis, sorotSaldoLapangan, sorotTabungan } from "./sorot-portofolio";
+import { saldoJenis, sorotSaldoLapangan } from "./sorot-portofolio";
+import { type ArusTabunganVM, arusTabunganVM, sorotTabungan } from "./tabungan-portofolio";
 
 /**
  * KARTU PORTOFOLIO per TOPIK (6 Des 2026, keputusan pemilik — menggantikan pil jenis Semua ·
  * Harian · Mingguan · Tempoan): tab **Saldo · Tabungan · Target · Selesai**, dibuka di Saldo;
  * tiap tab memuat semua jenis dengan pecahannya sendiri.
  *   Saldo    — sorot Saldo Lapangan (semua) + Saldo Harian · Mingguan · Tempoan;
- *   Tabungan — sorot Tabungan Nasabah + Tabungan Keluar bulan ini;
+ *   Tabungan — sorot Tabungan Nasabah (delta hitung mundur) + Arus Bulan Ini (masuk, keluar, …);
  *   Target   — Target Harian · Mingguan · Tempoan (irama beda, tak dijumlah);
  *   Selesai  — Penyelesaian Piutang bulan ini + Diputihkan (bila ada).
  * Delta: POSISI vs potret akhir bulan lalu, ARUS bulan ini vs rentang sepadan bulan lalu; warna =
@@ -82,34 +83,6 @@ export function kartuAngsuran(data: Portofolio, j: JenisPinjaman): KartuVM {
   };
 }
 
-/** Tabungan yang keluar BULAN INI (lunas & gulung), per jenis, vs rentang sepadan bulan lalu. */
-export function kartuTabunganKeluar(data: Portofolio): KartuVM {
-  const pb = pembandingUntuk(data.pembanding, null);
-  return {
-    kunci: "tabungan-keluar",
-    judul: "Tabungan Keluar",
-    ikon: "banknote-arrow-up",
-    nilai: pb.ini.tabunganKeluar,
-    rumus: "Tabungan yang dikembalikan ke nasabah bulan ini",
-    meta: null,
-    selisih: vsLalu(pb.ini.tabunganKeluar, pb.lalu.tabunganKeluar, pb),
-    segmen: null,
-    grid: false,
-    rincian: URUTAN_JENIS.map((j) => {
-      const pj = pembandingUntuk(data.pembanding, j);
-      return {
-        ikon:
-          j === "harian" ? "calendar-days" : j === "mingguan" ? "calendar-range" : "calendar-clock",
-        label: LABEL_JENIS[j],
-        nilai: pj.ini.tabunganKeluar,
-        selisih: vsLalu(pj.ini.tabunganKeluar, pj.lalu.tabunganKeluar, pj),
-      };
-    }),
-    kaki: null,
-    daftar: null,
-  };
-}
-
 /** Penyelesaian piutang BULAN INI (pokok terlunasi murni, tabungan keluar, pokok berkurang). */
 export function kartuPenyelesaian(p: PortofolioJenis, pb: Pembanding): KartuVM {
   return {
@@ -162,15 +135,16 @@ export function kartuDiputihkan(p: PortofolioJenis): KartuVM | null {
 
 const CATATAN: Record<TopikPortofolio, string | null> = {
   saldo: "Nasabah yang kini Anda pegang. Pinjaman lunas, digulung, dan batal tidak masuk saldo.",
-  tabungan: null,
+  tabungan:
+    "Tabungan tidak dipotret harian: posisi akhir bulan lalu dihitung mundur dari arus bulan ini.",
   target:
     "Target tiap jenis tidak dijumlah karena iramanya beda: per hari, per minggu, sekali bayar.",
   selesai: null,
 };
 
 /**
- * Isi satu tab: kartu sorot (Saldo, Tabungan), saldo per jenis (Saldo), kartu-kartu di bawahnya,
- * dan catatan kaki.
+ * Isi satu tab: kartu sorot (Saldo, Tabungan), saldo per jenis (Saldo), arus tabungan
+ * (Tabungan), kartu-kartu di bawahnya, dan catatan kaki.
  */
 export function susunPortofolio(
   data: Portofolio,
@@ -178,6 +152,7 @@ export function susunPortofolio(
 ): {
   sorot: SorotVM | null;
   saldoJenis: SorotVM[];
+  arusTabungan: ArusTabunganVM | null;
   kartu: KartuVM[];
   pembanding: Pembanding;
   catatan: string | null;
@@ -188,13 +163,14 @@ export function susunPortofolio(
     topik === "saldo"
       ? { sorot: sorotSaldoLapangan(data), kartu: [] }
       : topik === "tabungan"
-        ? { sorot: sorotTabungan(data), kartu: [kartuTabunganKeluar(data)] }
+        ? { sorot: sorotTabungan(data), kartu: [] }
         : topik === "target"
           ? { sorot: null, kartu: URUTAN_JENIS.map((j) => kartuAngsuran(data, j)) }
           : { sorot: null, kartu: [kartuPenyelesaian(p, pb), kartuDiputihkan(p)] };
   return {
     sorot: isi.sorot,
     saldoJenis: topik === "saldo" ? URUTAN_JENIS.map((j) => saldoJenis(data, j)) : [],
+    arusTabungan: topik === "tabungan" ? arusTabunganVM(data) : null,
     kartu: isi.kartu.filter((k): k is KartuVM => k !== null),
     pembanding: pb,
     catatan: CATATAN[topik],
