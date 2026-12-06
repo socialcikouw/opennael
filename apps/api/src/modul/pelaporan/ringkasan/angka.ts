@@ -160,6 +160,9 @@ export async function angkaPerJenis(
       jenis: pinjaman.jenis,
       jumlahSetoran: banyak(),
       storting: jumlah(transaksi.storting),
+      setoranMurni: jumlah(transaksi.setoranMurni),
+      setoranPelunasan: jumlah(transaksi.setoranPelunasan),
+      tabunganKeluar: jumlah(transaksi.tabunganKeluar),
     })
     .from(transaksi)
     .innerJoin(pinjaman, eq(pinjaman.id, transaksi.pinjamanId))
@@ -173,7 +176,13 @@ export async function angkaPerJenis(
     )
     .groupBy(pinjaman.jenis);
   const akad = await k.db
-    .select({ jenis: pinjaman.jenis, jumlahAkad: banyak(), droping: jumlah(pinjaman.droping) })
+    .select({
+      jenis: pinjaman.jenis,
+      jumlahAkad: banyak(),
+      droping: jumlah(pinjaman.droping),
+      dropBaru: jumlah(pinjaman.dropBaru),
+      dropGulung: jumlah(pinjaman.dropGulung),
+    })
     .from(pinjaman)
     .where(
       and(
@@ -192,8 +201,13 @@ export async function angkaPerJenis(
       jenis,
       jumlahSetoran: s?.jumlahSetoran ?? 0,
       storting: s?.storting ?? 0,
+      setoranMurni: s?.setoranMurni ?? 0,
+      setoranPelunasan: s?.setoranPelunasan ?? 0,
+      tabunganKeluar: s?.tabunganKeluar ?? 0,
       jumlahAkad: a?.jumlahAkad ?? 0,
       droping: a?.droping ?? 0,
+      dropBaru: a?.dropBaru ?? 0,
+      dropGulung: a?.dropGulung ?? 0,
     };
   });
 }

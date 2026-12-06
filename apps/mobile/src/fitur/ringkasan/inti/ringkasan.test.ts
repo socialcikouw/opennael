@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Ringkasan } from "@opennael/contracts";
 import { daftarBulanRingkasan } from "./bulan-ringkasan";
 import { kartuDroping, sorotStorting } from "./kartu-ringkasan";
+import { susunRincian } from "./rincian-ringkasan";
 
 describe("pil bulan Ringkasan", () => {
   test("tanpa data bulan lalu: hanya Bulan Ini, tanpa pembanding", () => {
@@ -72,15 +73,42 @@ const angka = (storting: number, droping: number): Ringkasan =>
       lebihSetor: 0,
     },
     perJenis: [
-      { jenis: "harian", jumlahSetoran: 100, storting: storting * 0.75, jumlahAkad: 7, droping },
+      {
+        jenis: "harian",
+        jumlahSetoran: 100,
+        storting: storting * 0.75,
+        setoranMurni: storting * 0.75 - 50_000,
+        setoranPelunasan: 100_000,
+        tabunganKeluar: 50_000,
+        jumlahAkad: 7,
+        droping,
+        dropBaru: droping,
+        dropGulung: 0,
+      },
       {
         jenis: "mingguan",
         jumlahSetoran: 25,
         storting: storting * 0.25,
+        setoranMurni: storting * 0.25,
+        setoranPelunasan: 0,
+        tabunganKeluar: 0,
         jumlahAkad: 2,
         droping: 0,
+        dropBaru: 0,
+        dropGulung: 0,
       },
-      { jenis: "tempoan", jumlahSetoran: 0, storting: 0, jumlahAkad: 0, droping: 0 },
+      {
+        jenis: "tempoan",
+        jumlahSetoran: 0,
+        storting: 0,
+        setoranMurni: 0,
+        setoranPelunasan: 0,
+        tabunganKeluar: 0,
+        jumlahAkad: 0,
+        droping: 0,
+        dropBaru: 0,
+        dropGulung: 0,
+      },
     ],
   }) as Ringkasan;
 
@@ -112,5 +140,23 @@ describe("kartu Ringkasan per bulan", () => {
     expect(d.keping.map((k) => k.label)).toEqual(["Drop Baru", "Drop Gulung"]);
     const tanpa = kartuDroping(angka(0, 0), null);
     expect(tanpa).toMatchObject({ rumus: "9 akad", selisih: null, segmen: null });
+  });
+});
+
+describe("rincian Ringkasan per bulan", () => {
+  test("per jenis: Storting · Murni · Pelunasan · Tabungan Keluar, lalu Droping per jenis", () => {
+    const r = susunRincian(angka(12_000_000, 9_000_000));
+    expect(r.map((k) => k.judul)).toEqual(["Harian", "Mingguan", "Tempoan", "Droping"]);
+    expect(r[0]?.baris).toEqual([
+      { label: "Storting Harian", nilai: 9_000_000, utama: true },
+      { label: "Murni Harian", nilai: 8_950_000 },
+      { label: "Pelunasan Harian", nilai: 100_000 },
+      { label: "Tabungan Keluar Harian", nilai: 50_000, kurang: true },
+    ]);
+    expect(r[3]?.baris.map((b) => [b.label, b.nilai])).toEqual([
+      ["Droping Harian", 9_000_000],
+      ["Droping Mingguan", 0],
+      ["Droping Tempoan", 0],
+    ]);
   });
 });

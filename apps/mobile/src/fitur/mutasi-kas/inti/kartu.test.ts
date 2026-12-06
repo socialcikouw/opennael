@@ -2,6 +2,15 @@ import { describe, expect, test } from "bun:test";
 import type { Ringkasan } from "@opennael/contracts";
 import { type BahanKartu, kartuSetoran, kartuStorting, susunKartu } from "./kartu";
 
+/** Penyusun per jenis (murni, pelunasan, tabungan keluar, drop baru/gulung) — tak dipakai kartu ini. */
+const penyusunNol = {
+  setoranMurni: 0,
+  setoranPelunasan: 0,
+  tabunganKeluar: 0,
+  dropBaru: 0,
+  dropGulung: 0,
+};
+
 function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
   return {
     mulai: "2026-11-01",
@@ -39,6 +48,7 @@ function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
         jenis: "harian",
         jumlahSetoran: 35,
         storting: 3_000_000,
+        ...penyusunNol,
         jumlahAkad: 2,
         droping: 2_000_000,
       },
@@ -46,10 +56,18 @@ function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
         jenis: "mingguan",
         jumlahSetoran: 5,
         storting: 1_000_000,
+        ...penyusunNol,
         jumlahAkad: 1,
         droping: 1_000_000,
       },
-      { jenis: "tempoan", jumlahSetoran: 0, storting: 0, jumlahAkad: 0, droping: 0 },
+      {
+        jenis: "tempoan",
+        jumlahSetoran: 0,
+        storting: 0,
+        ...penyusunNol,
+        jumlahAkad: 0,
+        droping: 0,
+      },
     ],
     ...ubah,
   };

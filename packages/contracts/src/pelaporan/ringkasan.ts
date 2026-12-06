@@ -70,13 +70,21 @@ export const angkaRingkasanSchema = z.object({
   }),
 });
 
-/** Storting & droping satu jenis pinjaman — komposisi per jenis (tak ikut saringan jenis). */
+/**
+ * Storting & droping satu jenis pinjaman — komposisi per jenis (tak ikut saringan jenis).
+ * Penyusun storting & droping (6 Des 2026, rincian Ringkasan HP per bulan).
+ */
 export const angkaPerJenisSchema = z.object({
   jenis: jenisPinjamanSchema,
   jumlahSetoran: z.number(),
   storting: z.number(),
+  setoranMurni: z.number(),
+  setoranPelunasan: z.number(),
+  tabunganKeluar: z.number(),
   jumlahAkad: z.number(),
   droping: z.number(),
+  dropBaru: z.number(),
+  dropGulung: z.number(),
 });
 
 export const ringkasanSchema = angkaRingkasanSchema.extend({

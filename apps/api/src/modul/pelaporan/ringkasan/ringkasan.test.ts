@@ -102,16 +102,41 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
       const semua = (await kirim("/ringkasan", { token: t })).isi;
       expect(semua.penagihan).toMatchObject({ jumlahSetoran: 2, storting: 200_000, transfer: 0 });
       expect(semua.akad).toMatchObject({ jumlahAkad: 2, droping: 2_000_000 });
+      const nolSetor = { setoranPelunasan: 0, tabunganKeluar: 0 };
       expect(semua.perJenis).toEqual([
-        { jenis: "harian", jumlahSetoran: 1, storting: 50_000, jumlahAkad: 1, droping: 1_000_000 },
+        {
+          jenis: "harian",
+          jumlahSetoran: 1,
+          storting: 50_000,
+          setoranMurni: 50_000,
+          ...nolSetor,
+          jumlahAkad: 1,
+          droping: 1_000_000,
+          dropBaru: 1_000_000,
+          dropGulung: 0,
+        },
         {
           jenis: "mingguan",
           jumlahSetoran: 1,
           storting: 150_000,
+          setoranMurni: 150_000,
+          ...nolSetor,
           jumlahAkad: 1,
           droping: 1_000_000,
+          dropBaru: 1_000_000,
+          dropGulung: 0,
         },
-        { jenis: "tempoan", jumlahSetoran: 0, storting: 0, jumlahAkad: 0, droping: 0 },
+        {
+          jenis: "tempoan",
+          jumlahSetoran: 0,
+          storting: 0,
+          setoranMurni: 0,
+          ...nolSetor,
+          jumlahAkad: 0,
+          droping: 0,
+          dropBaru: 0,
+          dropGulung: 0,
+        },
       ]);
 
       const mingguan = (await kirim("/ringkasan?jenis=mingguan", { token: t })).isi;

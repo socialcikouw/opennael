@@ -15,6 +15,8 @@ import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 import { useBulanRingkasan, useRingkasanBulan } from "./data";
 import { daftarBulanRingkasan } from "./inti/bulan-ringkasan";
 import { kartuDroping, sorotStorting } from "./inti/kartu-ringkasan";
+import { susunRincian } from "./inti/rincian-ringkasan";
+import { KartuRincianBulan } from "./komponen/kartu-rincian-bulan";
 
 /**
  * RINGKASAN (Mode Rekap › Menu, layar bertumpuk; rekap PER BULAN sejak 6 Des 2026 — pil Hari
@@ -25,6 +27,7 @@ import { kartuDroping, sorotStorting } from "./inti/kartu-ringkasan";
  *   ███ STORTING ███  Rp … [↗ %] · kalimat naik/turun · N setoran · bar per jenis ·
  *                     Murni · Pelunasan
  *   ┌ Droping ┐       Rp … [↗ %] · kalimat · N akad · bar per jenis · Drop Baru · Drop Gulung
+ *   RINCIAN           per jenis: Storting · Murni · Pelunasan · Tabungan Keluar; Droping per jenis
  *
  * Isi di `inti/` (diuji); layar hanya merangkai.
  */
@@ -75,6 +78,8 @@ export function LayarRingkasan() {
       <View style={[gaya.kartu, angka.isPlaceholderData ? gaya.redup : null]}>
         <KartuSorot vm={sorotStorting(angka.data, pembanding)} angkaKecil deltaKapsul />
         <KartuSorotTerang vm={kartuDroping(angka.data, pembanding)} angkaKecil />
+        <Text style={[g.judulBagian, gaya.judulBagian]}>RINCIAN</Text>
+        <KartuRincianBulan kelompok={susunRincian(angka.data)} />
         <Text style={g.teksMini}>
           Angka dari catatan yang berlaku; transaksi yang dibatalkan tidak dihitung.
         </Text>
@@ -119,6 +124,7 @@ const gaya = StyleSheet.create({
   isi: { gap: RUANG[4], paddingHorizontal: RUANG[5], paddingTop: RUANG[2] },
   periode: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, letterSpacing: 0.8, color: WARNA.redup },
   kartu: { gap: RUANG[3] },
+  judulBagian: { marginTop: RUANG[2] },
   /** Bulan baru sedang dimuat: angka lama tetap di tempat, diredupkan. */
   redup: { opacity: 0.45 },
 });
