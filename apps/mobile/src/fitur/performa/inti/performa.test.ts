@@ -46,6 +46,7 @@ describe("susunPerforma", () => {
     expect(r.titik[0]).toEqual({
       tanggal: "2026-11-02",
       setoranMurni: 0,
+      patokan: null,
       persentase: null,
       hariIni: false,
     });

@@ -22,12 +22,12 @@ import { useSesi } from "@/lib/sesi";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPerforma } from "./data";
+import { susunKalenderPerforma } from "./inti/kalender-performa";
 import { bandingKinerja } from "./inti/performa";
 import { HeroPerforma } from "./komponen/hero-performa";
+import { KalenderPerforma } from "./komponen/kalender-performa";
 import { KartuGrafik } from "./komponen/kartu-grafik";
 import { KartuHariIni } from "./komponen/kartu-hari-ini";
-import { KartuRasio } from "./komponen/kartu-rasio";
-import { RiwayatPerforma } from "./komponen/riwayat-performa";
 
 /**
  * PERFORMA (tab kedua Mode Rekap; rupa aplikasi lama, 27 Nov 2026) — satu gulungan:
@@ -38,9 +38,10 @@ import { RiwayatPerforma } from "./komponen/riwayat-performa";
  *   [Semua][Harian][Mingguan][Tempoan]       ← pil jenis
  *   kartu utama: cincin rata-rata % + tingkat + rata-rata tagihan murni per hari tagih +
  *                [↗ 4 poin] "Kinerja naik 4 poin dibanding bulan lalu (87%)"
- *   (Bulan Ini) Hari Ini · Rasio Bayar / Jatuh Tempo tempoan
+ *   (Bulan Ini) Hari Ini — % hari ini + dicatat/bayar/libur/sisa + setoran (gabungan, 6 Des 2026);
+ *               tempoan: + Jatuh Tempo
  *   grafik per hari tagih (warna tingkat) + sorotan + legenda
- *   riwayat harian
+ *   kalender kinerja sebulan (warna tingkat, ketuk = rincian hari itu; 6 Des 2026)
  *
  * Aturan-usaha N (N1 harian, N3 mingguan & tempoan, N4 semua); tingkat lima warna dari
  * aplikasi lama (`komponen/statistik/tingkat.ts`). Laporan sore di Ringkasan (pil Hari Ini).
@@ -81,8 +82,6 @@ export function LayarPerforma() {
   const namaJenis = jenis ? LABEL_JENIS[jenis] : "Semua Jenis";
   const p = d.performa;
   const r = d.rasio;
-  const dicatat = r ? r.bayar + r.libur : 0;
-  const wajib = r ? dicatat + r.sisa : 0;
   const masukKerja = d.hariIni.data?.hari?.absensi === "masuk_kerja";
 
   let isi: React.ReactNode;
@@ -128,22 +127,13 @@ export function LayarPerforma() {
           <>
             <KartuHariIni
               p={p}
-              dicatat={masukKerja && r ? (wajib > 0 ? `${dicatat} / ${wajib}` : "—") : null}
-              setoran={masukKerja && r ? r.setoran : null}
+              rasio={masukKerja && jenis !== "tempoan" ? r : null}
+              // Laporan sore dibuka dari layar Mutasi Kas.
+              onLaporan={() => router.push("/kolektor/mutasi-kas")}
             />
-            {jenis === "tempoan" ? (
-              d.jatuhTempo ? (
-                <KartuJatuhTempo r={d.jatuhTempo} aksen={AKSEN} />
-              ) : null
-            ) : (
-              <KartuRasio
-                r={r}
-                gagal={d.tagihan.isError && !d.tagihan.data}
-                aksen={AKSEN}
-                // Laporan sore dibuka dari Ringkasan (Menu › Ringkasan).
-                onLaporan={() => router.push("/kolektor/mutasi-kas")}
-              />
-            )}
+            {jenis === "tempoan" && d.jatuhTempo ? (
+              <KartuJatuhTempo r={d.jatuhTempo} aksen={AKSEN} />
+            ) : null}
           </>
         ) : null}
 
@@ -155,12 +145,9 @@ export function LayarPerforma() {
               : `Tidak ada hari tagih di ${bulan.pil}.`
           }
         />
-        <RiwayatPerforma
-          titik={p.titik}
-          kosong={
-            bulan.bulanIni ? "Belum ada riwayat bulan ini." : `Tidak ada riwayat di ${bulan.pil}.`
-          }
-        />
+        {tanggal ? (
+          <KalenderPerforma pekan={susunKalenderPerforma(bulan.kunci, tanggal, p.titik)} />
+        ) : null}
       </View>
     );
   }

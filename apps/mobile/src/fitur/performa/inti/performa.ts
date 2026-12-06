@@ -19,6 +19,8 @@ export interface BarisPerforma {
 export interface TitikPerforma {
   tanggal: string;
   setoranMurni: number;
+  /** Patokan hari itu (null = belum ada potret kemarin) — rincian kalender kinerja. */
+  patokan: number | null;
   persentase: number | null;
   /** Hari ini belum selesai — digambar beda dari hari-hari yang sudah lewat. */
   hariIni: boolean;
@@ -68,6 +70,7 @@ export function susunPerforma(
     .map((b) => ({
       tanggal: b.tanggal,
       setoranMurni: b.setoranMurni,
+      patokan: b.patokan,
       persentase: b.persentase,
       hariIni: b.tanggal === hariIni,
     }))

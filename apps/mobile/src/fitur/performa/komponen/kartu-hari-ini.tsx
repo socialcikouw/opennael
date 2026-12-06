@@ -1,25 +1,40 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import type { RasioHariIni } from "@/fitur/lapangan";
 import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
+import { Ikon } from "@/komponen/ui/ikon";
+import { Tekan } from "@/komponen/ui/tekan";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import type { RingkasPerforma } from "../inti/performa";
 
 /**
- * PERFORMA HARI INI (hanya Bulan Ini) — persen tagihan murni hari ini berwarna tingkatnya
- * (belum selesai, jadi tak ikut rata-rata), dasar hitungannya, lalu Dicatat · Setoran.
+ * KARTU HARI INI (Bulan Ini; 6 Des 2026 — gabungan kartu Hari Ini & Rasio Bayar):
+ *
+ *   HARI INI                                        [Istimewa]
+ *   92%   Tagihan murni Rp 1.000.000 dari patokan Rp 1.100.000
+ *         belum selesai, tak ikut rata-rata
+ *   ▬▬▬▬▬▬▬▬▬▬▬░░░░░  dicatat 12 dari 30 nasabah
+ *   ● Bayar 10   ● Libur 2   ● Sisa 18          Setoran Rp …
+ *   [✓ Tagihan wajib selesai · buka mutasi kas]  (bila sisa 0)
+ *
+ * `rasio` null (tempoan: diganti kartu Jatuh Tempo) = tanpa bagian nasabah.
  */
 export function KartuHariIni(props: {
   p: RingkasPerforma | null;
-  /** "12 / 30" atau null bila belum absen / tak ada data. */
-  dicatat: string | null;
-  setoran: number | null;
+  /** Rasio nasabah hari ini; null = tak ditampilkan (tempoan / belum absen). */
+  rasio: RasioHariIni | null;
+  onLaporan: () => void;
 }) {
   const h = props.p?.hariIni ?? null;
   const persen = h?.persentase ?? null;
   const t = tingkatDari(persen);
   const w = WARNA_TINGKAT[t.kunci];
+  const r = props.rasio;
+  const total = r ? r.bayar + r.libur + r.sisa : 0;
+  const dicatat = r ? r.bayar + r.libur : 0;
+  const beres = !!r && total > 0 && r.sisa === 0;
   return (
     <View style={gaya.kartu}>
       <View style={gaya.kepala}>
@@ -32,11 +47,37 @@ export function KartuHariIni(props: {
         </Text>
         <Text style={gaya.penjelas}>{penjelas(props.p)}</Text>
       </View>
-      {props.dicatat !== null || props.setoran !== null ? (
-        <View style={gaya.deret}>
-          <Keping label="Dicatat" nilai={props.dicatat ?? "—"} />
-          <Keping label="Setoran" nilai={props.setoran === null ? "—" : rupiah(props.setoran)} />
-        </View>
+
+      {r && total > 0 ? (
+        <>
+          <View style={gaya.relBaris}>
+            <View style={gaya.rel}>
+              <View
+                style={[
+                  gaya.isiRel,
+                  { width: `${(dicatat / total) * 100}%`, backgroundColor: w.isi },
+                ]}
+              />
+            </View>
+            <Text style={gaya.ket}>
+              dicatat {dicatat} dari {total} nasabah
+            </Text>
+          </View>
+          <View style={gaya.rincian}>
+            <Butir warna={WARNA.sukses} label="Bayar" nilai={r.bayar} />
+            <Butir warna={WARNA.waspada} label="Libur" nilai={r.libur} />
+            <Butir warna={WARNA.garisTegas} label="Sisa" nilai={r.sisa} />
+            <Text style={gaya.setoran} numberOfLines={1} adjustsFontSizeToFit>
+              Setoran {rupiah(r.setoran)}
+            </Text>
+          </View>
+          {beres ? (
+            <Tekan onPress={props.onLaporan} style={gaya.selesai} accessibilityRole="button">
+              <Ikon nama="circle-check" ukuran={13} warna={WARNA.sukses} />
+              <Text style={gaya.selesaiTeks}>Tagihan wajib selesai · buka mutasi kas</Text>
+            </Tekan>
+          ) : null}
+        </>
       ) : null}
     </View>
   );
@@ -52,12 +93,12 @@ function penjelas(p: RingkasPerforma | null): string {
   return `Tagihan murni ${rupiah(h.setoranMurni)} dari patokan ${rupiah(h.patokan)} — belum selesai, tak ikut rata-rata.`;
 }
 
-function Keping({ label, nilai }: { label: string; nilai: string }) {
+function Butir(props: { warna: string; label: string; nilai: number }) {
   return (
-    <View style={gaya.keping}>
-      <Text style={gaya.kepingLabel}>{label}</Text>
-      <Text style={gaya.kepingNilai} numberOfLines={1} adjustsFontSizeToFit>
-        {nilai}
+    <View style={gaya.butir} accessible accessibilityLabel={`${props.label} ${props.nilai}`}>
+      <View style={[gaya.titik, { backgroundColor: props.warna }]} />
+      <Text style={gaya.butirTeks}>
+        {props.label} <Text style={gaya.butirNilai}>{props.nilai}</Text>
       </Text>
     </View>
   );
@@ -72,25 +113,49 @@ const gaya = StyleSheet.create({
     borderColor: WARNA.garis,
     backgroundColor: WARNA.permukaan,
   },
-  kepala: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  judul: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, letterSpacing: 0.8, color: WARNA.redup },
-  utama: { flexDirection: "row", alignItems: "center", gap: RUANG[4] },
-  persen: { ...HURUF["3xl"], fontWeight: TEBAL.ekstra, fontVariant: ["tabular-nums"] },
-  penjelas: { ...HURUF.xs, flex: 1, color: WARNA.teksKedua },
-  deret: { flexDirection: "row", gap: RUANG[2] },
-  keping: {
+  kepala: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
+  judul: {
+    ...HURUF["2xs"],
     flex: 1,
-    minWidth: 0,
-    paddingHorizontal: RUANG[3],
-    paddingVertical: RUANG[2.5],
-    borderRadius: SUDUT.sedang,
-    backgroundColor: WARNA.isiNetral,
+    fontWeight: TEBAL.tebal,
+    letterSpacing: 0.8,
+    color: WARNA.redup,
   },
-  kepingLabel: { ...HURUF["2xs"], fontWeight: TEBAL.semi, color: WARNA.teksKedua },
-  kepingNilai: {
-    ...HURUF.base,
+  utama: { flexDirection: "row", alignItems: "center", gap: RUANG[3] },
+  persen: {
+    fontSize: 30,
+    lineHeight: 36,
     fontWeight: TEBAL.ekstra,
+    letterSpacing: -0.8,
+    fontVariant: ["tabular-nums"],
+  },
+  penjelas: { ...HURUF.xs, flex: 1, color: WARNA.teksKedua },
+  relBaris: { gap: RUANG[1] },
+  rel: { height: 8, borderRadius: 4, overflow: "hidden", backgroundColor: WARNA.isiNetral },
+  isiRel: { height: "100%", borderRadius: 4 },
+  ket: { ...HURUF["2xs"], color: WARNA.redup },
+  rincian: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: RUANG[3] },
+  butir: { flexDirection: "row", alignItems: "center", gap: RUANG[1] },
+  titik: { width: 8, height: 8, borderRadius: 4 },
+  butirTeks: { ...HURUF.xs, color: WARNA.teksKedua },
+  butirNilai: { fontWeight: TEBAL.tebal, color: WARNA.teks },
+  setoran: {
+    ...HURUF.xs,
+    flex: 1,
+    textAlign: "right",
+    fontWeight: TEBAL.semi,
     color: WARNA.teks,
     fontVariant: ["tabular-nums"],
   },
+  selesai: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: RUANG[1.5],
+    alignSelf: "flex-start",
+    paddingHorizontal: RUANG[2.5],
+    paddingVertical: RUANG[1],
+    borderRadius: SUDUT.bulat,
+    backgroundColor: WARNA.suksesLembut,
+  },
+  selesaiTeks: { ...HURUF.xs, fontWeight: TEBAL.semi, color: WARNA.sukses },
 });
