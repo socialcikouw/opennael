@@ -1,9 +1,10 @@
-import { tanggal as formatTanggal } from "@opennael/format";
+import { tanggal as formatTanggal, jam } from "@opennael/format";
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGerbangMutasi } from "@/fitur/lapangan";
+import { rasioHariIni, useGerbangMutasi } from "@/fitur/lapangan";
+import { beralihMode, ruteJenis } from "@/fitur/mode";
 import { usePengingat } from "@/fitur/notifikasi";
 import { KartuRincianKelompok } from "@/komponen/statistik/kartu-rincian-kelompok";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
@@ -11,10 +12,13 @@ import { g } from "@/komponen/ui/gaya-bersama";
 import { PesanGalat } from "@/komponen/ui/isian";
 import { Spanduk } from "@/komponen/ui/spanduk";
 import { Tombol } from "@/komponen/ui/tombol";
+import { useZonaKantor } from "@/lib/kantor";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 import { useBiayaHariIni, useRingkasanPeriode } from "./data";
+import { kemajuanDari, langkahAlurSore } from "./inti/alur-sore";
 import { susunRincianHariIni } from "./inti/rincian-hari-ini";
+import { PenandaAlur } from "./komponen/penanda-alur";
 import { SorotMutasiKas } from "./komponen/sorot-mutasi-kas";
 
 /**
@@ -22,7 +26,9 @@ import { SorotMutasiKas } from "./komponen/sorot-mutasi-kas";
  * rekap per bulan) — kerja sore kolektor HARI INI:
  *
  *   MINGGU, 6 DES 2026
- *   ███ MUTASI KAS ███   gembok C6 & penahannya → arus kas I1 → Buka Laporan → serah terima
+ *   ✓ Absen ─ ✓ Menagih 30/30 ─ ◉ Laporan ─ ○ Kas Diterima      (penanda alur sore)
+ *   ███ MUTASI KAS ███   gembok C6 + bilah kemajuan tagih & penahannya → arus kas I1 → Buka
+ *                        Laporan → serah terima (kapsul TEKOR / LEBIH SETOR / PAS)
  *   RINCIAN HARI INI: satu kartu berkelompok — Storting · Droping (ketuk → daftar per nasabah) ·
  *   Potongan Akad · Operasional (biaya satu per satu)
  *
@@ -65,6 +71,25 @@ export function LayarMutasiKas() {
     [angka.data, biaya.data],
   );
 
+  const zona = useZonaKantor();
+  const pinjaman = tagihan.data;
+  const kemajuan = useMemo(
+    () => (pinjaman && tanggal ? kemajuanDari(rasioHariIni(pinjaman, tanggal)) : null),
+    [pinjaman, tanggal],
+  );
+  const langkah = langkahAlurSore({
+    gerbang,
+    hari: kas.data,
+    kemajuan,
+    jam: (iso) => jam(iso, zona),
+  });
+  // Ke Mode Kerja, langsung ke tab jenis nasabah pertama yang belum ditagih.
+  const keTagih = () => {
+    const j = belum[0]?.jenis;
+    if (j) beralihMode("kerja", ruteJenis(j));
+    else beralihMode("kerja");
+  };
+
   const penahan = (pengingat ?? []).filter(
     (p) => p.jenis === "absen" || p.jenis === "gerbang" || p.jenis === "belum",
   );
@@ -83,7 +108,15 @@ export function LayarMutasiKas() {
   } else {
     isi = (
       <View style={gaya.kartu}>
-        <SorotMutasiKas gerbang={gerbang} belum={belum.length} hari={kas.data} penahan={penahan} />
+        {langkah ? <PenandaAlur langkah={langkah} /> : null}
+        <SorotMutasiKas
+          gerbang={gerbang}
+          belum={belum.length}
+          hari={kas.data}
+          penahan={penahan}
+          kemajuan={kemajuan}
+          onTagih={keTagih}
+        />
         <Text style={[g.judulBagian, gaya.judulBagian]}>RINCIAN HARI INI</Text>
         <KartuRincianKelompok
           kelompok={rincian}
