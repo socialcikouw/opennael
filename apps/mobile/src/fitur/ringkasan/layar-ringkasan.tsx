@@ -14,7 +14,7 @@ import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 import { useBulanRingkasan, useRingkasanBulan } from "./data";
 import { daftarBulanRingkasan } from "./inti/bulan-ringkasan";
-import { kartuDroping, sorotStorting } from "./inti/kartu-ringkasan";
+import { kartuDroping, kartuPokokLunas, sorotStorting } from "./inti/kartu-ringkasan";
 import { susunRincian } from "./inti/rincian-ringkasan";
 import { KartuRincianBulan } from "./komponen/kartu-rincian-bulan";
 
@@ -27,7 +27,9 @@ import { KartuRincianBulan } from "./komponen/kartu-rincian-bulan";
  *   ███ STORTING ███  Rp … [↗ %] · kalimat naik/turun · N setoran · bar per jenis ·
  *                     Murni · Pelunasan
  *   ┌ Droping ┐       Rp … [↗ %] · kalimat · N akad · bar per jenis · Drop Baru · Drop Gulung
- *   RINCIAN           per jenis: Storting · Murni · Pelunasan · Tabungan Keluar; Droping per jenis
+ *   ┌ Pokok Lunas ┐   Rp … [↗ %] · kalimat · N pinjaman lunas · bar per jenis · banyak · rata-rata
+ *   RINCIAN           per jenis: Storting · Murni · Pelunasan · Tabungan Keluar; Droping · Drop Baru ·
+ *                     Drop Gulung per jenis; Pokok Lunas per jenis
  *
  * Isi di `inti/` (diuji); layar hanya merangkai.
  */
@@ -78,6 +80,7 @@ export function LayarRingkasan() {
       <View style={[gaya.kartu, angka.isPlaceholderData ? gaya.redup : null]}>
         <KartuSorot vm={sorotStorting(angka.data, pembanding)} angkaKecil deltaKapsul />
         <KartuSorotTerang vm={kartuDroping(angka.data, pembanding)} angkaKecil />
+        <KartuSorotTerang vm={kartuPokokLunas(angka.data, pembanding)} angkaKecil />
         <Text style={[g.judulBagian, gaya.judulBagian]}>RINCIAN</Text>
         <KartuRincianBulan kelompok={susunRincian(angka.data)} />
         <Text style={g.teksMini}>

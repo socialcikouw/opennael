@@ -32,7 +32,7 @@ function keterangan(
  * droping** sebulan, rupa Portofolio — angka + kapsul % vs pembanding, kalimat naik/turun,
  * bar per jenis, dua keping ber-delta. PURE.
  *
- *   Storting (kartu pekat): Murni · Pelunasan · Tabungan Keluar — keping berbaris ke bawah.
+ *   Storting (kartu pekat): Murni · Pelunasan — keping berbaris ke bawah.
  *   Droping  (kartu terang): Drop Baru · Drop Gulung.
  */
 export function sorotStorting(r: Ringkasan, pb: PembandingBulan): SorotVM {
@@ -73,13 +73,6 @@ export function sorotStorting(r: Ringkasan, pb: PembandingBulan): SorotVM {
         nilai: p.setoranPelunasan,
         keterangan: "sisa saldo digulung",
         selisih: bandingkan(pb, p.setoranPelunasan, (x) => x.penagihan.setoranPelunasan),
-      },
-      // Storting = murni + pelunasan − tabungan keluar.
-      {
-        label: "Tabungan Keluar",
-        nilai: p.tabunganKeluar,
-        keterangan: "langsung mengurangi storting",
-        selisih: bandingkan(pb, p.tabunganKeluar, (x) => x.penagihan.tabunganKeluar),
       },
     ],
     kepingBawah: null,
@@ -122,5 +115,60 @@ export function kartuDroping(r: Ringkasan, pb: PembandingBulan): SorotVM {
     kepingBawah: null,
     baris: null,
     teksKosong: "Belum ada droping bulan ini",
+  };
+}
+
+/**
+ * Kartu POKOK LUNAS (kartu terang, 6 Des 2026): jumlah pokok pinjaman yang lunas bulan ini
+ * (menurut setoran pelunasannya; digulung tidak) + kapsul % & kalimat, "N pinjaman lunas",
+ * bar per jenis, keping Pinjaman Lunas (banyak) dan Tabungan Keluar (tabungan yang dikembalikan
+ * saat pelunasan — langsung mengurangi storting).
+ */
+export function kartuPokokLunas(r: Ringkasan, pb: PembandingBulan): SorotVM {
+  const l = r.lunas;
+  const ket = keterangan(
+    "Pokok lunas",
+    l.pokok,
+    pb,
+    (x) => x.lunas.pokok,
+    `${l.jumlah} pinjaman lunas`,
+  );
+  return {
+    label: "Pokok Lunas",
+    ikon: "badge-check",
+    nilai: l.pokok,
+    lencana: null,
+    rumus: ket.map((b) => b.teks).join(""),
+    rumusBagian: ket,
+    selisih: bandingkan(pb, l.pokok, (x) => x.lunas.pokok),
+    segmen:
+      l.pokok > 0
+        ? susunSegmen(
+            URUTAN.map((j) => ({
+              label: LABEL_JENIS[j],
+              nilai: r.perJenis.find((x) => x.jenis === j)?.pokokLunas ?? 0,
+            })),
+          )
+        : null,
+    keping: [
+      {
+        label: "Pinjaman Lunas",
+        nilai: l.jumlah,
+        satuan: "pinjaman",
+        selisih: pb
+          ? selisih(l.jumlah, pb.data.lunas.jumlah, pb.label, { satuan: "pinjaman" })
+          : null,
+      },
+      // Storting = murni + pelunasan − tabungan keluar.
+      {
+        label: "Tabungan Keluar",
+        nilai: r.penagihan.tabunganKeluar,
+        keterangan: "langsung mengurangi storting",
+        selisih: bandingkan(pb, r.penagihan.tabunganKeluar, (x) => x.penagihan.tabunganKeluar),
+      },
+    ],
+    kepingBawah: null,
+    baris: null,
+    teksKosong: "Belum ada yang lunas bulan ini",
   };
 }

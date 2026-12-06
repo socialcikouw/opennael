@@ -114,6 +114,8 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
           droping: 1_000_000,
           dropBaru: 1_000_000,
           dropGulung: 0,
+          jumlahLunas: 0,
+          pokokLunas: 0,
         },
         {
           jenis: "mingguan",
@@ -125,6 +127,8 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
           droping: 1_000_000,
           dropBaru: 1_000_000,
           dropGulung: 0,
+          jumlahLunas: 0,
+          pokokLunas: 0,
         },
         {
           jenis: "tempoan",
@@ -136,6 +140,8 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
           droping: 0,
           dropBaru: 0,
           dropGulung: 0,
+          jumlahLunas: 0,
+          pokokLunas: 0,
         },
       ]);
 
@@ -155,6 +161,42 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
 
       // Bulan yang punya storting/droping (pil bulan HP): hanya bulan ini.
       expect((await kirim("/ringkasan/bulan", { token: t })).isi).toEqual([hari.slice(0, 7)]);
+    });
+  }, 60_000);
+
+  test("pokok lunas: menurut setoran pelunasan (tanggal & pencatat), per jenis, ikut saringan jenis", async () => {
+    await dalamTransaksi(async (tx) => {
+      const { kirim, bos, kolektor: andi, kantorId } = await siapkanKantor(tx);
+      const andiId = andi.pengguna.id;
+      const d = pembuat(tx, kantorId, bos.pengguna.id);
+      const [h] = await d.baris<{ t: string }>(sql`select kantor_hari_ini(${kantorId})::text as t`);
+      const hari = h?.t as string;
+      // Uli lunas hari ini (pokok 2 jt); Vina masih berjalan (setoran biasa tak dihitung).
+      const pUli = await d.pinjaman(andiId, await d.nasabah(andiId, "uli"), {
+        pokok: 2_000_000,
+        status: "lunas",
+        tanggalSelesai: hari,
+      });
+      await d.setor(andiId, pUli, hari, {
+        murni: 450_000,
+        pelunasan: 50_000,
+        tabunganKeluar: 50_000,
+        jenis: "pelunasan",
+      });
+      const pVina = await d.pinjaman(andiId, await d.nasabah(andiId, "vina"));
+      await d.setor(andiId, pVina, hari, { murni: 50_000 });
+
+      const t = andi.tokenAkses;
+      const semua = (await kirim("/ringkasan", { token: t })).isi;
+      expect(semua.lunas).toEqual({ jumlah: 1, pokok: 2_000_000 });
+      expect(semua.perJenis[0]).toMatchObject({
+        jenis: "harian",
+        jumlahLunas: 1,
+        pokokLunas: 2_000_000,
+      });
+      expect(semua.perJenis[1]).toMatchObject({ jumlahLunas: 0, pokokLunas: 0 });
+      const mingguan = (await kirim("/ringkasan?jenis=mingguan", { token: t })).isi;
+      expect(mingguan.lunas).toEqual({ jumlah: 0, pokok: 0 });
     });
   }, 60_000);
 

@@ -9,6 +9,8 @@ const penyusunNol = {
   tabunganKeluar: 0,
   dropBaru: 0,
   dropGulung: 0,
+  jumlahLunas: 0,
+  pokokLunas: 0,
 };
 
 function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
@@ -33,6 +35,7 @@ function ringkasan(ubah: Partial<Ringkasan> = {}): Ringkasan {
       tabunganMasuk: 100_000,
       pencairan: 2_750_000,
     },
+    lunas: { jumlah: 0, pokok: 0 },
     kasLapangan: {
       hariKerja: 20,
       kasLapangan: 20_000_000,

@@ -22,7 +22,8 @@ const URUTAN = ["harian", "mingguan", "tempoan"] as const;
  *
  *   Harian:   Storting Harian · Murni Harian · Pelunasan Harian · Tabungan Keluar Harian
  *   Mingguan: … · Tempoan: …
- *   Droping:  Droping Harian · Droping Mingguan · Droping Tempoan
+ *   Droping:  per jenis Droping · Drop Baru · Drop Gulung (tempoan tanpa Drop Gulung)
+ *   Pokok Lunas: Pokok Lunas Harian · Mingguan · Tempoan
  *
  * Dari `perJenis` `GET /ringkasan` (storting = murni + pelunasan − tabungan keluar). PURE.
  */
@@ -45,9 +46,24 @@ export function susunRincian(r: Ringkasan): KelompokRincian[] {
     ...storting,
     {
       judul: "Droping",
+      // Tempoan tak pernah digulung, jadi tanpa baris Drop Gulung.
+      baris: URUTAN.flatMap((j) => {
+        const p = per(j);
+        const nama = LABEL_JENIS[j];
+        const baris: BarisRincian[] = [
+          { label: `Droping ${nama}`, nilai: p?.droping ?? 0, utama: true },
+          { label: `Drop Baru ${nama}`, nilai: p?.dropBaru ?? 0 },
+        ];
+        if (j !== "tempoan")
+          baris.push({ label: `Drop Gulung ${nama}`, nilai: p?.dropGulung ?? 0 });
+        return baris;
+      }),
+    },
+    {
+      judul: "Pokok Lunas",
       baris: URUTAN.map((j) => ({
-        label: `Droping ${LABEL_JENIS[j]}`,
-        nilai: per(j)?.droping ?? 0,
+        label: `Pokok Lunas ${LABEL_JENIS[j]}`,
+        nilai: per(j)?.pokokLunas ?? 0,
         utama: true,
       })),
     },

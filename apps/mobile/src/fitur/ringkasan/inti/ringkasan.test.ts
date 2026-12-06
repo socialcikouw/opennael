@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Ringkasan } from "@opennael/contracts";
 import { daftarBulanRingkasan } from "./bulan-ringkasan";
-import { kartuDroping, sorotStorting } from "./kartu-ringkasan";
+import { kartuDroping, kartuPokokLunas, sorotStorting } from "./kartu-ringkasan";
 import { susunRincian } from "./rincian-ringkasan";
 
 describe("pil bulan Ringkasan", () => {
@@ -62,6 +62,7 @@ const angka = (storting: number, droping: number): Ringkasan =>
       tabunganMasuk: 0,
       pencairan: 0,
     },
+    lunas: { jumlah: 4, pokok: 6_000_000 },
     kasLapangan: {
       hariKerja: 5,
       kasLapangan: 0,
@@ -82,8 +83,10 @@ const angka = (storting: number, droping: number): Ringkasan =>
         tabunganKeluar: 50_000,
         jumlahAkad: 7,
         droping,
-        dropBaru: droping,
-        dropGulung: 0,
+        dropBaru: droping - 1_000_000,
+        dropGulung: 1_000_000,
+        jumlahLunas: 3,
+        pokokLunas: 5_000_000,
       },
       {
         jenis: "mingguan",
@@ -96,6 +99,8 @@ const angka = (storting: number, droping: number): Ringkasan =>
         droping: 0,
         dropBaru: 0,
         dropGulung: 0,
+        jumlahLunas: 0,
+        pokokLunas: 0,
       },
       {
         jenis: "tempoan",
@@ -108,6 +113,8 @@ const angka = (storting: number, droping: number): Ringkasan =>
         droping: 0,
         dropBaru: 0,
         dropGulung: 0,
+        jumlahLunas: 0,
+        pokokLunas: 0,
       },
     ],
   }) as Ringkasan;
@@ -125,7 +132,6 @@ describe("kartu Ringkasan per bulan", () => {
     expect(s.keping.map((k) => [k.label, k.nilai, k.keterangan])).toEqual([
       ["Murni", 11_500_000, "tagihan riil"],
       ["Pelunasan", 1_100_000, "sisa saldo digulung"],
-      ["Tabungan Keluar", 100_000, "langsung mengurangi storting"],
     ]);
     expect(s.kepingBawah).toBeNull();
   });
@@ -146,17 +152,57 @@ describe("kartu Ringkasan per bulan", () => {
 describe("rincian Ringkasan per bulan", () => {
   test("per jenis: Storting · Murni · Pelunasan · Tabungan Keluar, lalu Droping per jenis", () => {
     const r = susunRincian(angka(12_000_000, 9_000_000));
-    expect(r.map((k) => k.judul)).toEqual(["Harian", "Mingguan", "Tempoan", "Droping"]);
+    expect(r.map((k) => k.judul)).toEqual([
+      "Harian",
+      "Mingguan",
+      "Tempoan",
+      "Droping",
+      "Pokok Lunas",
+    ]);
     expect(r[0]?.baris).toEqual([
       { label: "Storting Harian", nilai: 9_000_000, utama: true },
       { label: "Murni Harian", nilai: 8_950_000 },
       { label: "Pelunasan Harian", nilai: 100_000 },
       { label: "Tabungan Keluar Harian", nilai: 50_000, kurang: true },
     ]);
+    // Droping lengkap per jenis; tempoan tanpa Drop Gulung.
     expect(r[3]?.baris.map((b) => [b.label, b.nilai])).toEqual([
       ["Droping Harian", 9_000_000],
+      ["Drop Baru Harian", 8_000_000],
+      ["Drop Gulung Harian", 1_000_000],
       ["Droping Mingguan", 0],
+      ["Drop Baru Mingguan", 0],
+      ["Drop Gulung Mingguan", 0],
       ["Droping Tempoan", 0],
+      ["Drop Baru Tempoan", 0],
     ]);
+    expect(r[4]?.baris.map((b) => [b.label, b.nilai])).toEqual([
+      ["Pokok Lunas Harian", 5_000_000],
+      ["Pokok Lunas Mingguan", 0],
+      ["Pokok Lunas Tempoan", 0],
+    ]);
+  });
+});
+
+describe("kartu Pokok Lunas", () => {
+  test("pokok lunas bulan ini vs pembanding, banyak pinjaman & tabungan keluar", () => {
+    const sekarang = angka(12_000_000, 9_000_000);
+    const lalu = { ...angka(10_000_000, 9_500_000), lunas: { jumlah: 2, pokok: 4_000_000 } };
+    const k = kartuPokokLunas(sekarang, { data: lalu, label: "November 1–6" });
+    expect(k).toMatchObject({ label: "Pokok Lunas", nilai: 6_000_000 });
+    expect(k.rumus).toBe(
+      "Pokok lunas naik Rp 2.000.000 dibanding bulan lalu" + "\n" + "4 pinjaman lunas",
+    );
+    expect(k.selisih).toMatchObject({ persen: "50%", nada: "baik" });
+    expect(k.keping.map((x) => [x.label, x.nilai])).toEqual([
+      ["Pinjaman Lunas", 4],
+      ["Tabungan Keluar", 100_000],
+    ]);
+    expect(k.keping[0]?.selisih).toMatchObject({ besaran: "+2 pinjaman" });
+    expect(kartuPokokLunas({ ...sekarang, lunas: { jumlah: 0, pokok: 0 } }, null)).toMatchObject({
+      nilai: 0,
+      selisih: null,
+      teksKosong: "Belum ada yang lunas bulan ini",
+    });
   });
 });

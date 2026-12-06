@@ -57,6 +57,11 @@ export const angkaRingkasanSchema = z.object({
     tabunganMasuk: z.number(),
     pencairan: z.number(),
   }),
+  /**
+   * Pinjaman yang kini lunas & Σ pokoknya, menurut tanggal & pencatat setoran pelunasannya
+   * (digulung tidak). Kartu Pokok Lunas Ringkasan HP (6 Des 2026); ikut saringan jenis.
+   */
+  lunas: z.object({ jumlah: z.number(), pokok: z.number() }),
   /** Hari kolektor & setoran sore. */
   kasLapangan: z.object({
     hariKerja: z.number(),
@@ -85,6 +90,8 @@ export const angkaPerJenisSchema = z.object({
   droping: z.number(),
   dropBaru: z.number(),
   dropGulung: z.number(),
+  jumlahLunas: z.number(),
+  pokokLunas: z.number(),
 });
 
 export const ringkasanSchema = angkaRingkasanSchema.extend({

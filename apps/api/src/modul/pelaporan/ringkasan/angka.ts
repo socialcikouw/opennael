@@ -73,6 +73,23 @@ export async function angka(
     between(hariKolektor.tanggal, mulai, selesai),
     kolektorId ? eq(hariKolektor.kolektorId, kolektorId) : undefined,
   );
+  // Pokok lunas (6 Des 2026, kartu Pokok Lunas Ringkasan HP): pinjaman yang kini lunas, menurut
+  // tanggal & pencatat setoran pelunasannya (yang digulung tidak — tanpa setoran pelunasan).
+  const [lunas] = await db
+    .select({ jumlah: banyak(), pokok: jumlah(pinjaman.pokok) })
+    .from(transaksi)
+    .innerJoin(pinjaman, eq(pinjaman.id, transaksi.pinjamanId))
+    .where(
+      and(
+        eq(transaksi.kantorId, aktor.kantorId),
+        eq(transaksi.jenis, "pelunasan"),
+        eq(pinjaman.status, "lunas"),
+        between(transaksi.tanggal, mulai, selesai),
+        isNull(transaksi.dibatalkanAt),
+        kolektorId ? eq(transaksi.pencatatId, kolektorId) : undefined,
+        jenis ? eq(pinjaman.jenis, jenis) : undefined,
+      ),
+    );
   const [hari] = await db
     .select({
       hariKerja:
@@ -126,12 +143,13 @@ export async function angka(
         kolektorId ? eq(biayaTakTerduga.kolektorId, kolektorId) : undefined,
       ),
     );
-  if (!setoran || !akad || !hari || !serah || !transfer || !biaya)
+  if (!setoran || !akad || !lunas || !hari || !serah || !transfer || !biaya)
     throw new Error("agregat kosong");
   const { transferJenis, ...sisaTransfer } = transfer;
   return {
     penagihan: { ...setoran, transfer: transferJenis },
     akad,
+    lunas,
     kasLapangan: {
       hariKerja: hari.hariKerja,
       kasLapangan: hari.kasLapangan,
@@ -194,9 +212,25 @@ export async function angkaPerJenis(
       ),
     )
     .groupBy(pinjaman.jenis);
+  const lunas = await k.db
+    .select({ jenis: pinjaman.jenis, jumlahLunas: banyak(), pokokLunas: jumlah(pinjaman.pokok) })
+    .from(transaksi)
+    .innerJoin(pinjaman, eq(pinjaman.id, transaksi.pinjamanId))
+    .where(
+      and(
+        eq(transaksi.kantorId, aktor.kantorId),
+        eq(transaksi.jenis, "pelunasan"),
+        eq(pinjaman.status, "lunas"),
+        between(transaksi.tanggal, mulai, selesai),
+        isNull(transaksi.dibatalkanAt),
+        kolektorId ? eq(transaksi.pencatatId, kolektorId) : undefined,
+      ),
+    )
+    .groupBy(pinjaman.jenis);
   return URUTAN_JENIS.map((jenis) => {
     const s = setoran.find((x) => x.jenis === jenis);
     const a = akad.find((x) => x.jenis === jenis);
+    const l = lunas.find((x) => x.jenis === jenis);
     return {
       jenis,
       jumlahSetoran: s?.jumlahSetoran ?? 0,
@@ -208,6 +242,8 @@ export async function angkaPerJenis(
       droping: a?.droping ?? 0,
       dropBaru: a?.dropBaru ?? 0,
       dropGulung: a?.dropGulung ?? 0,
+      jumlahLunas: l?.jumlahLunas ?? 0,
+      pokokLunas: l?.pokokLunas ?? 0,
     };
   });
 }
