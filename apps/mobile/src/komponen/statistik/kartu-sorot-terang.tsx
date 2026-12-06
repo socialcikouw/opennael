@@ -38,7 +38,7 @@ export function KartuSorotTerang({
   angkaKecil = false,
 }: {
   vm: SorotVM;
-  /** Rupa ringkas (Ringkasan per bulan): angka 20 pt (bawaan 24), keping 13 pt tanpa baris besaran delta. */
+  /** Rupa ringkas (Ringkasan per bulan): angka 20 pt (bawaan 24), keping berbaris ke bawah 13 pt tanpa baris besaran delta. */
   angkaKecil?: boolean;
 }) {
   const kosong = vm.nilai === 0 && vm.selisih === null;
@@ -88,7 +88,7 @@ export function KartuSorotTerang({
             </Text>
           </View>
           {vm.segmen && vm.nilai > 0 ? <BarKomposisi segmen={vm.segmen} /> : null}
-          <View style={gaya.deret}>
+          <View style={angkaKecil ? gaya.tumpuk : gaya.deret}>
             {vm.keping.map((k) => (
               <KepingTerang key={k.label} k={k} kecil={angkaKecil} />
             ))}
@@ -102,7 +102,7 @@ export function KartuSorotTerang({
 function KepingTerang({ k, kecil }: { k: KepingVM; kecil: boolean }) {
   const s = k.selisih;
   return (
-    <View style={gaya.keping}>
+    <View style={[gaya.keping, kecil ? gaya.kepingTumpuk : null]}>
       <View style={gaya.kepingKepala}>
         {k.titik !== undefined ? (
           <View
@@ -182,6 +182,9 @@ const gaya = StyleSheet.create({
   keteranganKecil: { ...HURUF["3xs"] },
   keteranganTebal: { fontWeight: TEBAL.tebal },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
+  /** Keping berbaris ke bawah (rupa ringkas). */
+  tumpuk: { gap: RUANG[2] },
+  kepingTumpuk: { flex: 0 },
   keping: {
     flex: 1,
     minWidth: 0,

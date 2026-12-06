@@ -32,7 +32,7 @@ function keterangan(
  * droping** sebulan, rupa Portofolio — angka + kapsul % vs pembanding, kalimat naik/turun,
  * bar per jenis, dua keping ber-delta. PURE.
  *
- *   Storting (kartu pekat): Murni · Pelunasan, lalu Tabungan Keluar (selebar kartu).
+ *   Storting (kartu pekat): Murni · Pelunasan · Tabungan Keluar — keping berbaris ke bawah.
  *   Droping  (kartu terang): Drop Baru · Drop Gulung.
  */
 export function sorotStorting(r: Ringkasan, pb: PembandingBulan): SorotVM {
@@ -65,23 +65,24 @@ export function sorotStorting(r: Ringkasan, pb: PembandingBulan): SorotVM {
       {
         label: "Murni",
         nilai: p.setoranMurni,
-        keterangan: "angsuran dibayar nasabah",
+        keterangan: "tagihan riil",
         selisih: bandingkan(pb, p.setoranMurni, (x) => x.penagihan.setoranMurni),
       },
       {
         label: "Pelunasan",
         nilai: p.setoranPelunasan,
-        keterangan: "dibayar saat melunasi",
+        keterangan: "sisa saldo digulung",
         selisih: bandingkan(pb, p.setoranPelunasan, (x) => x.penagihan.setoranPelunasan),
       },
+      // Storting = murni + pelunasan − tabungan keluar.
+      {
+        label: "Tabungan Keluar",
+        nilai: p.tabunganKeluar,
+        keterangan: "langsung mengurangi storting",
+        selisih: bandingkan(pb, p.tabunganKeluar, (x) => x.penagihan.tabunganKeluar),
+      },
     ],
-    // Storting = murni + pelunasan − tabungan keluar: tabungan keluar keping tersendiri di bawah.
-    kepingBawah: {
-      label: "Tabungan Keluar",
-      nilai: p.tabunganKeluar,
-      keterangan: "mengurangi storting",
-      selisih: bandingkan(pb, p.tabunganKeluar, (x) => x.penagihan.tabunganKeluar),
-    },
+    kepingBawah: null,
     baris: null,
   };
 }

@@ -48,23 +48,17 @@ export function DeretKepingRinci({
   kecil = false,
 }: {
   keping: readonly KepingVM[];
-  /** Rupa ringkas (Ringkasan per bulan): nominal 13 pt (bawaan 15 pt), tanpa baris besaran delta — persen cukup di kapsul. */
+  /**
+   * Rupa ringkas (Ringkasan per bulan): keping BERBARIS KE BAWAH selebar kartu, nominal 13 pt
+   * (bawaan 15 pt), tanpa baris besaran delta — persen cukup di kapsul.
+   */
   kecil?: boolean;
 }) {
   return (
-    <View style={gaya.deret}>
+    <View style={kecil ? gaya.tumpuk : gaya.deret}>
       {keping.map((k) => (
         <KepingRinci key={k.label} k={k} kecil={kecil} />
       ))}
-    </View>
-  );
-}
-
-/** Satu keping rinci selebar kartu (mis. Tabungan Keluar di bawah Murni · Pelunasan, Ringkasan). */
-export function KepingRinciTunggal({ k, kecil = false }: { k: KepingVM; kecil?: boolean }) {
-  return (
-    <View style={gaya.deret}>
-      <KepingRinci k={k} kecil={kecil} />
     </View>
   );
 }
@@ -90,7 +84,7 @@ function KepingRinci({ k, kecil }: { k: KepingVM; kecil: boolean }) {
         ? WARNA.bahayaDiAtasFoto
         : WARNA.teksSorot;
   return (
-    <View style={gaya.keping}>
+    <View style={[gaya.keping, kecil ? gaya.kepingTumpuk : null]}>
       <View style={gaya.kepala}>
         {k.titik !== undefined ? (
           <View
@@ -149,6 +143,9 @@ const gaya = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   deret: { flexDirection: "row", gap: RUANG[2.5] },
+  /** Keping berbaris ke bawah (rupa ringkas): selebar kartu, tinggi menurut isi. */
+  tumpuk: { gap: RUANG[2] },
+  kepingTumpuk: { flex: 0 },
   keping: {
     flex: 1,
     minWidth: 0,

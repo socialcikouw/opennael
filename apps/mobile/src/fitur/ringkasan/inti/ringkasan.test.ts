@@ -94,12 +94,12 @@ describe("kartu Ringkasan per bulan", () => {
     expect(s.selisih).toMatchObject({ arah: "naik", persen: "25%", nada: "baik" });
     expect(s.rumus).toBe("Storting naik Rp 2.500.000 dibanding bulan lalu\n125 setoran");
     expect(s.segmen?.map((g) => g.label)).toEqual(["Harian", "Mingguan", "Tempoan"]);
-    expect(s.keping.map((k) => [k.label, k.nilai])).toEqual([
-      ["Murni", 11_500_000],
-      ["Pelunasan", 1_100_000],
+    expect(s.keping.map((k) => [k.label, k.nilai, k.keterangan])).toEqual([
+      ["Murni", 11_500_000, "tagihan riil"],
+      ["Pelunasan", 1_100_000, "sisa saldo digulung"],
+      ["Tabungan Keluar", 100_000, "langsung mengurangi storting"],
     ]);
-    // Tabungan keluar keping tersendiri di bawah Murni · Pelunasan.
-    expect(s.kepingBawah).toMatchObject({ label: "Tabungan Keluar", nilai: 100_000 });
+    expect(s.kepingBawah).toBeNull();
   });
 
   test("droping turun; tanpa pembanding = hanya banyak akad", () => {

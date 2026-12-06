@@ -5,7 +5,7 @@ import type { NamaIkon } from "@/komponen/ui/daftar-ikon";
 import { Ikon } from "@/komponen/ui/ikon";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
 import { BarKomposisi } from "./bar-komposisi";
-import { DaftarBaris, DeretKepingRinci, KepingRinciTunggal } from "./rincian-sorot";
+import { DaftarBaris, DeretKepingRinci } from "./rincian-sorot";
 import { KapsulPersen, TandaSelisih } from "./tanda-selisih";
 import { type BagianTeksVM, type KepingVM, type SorotVM, teksNilai } from "./tipe";
 
@@ -55,9 +55,7 @@ export function KartuSorot({
       ) : (
         <DeretKeping keping={vm.keping} />
       )}
-      {vm.kepingBawah && deltaKapsul ? (
-        <KepingRinciTunggal k={vm.kepingBawah} kecil={angkaKecil} />
-      ) : vm.kepingBawah ? (
+      {vm.kepingBawah ? (
         <View style={gaya.bawah}>
           <Keping k={vm.kepingBawah} tengah />
         </View>
