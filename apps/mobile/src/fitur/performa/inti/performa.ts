@@ -104,3 +104,20 @@ export function susunPerforma(
     },
   };
 }
+
+/**
+ * Pembanding rata-rata kinerja dengan bulan sebelumnya (6 Des 2026, permintaan pemilik) —
+ * dalam POIN persen ("↗ 4 poin"), bukan persen dari persen; naik hijau, turun merah. Null bila
+ * salah satu bulan tak punya hari dinilai. PURE.
+ */
+export function bandingKinerja(
+  ini: number | null,
+  lalu: number | null,
+): { arah: "naik" | "turun" | "tetap"; nada: "baik" | "buruk" | "netral"; poin: number } | null {
+  if (ini === null || lalu === null) return null;
+  const poin = Math.round(ini) - Math.round(lalu);
+  if (poin === 0) return { arah: "tetap", nada: "netral", poin: 0 };
+  return poin > 0
+    ? { arah: "naik", nada: "baik", poin }
+    : { arah: "turun", nada: "buruk", poin: -poin };
+}

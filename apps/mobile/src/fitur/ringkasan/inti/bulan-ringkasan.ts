@@ -1,4 +1,5 @@
 import { namaBulan } from "@opennael/format";
+import { daftarBulanBerdata } from "../../../lib/bulan";
 
 export interface Rentang {
   mulai: string;
@@ -29,8 +30,6 @@ function hariAkhir(bulan: string): number {
 }
 
 const tgl = (bulan: string, hari: number) => `${bulan}-${String(hari).padStart(2, "0")}`;
-/** "Oktober 2026" → "Oktober 26". */
-const pilBulan = (bulan: string) => namaBulan(bulan).replace(/(\d{2})(\d{2})$/, "$2");
 const namaSaja = (bulan: string) => namaBulan(bulan).split(" ")[0] ?? bulan;
 
 /**
@@ -46,11 +45,8 @@ export function daftarBulanRingkasan(
   hariIni: string,
   adaData: readonly string[],
 ): BulanRingkasan[] {
-  const ini = hariIni.slice(0, 7);
-  const lalu = bulanSebelum(ini);
   const ada = new Set(adaData);
   const sampai = Number(hariIni.slice(8, 10));
-
   const pembanding = (bulan: string, sepadan: number | null) => {
     const b = bulanSebelum(bulan);
     if (!ada.has(b)) return null;
@@ -60,27 +56,11 @@ export function daftarBulanRingkasan(
       label: sepadan === null ? namaSaja(b) : `${namaSaja(b)} 1–${akhir}`,
     };
   };
-
-  const daftar: BulanRingkasan[] = [
-    {
-      kunci: ini,
-      pil: "Bulan Ini",
-      judul: sampai === 1 ? namaBulan(ini) : `${namaBulan(ini)} · s/d ${sampai}`,
-      rentang: { mulai: tgl(ini, 1), selesai: hariIni },
-      pembanding: pembanding(ini, sampai),
-    },
-  ];
-  for (const b of [...ada]
-    .filter((x) => x < ini)
-    .sort()
-    .reverse()) {
-    daftar.push({
-      kunci: b,
-      pil: b === lalu ? "Bulan Lalu" : pilBulan(b),
-      judul: namaBulan(b),
-      rentang: { mulai: tgl(b, 1), selesai: tgl(b, hariAkhir(b)) },
-      pembanding: pembanding(b, null),
-    });
-  }
-  return daftar;
+  return daftarBulanBerdata(hariIni, adaData).map((b) => ({
+    kunci: b.kunci,
+    pil: b.pil,
+    judul: b.judul,
+    rentang: { mulai: b.mulai, selesai: b.selesai },
+    pembanding: pembanding(b.kunci, b.bulanIni ? sampai : null),
+  }));
 }

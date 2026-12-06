@@ -1,9 +1,11 @@
 import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
+import { KapsulTerang } from "@/komponen/statistik/kapsul-terang";
 import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
 import { tingkatDari } from "@/komponen/statistik/tingkat";
 import { WARNA_TINGKAT } from "@/komponen/statistik/warna-tingkat";
 import { HURUF, RUANG, SUDUT, TEBAL, WARNA } from "@/tema";
+import type { bandingKinerja } from "../inti/performa";
 import { Cincin } from "./cincin";
 
 const UKURAN_CINCIN = 116;
@@ -19,6 +21,8 @@ export function HeroPerforma(props: {
   persen: number | null;
   murni: number | null;
   catatan: string;
+  /** Kinerja vs bulan sebelumnya (poin) + rata-rata bulan itu; null = tak dibandingkan. */
+  banding?: { vm: NonNullable<ReturnType<typeof bandingKinerja>>; lalu: number } | null;
 }) {
   const t = tingkatDari(props.persen);
   const w = WARNA_TINGKAT[t.kunci];
@@ -45,6 +49,26 @@ export function HeroPerforma(props: {
           <Text style={gaya.satuan}>rata-rata tagihan murni per hari tagih</Text>
         </View>
       </View>
+
+      {props.banding ? (
+        <View style={gaya.banding}>
+          <KapsulTerang
+            s={{
+              arah: props.banding.vm.arah,
+              nada: props.banding.vm.nada,
+              persen: `${props.banding.vm.poin} poin`,
+              teks: "",
+              besaran: "",
+            }}
+          />
+          <Text style={gaya.bandingTeks}>
+            {props.banding.vm.arah === "tetap"
+              ? "Kinerja tetap"
+              : `Kinerja ${props.banding.vm.arah} ${props.banding.vm.poin} poin`}{" "}
+            dibanding bulan lalu ({Math.round(props.banding.lalu)}%)
+          </Text>
+        </View>
+      ) : null}
 
       <Text style={gaya.catatan}>{props.catatan}</Text>
     </View>
@@ -82,4 +106,6 @@ const gaya = StyleSheet.create({
   },
   satuan: { ...HURUF.xs, marginTop: RUANG[0.5], color: WARNA.teksKedua },
   catatan: { ...HURUF.xs, color: WARNA.teksKedua },
+  banding: { flexDirection: "row", alignItems: "center", gap: RUANG[2] },
+  bandingTeks: { ...HURUF.xs, flex: 1, fontWeight: TEBAL.semi, color: WARNA.teks },
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { LEGENDA_TINGKAT, tingkatDari } from "../../../komponen/statistik/tingkat";
-import { type BarisPerforma, susunPerforma } from "./performa";
+import { type BarisPerforma, bandingKinerja, susunPerforma } from "./performa";
 
 const T = "2026-11-04"; // Rabu
 
@@ -160,5 +160,15 @@ describe("N5: hari kolektor tidak kerja tak dinilai", () => {
     expect(r.hariDinilai).toBe(2);
     expect(r.titik.map((t) => t.tanggal)).toEqual(["2026-11-02", "2026-11-04"]);
     expect(r.sorotan.terendah?.tanggal).toBe("2026-11-02");
+  });
+});
+
+describe("banding kinerja (poin)", () => {
+  test("naik / turun / tetap dalam poin; tanpa data = null", () => {
+    expect(bandingKinerja(91, 87)).toEqual({ arah: "naik", nada: "baik", poin: 4 });
+    expect(bandingKinerja(80.4, 85.6)).toEqual({ arah: "turun", nada: "buruk", poin: 6 });
+    expect(bandingKinerja(90, 90)).toEqual({ arah: "tetap", nada: "netral", poin: 0 });
+    expect(bandingKinerja(null, 90)).toBeNull();
+    expect(bandingKinerja(90, null)).toBeNull();
   });
 });

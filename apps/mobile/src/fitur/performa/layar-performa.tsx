@@ -1,6 +1,6 @@
 import { kunci } from "@opennael/api-client";
-import { LABEL_JENIS } from "@opennael/format";
-import { useQueryClient } from "@tanstack/react-query";
+import { tanggal as formatTanggal, judul as kapital, LABEL_JENIS } from "@opennael/format";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -16,10 +16,13 @@ import { g } from "@/komponen/ui/gaya-bersama";
 import { PesanGalat } from "@/komponen/ui/isian";
 import { Spanduk } from "@/komponen/ui/spanduk";
 import { Tombol } from "@/komponen/ui/tombol";
-import { daftarBulan } from "@/lib/bulan";
+import { kueri } from "@/lib/api";
+import { bulanSebelumnya, daftarBulanBerdata } from "@/lib/bulan";
+import { useSesi } from "@/lib/sesi";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, RUANG } from "@/tema";
 import { useDataPerforma } from "./data";
+import { bandingKinerja } from "./inti/performa";
 import { HeroPerforma } from "./komponen/hero-performa";
 import { KartuGrafik } from "./komponen/kartu-grafik";
 import { KartuHariIni } from "./komponen/kartu-hari-ini";
@@ -29,11 +32,12 @@ import { RiwayatPerforma } from "./komponen/riwayat-performa";
 /**
  * PERFORMA (tab kedua Mode Rekap; rupa aplikasi lama, 27 Nov 2026) — satu gulungan:
  *
- *   NOVEMBER 2026 · S/D 27
+ *   Nael-Demo Minggu, 6 Des 2026            ← nama depan + tanggal kantor (6 Des 2026)
  *   Performa                                 ← judul besar (kepala tab disembunyikan)
- *   [Bulan Ini][Oktober 2026] …              ← pil bulan
+ *   [Bulan Ini][Bulan Lalu][Oktober 26] …    ← pil bulan BERDATA (sama dengan Ringkasan)
  *   [Semua][Harian][Mingguan][Tempoan]       ← pil jenis
- *   kartu utama: cincin rata-rata % + tingkat + rata-rata tagihan murni per hari tagih
+ *   kartu utama: cincin rata-rata % + tingkat + rata-rata tagihan murni per hari tagih +
+ *                [↗ 4 poin] "Kinerja naik 4 poin dibanding bulan lalu (87%)"
  *   (Bulan Ini) Hari Ini · Rasio Bayar / Jatuh Tempo tempoan
  *   grafik per hari tagih (warna tingkat) + sorotan + legenda
  *   riwayat harian
@@ -49,11 +53,23 @@ export function LayarPerforma() {
   const [saring, setSaring] = useState<SaringJenis>("semua");
   const jenis = saring === "semua" ? null : saring;
 
-  // Pil bulan dari hari kantor; sebelum dimuat belum ada pil.
+  // Pil bulan: Bulan Ini + bulan lain yang berdata (aturan sama dengan Ringkasan, 6 Des 2026).
   const tanggal = useHariIni().data?.kalender.tanggal;
-  const daftar = useMemo(() => (tanggal ? daftarBulan(tanggal) : []), [tanggal]);
+  const bulanAda = useQuery(kueri.lapangan.bulanRingkasan());
+  const daftar = useMemo(
+    () => (tanggal ? daftarBulanBerdata(tanggal, bulanAda.data ?? []) : []),
+    [tanggal, bulanAda.data],
+  );
   const bulan = daftar.find((b) => b.kunci === kunciBulan) ?? daftar[0] ?? null;
   const d = useDataPerforma(bulan, jenis);
+  // Pembanding: bulan penuh sebelumnya bila berdata. Tanpa pembanding, kait kedua membaca bulan
+  // yang SAMA (kunci kueri sama → tanpa permintaan tambahan) dan hasilnya diabaikan.
+  const bulanLalu =
+    bulan && (bulanAda.data ?? []).includes(bulanSebelumnya(bulan).kunci)
+      ? bulanSebelumnya(bulan)
+      : null;
+  const dLalu = useDataPerforma(bulanLalu ?? bulan, jenis);
+  const namaDepan = kapital(useSesi()?.pengguna.nama.split(" ")[0] ?? "");
 
   // Semua bacaan berawalan `lapangan`: satu invalidasi menyegarkan semuanya.
   const segarkan = useCallback(
@@ -92,6 +108,11 @@ export function LayarPerforma() {
       <View style={[gaya.susun, d.ganti ? gaya.redup : null]}>
         <HeroPerforma
           overline={`Rata-rata ${kataBulan} · ${namaJenis}`}
+          banding={(() => {
+            const lalu = bulanLalu && !dLalu.ganti ? dLalu.performa?.rataRata : null;
+            const vm = bandingKinerja(p.rataRata, lalu ?? null);
+            return vm && lalu != null ? { vm, lalu } : null;
+          })()}
           persen={p.rataRata}
           murni={p.rataMurni}
           catatan={
@@ -159,7 +180,13 @@ export function LayarPerforma() {
         />
       }
     >
-      <KepalaJudulBesar overline={bulan?.judul ?? " "} judul="Performa" />
+      <KepalaJudulBesar
+        overline={[namaDepan, tanggal ? formatTanggal(tanggal, "panjang") : ""]
+          .filter(Boolean)
+          .join(" ")}
+        judul="Performa"
+        apaAdanya
+      />
       <View style={g.tumpuk2}>
         <PilGulir
           opsi={daftar.map((b) => ({ nilai: b.kunci, label: b.pil }))}
