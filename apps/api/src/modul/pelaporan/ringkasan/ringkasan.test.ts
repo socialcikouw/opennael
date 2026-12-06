@@ -304,8 +304,22 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
         })
       ).isi;
       expect(deret).toEqual([
-        { tanggal: kemarin, setoranMurni: 0, patokan: null, persentase: null },
-        { tanggal: hari, setoranMurni: 1_710_000, patokan: 1_900_000, persentase: 90 },
+        {
+          tanggal: kemarin,
+          setoranMurni: 0,
+          patokan: null,
+          persentase: null,
+          wajib: null,
+          tepat: null,
+        },
+        {
+          tanggal: hari,
+          setoranMurni: 1_710_000,
+          patokan: 1_900_000,
+          persentase: 90,
+          wajib: null,
+          tepat: null,
+        },
       ]);
       expect(
         kode(await kirim(`/ringkasan/performa?mulai=2025-01-01&selesai=${hari}`, { token: b })),
@@ -350,7 +364,7 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
     });
   }, 60_000);
 
-  test("performa mingguan, tempoan, dan semua jenis (aturan-usaha N3, N4)", async () => {
+  test("performa mingguan & tempoan PER ORANG (N3a, N3b), harian (N1), semua (N4 API)", async () => {
     await dalamTransaksi(async (tx) => {
       const { kirim, bos, kolektor: andi, kantorId } = await siapkanKantor(tx);
       const b = bos.tokenAkses;
@@ -466,16 +480,30 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
           )
         ).isi;
 
-      // N3 mingguan: A + B berjalan = 275.000 (C macet, D digulung hari ini, E bukan hari tagih).
-      expect(await baca("mingguan")).toEqual([
-        { tanggal: hari, setoranMurni: 220_000, patokan: 275_000, persentase: 80 },
-      ]);
-      // N3 tempoan: T1 lunas hari ini tetap masuk, T2 macet tidak → 1.250.000 / 1.250.000.
-      expect(await baca("tempoan")).toEqual([
-        { tanggal: hari, setoranMurni: 1_250_000, patokan: 1_250_000, persentase: 100 },
-      ]);
+      // N3a mingguan per orang: hari-pekan akad = hari ini → A, B (bayar hari ini, tepat), C (macet,
+      // tak bayar), D (digulung hari ini, masih terbuka pada hari itu, tanpa setoran) wajib; E bukan
+      // hari-pekannya. Tepat 2 dari 4 → 50%; patokan kosong.
+      const orang = (wajib: number, tepat: number, persentase: number | null, murni = 0) => ({
+        tanggal: hari,
+        setoranMurni: murni,
+        patokan: null,
+        persentase,
+        wajib,
+        tepat,
+      });
+      expect(await baca("mingguan")).toEqual([orang(4, 2, 50, 220_000)]);
+      // N3b tempoan: T1 lunas hari ini (≤ jatuh tempo) tepat; T2 jatuh tempo HARI INI & masih
+      // terbuka → belum dinilai. Tepat 1 dari 1 → 100%.
+      expect(await baca("tempoan")).toEqual([orang(1, 1, 100, 1_250_000)]);
       // N1 harian tak berubah; tanpa jenis = harian (kompatibel mundur untuk web).
-      const harian = { tanggal: hari, setoranMurni: 1_000_000, patokan: 2_000_000, persentase: 50 };
+      const harian = {
+        tanggal: hari,
+        setoranMurni: 1_000_000,
+        patokan: 2_000_000,
+        persentase: 50,
+        wajib: null,
+        tepat: null,
+      };
       expect(await baca("harian")).toEqual([harian]);
       expect(
         (
@@ -505,22 +533,16 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
             token: k,
           })
         ).isi,
-      ).toEqual([{ tanggal: hari, setoranMurni: 220_000, patokan: 275_000, persentase: 80 }]);
+      ).toEqual([orang(4, 2, 50, 220_000)]);
+      // Kantor: + F milik Dedi (wajib, tak bayar) → tepat 2 dari 5.
       expect(
         (
           await kirim(`/ringkasan/performa?mulai=${hari}&selesai=${hari}&jenis=mingguan`, {
             token: b,
           })
         ).isi,
-      ).toEqual([
-        {
-          tanggal: hari,
-          setoranMurni: 220_000,
-          patokan: 375_000,
-          persentase: (220_000 / 375_000) * 100,
-        },
-      ]);
-      // Hari lain tanpa yang jatuh tagih: patokan 0, persentase kosong (bukan nol).
+      ).toEqual([orang(5, 2, 40, 220_000)]);
+      // Hari lain tanpa yang wajib: persentase kosong (bukan nol).
       expect(
         (
           await kirim(
@@ -528,7 +550,9 @@ describe.skipIf(!URL_DB)("ringkasan & layar baca bos", () => {
             { token: b },
           )
         ).isi,
-      ).toEqual([{ tanggal: kemarin, setoranMurni: 0, patokan: 0, persentase: null }]);
+      ).toEqual([
+        { tanggal: kemarin, setoranMurni: 0, patokan: null, persentase: null, wajib: 0, tepat: 0 },
+      ]);
       // Jenis tak dikenal ditolak.
       expect(
         (

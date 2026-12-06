@@ -39,6 +39,14 @@ export function barisArusKas(r: RincianKasJawaban): BarisArus[] {
 }
 
 /**
+ * Baris arus yang TAMPIL di kartu Mutasi Kas (6 Des 2026): kas lapangan selalu; baris masuk/keluar
+ * bernilai nol disembunyikan supaya tak ramai. Jumlahnya tetap = tunai seharusnya. PURE.
+ */
+export function barisArusTampil(r: RincianKasJawaban): BarisArus[] {
+  return barisArusKas(r).filter((b) => b.tanda === "awal" || b.nilai !== 0);
+}
+
+/**
  * Keadaan hari kolektor dari sisi kas, urut alur sehari:
  * belum absen → tidak kerja | lapangan (laporan belum dibuka) → laporan dibuka
  * (menunggu kasir) → kas diterima (terkunci, ada tekor/lebih setor).

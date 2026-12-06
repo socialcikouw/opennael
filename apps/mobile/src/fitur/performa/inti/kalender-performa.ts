@@ -12,6 +12,9 @@ export interface SelPerforma {
   persentase: number | null;
   setoranMurni: number | null;
   patokan: number | null;
+  /** Per orang (mingguan & tempoan): wajib & tepat; harian null. */
+  wajib: number | null;
+  tepat: number | null;
   tingkat: KunciTingkat;
   hariIni: boolean;
   mendatang: boolean;
@@ -44,6 +47,8 @@ export function susunKalenderPerforma(
       persentase: p?.persentase ?? null,
       setoranMurni: p?.setoranMurni ?? null,
       patokan: p?.patokan ?? null,
+      wajib: p?.wajib ?? null,
+      tepat: p?.tepat ?? null,
       tingkat: tingkatDari(p?.persentase ?? null).kunci,
       hariIni: t === hariIni,
       mendatang: t > hariIni,

@@ -110,6 +110,12 @@ export const performaHarianSchema = z.object({
   /** Angsuran berjalan harian akhir kemarin − angsuran mati hari ini; null = belum ada potret. */
   patokan: z.number().nullable(),
   persentase: z.number().nullable(),
+  /**
+   * Mingguan & tempoan PER ORANG (aturan-usaha N3, 6 Des 2026): wajib & tepat hari itu
+   * (persentase = tepat ÷ wajib; patokan null). Harian & semua: null.
+   */
+  wajib: z.number().nullable(),
+  tepat: z.number().nullable(),
 });
 
 /**

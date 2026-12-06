@@ -1,19 +1,6 @@
 import type { Ringkasan } from "@opennael/contracts";
 import { LABEL_JENIS } from "@opennael/format";
-
-export interface BarisRincian {
-  label: string;
-  nilai: number;
-  /** Baris pokok kelompok (Storting X) — tebal. */
-  utama?: boolean;
-  /** Mengurangi (Tabungan Keluar) — dicetak "−Rp …". */
-  kurang?: boolean;
-}
-
-export interface KelompokRincian {
-  judul: string;
-  baris: BarisRincian[];
-}
+import type { BarisRincian, KelompokRincian } from "../../../komponen/statistik/tipe";
 
 const URUTAN = ["harian", "mingguan", "tempoan"] as const;
 

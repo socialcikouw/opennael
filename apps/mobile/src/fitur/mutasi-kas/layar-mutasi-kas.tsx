@@ -5,7 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGerbangMutasi } from "@/fitur/lapangan";
 import { usePengingat } from "@/fitur/notifikasi";
-import { KartuRincian } from "@/komponen/statistik/kartu-rincian";
+import { KartuRincianKelompok } from "@/komponen/statistik/kartu-rincian-kelompok";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
 import { g } from "@/komponen/ui/gaya-bersama";
 import { PesanGalat } from "@/komponen/ui/isian";
@@ -14,7 +14,7 @@ import { Tombol } from "@/komponen/ui/tombol";
 import { useTarikSegarkan } from "@/lib/tarik-segarkan";
 import { AKSEN, HURUF, RUANG, TEBAL, WARNA } from "@/tema";
 import { useBiayaHariIni, useRingkasanPeriode } from "./data";
-import { susunKartu } from "./inti/kartu";
+import { susunRincianHariIni } from "./inti/rincian-hari-ini";
 import { SorotMutasiKas } from "./komponen/sorot-mutasi-kas";
 
 /**
@@ -23,7 +23,8 @@ import { SorotMutasiKas } from "./komponen/sorot-mutasi-kas";
  *
  *   MINGGU, 6 DES 2026
  *   ███ MUTASI KAS ███   gembok C6 & penahannya → arus kas I1 → Buka Laporan → serah terima
- *   Storting · Droping (ketuk → daftar per nasabah) · Potongan Akad · Operasional (biaya)
+ *   RINCIAN HARI INI: satu kartu berkelompok — Storting · Droping (ketuk → daftar per nasabah) ·
+ *   Potongan Akad · Operasional (biaya satu per satu)
  *
  * Dibuka dari Menu (ubin Mutasi Kas), tombol "Buka Mutasi Kas" Notifikasi, dan ajakan laporan
  * di Performa. Isi kartu di `inti/` (diuji).
@@ -51,18 +52,15 @@ export function LayarMutasiKas() {
   );
   const { aktif: menarik, tarik } = useTarikSegarkan(segarkan);
 
-  const kartu = useMemo(
+  const rincian = useMemo(
     () =>
       angka.data
-        ? susunKartu({
-            data: angka.data,
-            jenis: null,
-            hariIni: true,
-            pembanding: null,
-            biayaHariIni: biaya.data?.biaya
+        ? susunRincianHariIni(
+            angka.data,
+            biaya.data?.biaya
               .filter((b) => !b.dibatalkanAt)
               .map((b) => ({ keterangan: b.keterangan, nominal: b.nominal })),
-          })
+          )
         : [],
     [angka.data, biaya.data],
   );
@@ -86,20 +84,11 @@ export function LayarMutasiKas() {
     isi = (
       <View style={gaya.kartu}>
         <SorotMutasiKas gerbang={gerbang} belum={belum.length} hari={kas.data} penahan={penahan} />
-        {kartu.map((k) => (
-          <KartuRincian
-            key={k.kunci}
-            vm={k}
-            onBuka={
-              k.daftar
-                ? () =>
-                    router.push(
-                      k.daftar === "storting" ? "/kolektor/storting" : "/kolektor/droping",
-                    )
-                : undefined
-            }
-          />
-        ))}
+        <Text style={[g.judulBagian, gaya.judulBagian]}>RINCIAN HARI INI</Text>
+        <KartuRincianKelompok
+          kelompok={rincian}
+          onBuka={(k) => router.push(k === "storting" ? "/kolektor/storting" : "/kolektor/droping")}
+        />
       </View>
     );
   }
@@ -136,4 +125,5 @@ const gaya = StyleSheet.create({
   isi: { gap: RUANG[4], paddingHorizontal: RUANG[5], paddingTop: RUANG[2] },
   tanggal: { ...HURUF["2xs"], fontWeight: TEBAL.tebal, letterSpacing: 0.8, color: WARNA.redup },
   kartu: { gap: RUANG[3] },
+  judulBagian: { marginTop: RUANG[2] },
 });

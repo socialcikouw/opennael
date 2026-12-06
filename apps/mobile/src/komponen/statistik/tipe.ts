@@ -90,6 +90,27 @@ export interface BagianTeksVM {
   nada?: "baik" | "buruk" | "netral";
 }
 
+/** Satu baris kartu rincian per kelompok (Ringkasan, Mutasi Kas). */
+export interface BarisRincian {
+  label: string;
+  nilai: number;
+  /** Baris pokok kelompok (Storting X) — tebal. */
+  utama?: boolean;
+  /** Mengurangi (Tabungan Keluar) — dicetak "−Rp …". */
+  kurang?: boolean;
+}
+
+/** Satu kelompok kartu rincian: judul kecil + keterangan + baris; bisa diketuk bila `bisaDibuka`. */
+export interface KelompokRincian {
+  judul: string;
+  /** Kunci untuk `onBuka` (bawaan: judul). */
+  kunci?: string;
+  /** Kecil di samping judul, mis. "12 setoran". */
+  keterangan?: string;
+  bisaDibuka?: boolean;
+  baris: BarisRincian[];
+}
+
 /** Satu baris di bawah angka kartu sorot; `nilai` rupiah. */
 export interface BarisSorotVM {
   label: string;

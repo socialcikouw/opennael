@@ -9,6 +9,7 @@ import { wajibPeran } from "../../../platform/http/peran";
 import { angka, angkaPerJenis } from "./angka";
 import { type Konteks, RENTANG_PERFORMA_MAKS, saring } from "./data";
 import { performaHarian, performaPeriodik } from "./performa";
+import { performaOrang } from "./performa-orang";
 
 /** Bacaan RINGKASAN: angka satu rentang, per kolektor, dan deret performa penagihan. */
 export function buatKueriRingkasan(k: Konteks) {
@@ -85,10 +86,11 @@ export function buatKueriRingkasan(k: Konteks) {
         const tempoan = await performaPeriodik(k, aktor, "tempoan", kolektorId, mulai, selesai);
         return harian.map((h, i) => {
           const lain = [mingguan[i], tempoan[i]].flatMap((x) => (x ? [x] : []));
-          return { tanggal: h.tanggal, ...gabungPerforma([h, ...lain]) };
+          return { tanggal: h.tanggal, ...gabungPerforma([h, ...lain]), wajib: null, tepat: null };
         });
       }
-      return performaPeriodik(k, aktor, jenis, kolektorId, mulai, selesai);
+      // N3 (6 Des 2026): mingguan & tempoan per orang.
+      return performaOrang(k, aktor, jenis, kolektorId, mulai, selesai);
     },
   };
 }

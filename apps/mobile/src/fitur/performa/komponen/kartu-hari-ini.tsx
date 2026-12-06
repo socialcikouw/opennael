@@ -26,6 +26,8 @@ export function KartuHariIni(props: {
   /** Rasio nasabah hari ini; null = tak ditampilkan (tempoan / belum absen). */
   rasio: RasioHariIni | null;
   onLaporan: () => void;
+  /** Pil Semua: tanpa persen (tiga ukuran beda satuan) — hanya nasabah hari ini semua jenis. */
+  rasioSaja?: boolean;
 }) {
   const h = props.p?.hariIni ?? null;
   const persen = h?.persentase ?? null;
@@ -38,15 +40,17 @@ export function KartuHariIni(props: {
   return (
     <View style={gaya.kartu}>
       <View style={gaya.kepala}>
-        <Text style={gaya.judul}>HARI INI</Text>
-        <KapsulTingkat kunci={t.kunci} teks={t.label} />
+        <Text style={gaya.judul}>{props.rasioSaja ? "HARI INI · SEMUA JENIS" : "HARI INI"}</Text>
+        {props.rasioSaja ? null : <KapsulTingkat kunci={t.kunci} teks={t.label} />}
       </View>
-      <View style={gaya.utama}>
-        <Text style={[gaya.persen, { color: w.teks }]}>
-          {persen === null ? "—" : `${Math.round(persen)}%`}
-        </Text>
-        <Text style={gaya.penjelas}>{penjelas(props.p)}</Text>
-      </View>
+      {props.rasioSaja ? null : (
+        <View style={gaya.utama}>
+          <Text style={[gaya.persen, { color: w.teks }]}>
+            {persen === null ? "—" : `${Math.round(persen)}%`}
+          </Text>
+          <Text style={gaya.penjelas}>{penjelas(props.p)}</Text>
+        </View>
+      )}
 
       {r && total > 0 ? (
         <>
@@ -88,6 +92,10 @@ function penjelas(p: RingkasPerforma | null): string {
   if (!p) return "Memuat…";
   const h = p.hariIni;
   if (!h) return "Hari ini bukan hari tagih.";
+  if (p.ukuran === "orang") {
+    if (!h.wajib) return "Belum ada nasabah yang dinilai hari ini.";
+    return `Tepat ${h.tepat ?? 0} dari ${h.wajib} nasabah — belum selesai, tak ikut rata-rata.`;
+  }
   if (h.patokan === null) return "Belum ada potret kemarin untuk patokan.";
   if (h.persentase === null) return "Tak ada angsuran yang jadi patokan hari ini.";
   return `Tagihan murni ${rupiah(h.setoranMurni)} dari patokan ${rupiah(h.patokan)} — belum selesai, tak ikut rata-rata.`;

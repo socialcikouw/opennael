@@ -482,44 +482,61 @@ Patokan ≤ 0 → persentase kosong (pembagian tak bermakna).
 > Hari ini 2 di antaranya lunas (mati 100.000) → patokan 1.900.000. Setoran murni
 > harian hari ini 1.710.000 → **90%**.
 
-**N3. Mingguan & tempoan** *(ditambahkan 1 Nov 2026 atas permintaan pemilik,
-untuk Dasbor HP per mode; syarat (b) dan (c) dikonfirmasi pemilik 14 Nov 2026).* Patokan dihitung dari pinjaman yang **jatuh tagih
-pada D**: mingguan bila D = tanggal akad + 7k hari dengan 1 ≤ k ≤ tenor (B3);
-tempoan bila D = jatuh tempo (hari masuk kerja ke-6, A4).
+**N3. Mingguan & tempoan dihitung PER ORANG** *(6 Des 2026, keputusan pemilik: cara
+aplikasi lama; menggantikan N3 rupiah 1 Nov 2026 — "tagihan murni ÷ angsuran jatuh tagih",
+yang membuat nasabah yang bayar lebih awal tercatat 0% di hari tagihnya).* Harian tetap N1
+(rupiah).
+
+**N3a. Mingguan — ketepatan hari tagih.** Untuk satu hari D:
 
 ```
-patokan(D)    = Σ angsuran pinjaman jenis itu yang
-                (a) jatuh tagih pada D,
-                (b) berstatus berjalan pada akhir D−1   (sudah lahir, belum selesai, tidak macet —
-                                                          padanan potret posisi_harian D−1),
-                (c) tidak berakhir pada D karena digulung atau diputihkan
-persentase(D) = setoran murni jenis itu hari D ÷ patokan(D) × 100
+wajib(D)  = pinjaman mingguan (bukan batal) yang hari akadnya SAMA HARI-PEKAN dengan D,
+            akad sebelum D, masih terbuka pada D (belum selesai, atau selesainya pada/sesudah D;
+            yang diputihkan sebelum/pada D tidak), dan TIDAK diliburkan pada D
+tepat(D)  = di antara yang wajib, yang punya setoran berlaku (angsuran, pelunasan, atau gulung)
+            dalam tujuh hari yang berakhir di D (D−6 … D) — bayar lebih awal di pekan itu tetap tepat
+libur(D)  = yang diliburkan pada D — tidak dihitung (bukan wajib, bukan gagal)
+persen(D) = tepat ÷ wajib × 100; kosong bila wajib 0
+rata-rata bulan = Σ tepat ÷ Σ wajib hari yang dinilai (TERTIMBANG, bukan rata-rata persen harian)
 ```
 
-- **Lunas pada D tidak dikurangi** (beda dari N1): tempoan hampir selalu lunas di
-  hari jatuh tempo justru karena dibayar; uang itu sudah ada di setoran murni.
-- Status akhir D−1 dibaca dari `riwayat_status_pinjaman` (perpindahan terakhir
-  dengan `tanggal ≤ D−1`), bukan dari `posisi_harian` — potret tidak menyimpan
-  hari tagih tiap pinjaman. Jadi tak ada keadaan "belum ada potret" untuk jenis ini.
-- Tak ada pinjaman jatuh tagih (patokan 0) → persentase **kosong**, bukan nol
-  (N2, klausa kedua). Pemegang = pegangan kolektor sekarang.
+> Contoh: Rabu ini wajib 5 nasabah mingguan (akad hari Rabu), 1 lagi diliburkan. A bayar
+> Senin (masih pekan ini) → tepat; B, C bayar Rabu → tepat; D macet tak bayar; E bayar Rabu
+> pekan lalu (D−7, di luar tujuh hari) → tidak tepat. Tepat 3 dari 5 → **60%**.
 
-> Contoh mingguan: Rabu ini jatuh tagih empat pinjaman — A angsuran 150.000 dan
-> B 125.000 berjalan; C 100.000 macet sejak pekan lalu (tak masuk, b); D 200.000
-> digulung hari itu juga (tak masuk, c) → patokan 275.000. Setoran murni mingguan
-> Rabu 220.000 → **80%**.
+**N3b. Tempoan — lunas tepat jatuh tempo.** Untuk satu hari D (pinjaman tempoan bukan batal
+yang jatuh temponya D, A4):
 
-**N4. Semua jenis.** Patokan dan setoran murni ketiga jenis dijumlah per hari;
-patokan harian yang kosong (belum ada potret) dihitung nol. Persentase kosong
-bila jumlah patokan ≤ 0.
+```
+tepat(D)  = yang lunas atau digulung PALING LAMBAT D
+telat(D)  = yang lunas atau digulung SESUDAH D
+belum(D)  = yang masih terbuka padahal D sudah lewat, atau yang diputihkan (gagal ditagih)
+wajib(D)  = tepat + telat + belum   (yang jatuh tempo HARI INI dan masih terbuka belum dinilai)
+persen(D) = tepat ÷ wajib × 100; kosong bila wajib 0
+rata-rata bulan = Σ tepat ÷ Σ wajib (tertimbang)
+```
+
+> Contoh: November ada 6 tempoan jatuh tempo — 4 lunas tepat di hari jatuh temponya, 1 lunas
+> dua hari kemudian (telat), 1 belum lunas → 4 ÷ 6 = **67%**.
+
+- Pemegang = pegangan kolektor sekarang (seperti N1–N3 lama). Hari yang dinilai tetap N5.
+- API `GET /ringkasan/performa?jenis=mingguan|tempoan`: tiap baris membawa `wajib` & `tepat`
+  (orang) di samping `persentase`; `patokan` kosong (bukan rupiah).
+
+**N4. Semua jenis** *(6 Des 2026)*: di HP tidak lagi digabung — layar Performa pil "Semua"
+menampilkan **tiga ukuran berdampingan**: Harian (N1, persen tagihan murni), Mingguan (N3a,
+ketepatan hari tagih), Tempoan (N3b, lunas tepat jatuh tempo); satuannya beda (rupiah vs
+orang) sehingga tak dijumlah. API `jenis=semua` dipertahankan untuk kompatibilitas (patokan &
+setoran murni ketiga jenis dijumlah per hari, mingguan & tempoan dengan patokan rupiah N3 lama;
+patokan harian kosong dihitung nol; persentase kosong bila jumlah patokan ≤ 0) — tak dipakai HP.
 
 **N5. Hari yang dinilai** *(29 Nov 2026, disamakan dengan aplikasi lama)*: hanya
 hari tagih kantor yang **sudah lewat** — bukan Minggu, bukan libur kantor, bukan
 hari ini — dan **bukan hari kolektor tidak kerja** (absen `tidak_kerja`: cuti,
 sakit). Hari-hari itu tidak ikut grafik, riwayat, maupun rata-rata (bukan
-dihitung 0%), berlaku untuk semua jenis. Rata-rata bulan = rata-rata persentase
+dihitung 0%), berlaku untuk semua jenis. Rata-rata bulan harian = rata-rata persentase
 harian hari yang dinilai (bukan Σ murni ÷ Σ patokan); hari tanpa persentase
-dilewati.
+dilewati. Mingguan & tempoan: Σ tepat ÷ Σ wajib hari yang dinilai (N3).
 
 > Contoh: Oktober punya 26 hari tagih; kolektor tidak kerja tanggal 7 dan 21.
 > Yang dinilai 24 hari — tanggal 7 & 21 tidak tercatat 0% "Rusak".

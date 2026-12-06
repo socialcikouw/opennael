@@ -7,7 +7,7 @@ import { AngkaSorot, BingkaiSorot, DeretKeping, gayaSorot } from "@/komponen/sta
 import { g } from "@/komponen/ui/gaya-bersama";
 import { useZonaKantor } from "@/lib/kantor";
 import { HURUF, RUANG, TEBAL, WARNA } from "@/tema";
-import { barisArusKas, type KeadaanKas, keadaanKas } from "../inti/arus-kas";
+import { barisArusTampil, type KeadaanKas, keadaanKas } from "../inti/arus-kas";
 
 const LABEL_KEADAAN: Record<KeadaanKas, string> = {
   "belum-absen": "Belum Absen",
@@ -79,7 +79,7 @@ export function SorotMutasiKas(props: {
   const st = hari.serahTerima ?? null;
   // Sesudah kas diterima, angka yang berlaku adalah yang dibekukan saat itu.
   const harusSetor = st?.tunaiSeharusnya ?? hari.rincian?.tunaiSeharusnya ?? 0;
-  const arus = hari.rincian ? barisArusKas(hari.rincian) : [];
+  const arus = hari.rincian ? barisArusTampil(hari.rincian) : [];
   const lencana =
     keadaan === "laporan" && hari.laporanDibukaAt
       ? `Laporan ${jam(hari.laporanDibukaAt, zona)}`
@@ -95,13 +95,36 @@ export function SorotMutasiKas(props: {
         <View>
           {arus.map((b) => (
             <View key={b.kunci} style={gaya.arus}>
-              <Text style={gaya.tanda}>{TANDA[b.tanda]}</Text>
               <Text style={[gayaSorot.teks, g.isi]} numberOfLines={1}>
                 {b.label}
               </Text>
-              <Text style={gaya.arusNilai}>{rupiah(b.nilai)}</Text>
+              <Text
+                style={[
+                  gaya.arusNilai,
+                  b.tanda === "masuk" ? gaya.masuk : b.tanda === "keluar" ? gaya.keluar : null,
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                {TANDA[b.tanda]}
+                {rupiah(b.nilai)}
+              </Text>
             </View>
           ))}
+          <View style={gaya.total}>
+            <Text style={[gayaSorot.teks, gaya.totalLabel]} numberOfLines={1}>
+              Harus disetor ke kasir
+            </Text>
+            <Text
+              style={gaya.totalNilai}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {rupiah(harusSetor)}
+            </Text>
+          </View>
           <Text style={[gayaSorot.teksRedup, gaya.catatan]}>
             Uang jalan {rupiah(hari.uangJalan)} tidak ikut disetor
           </Text>
@@ -141,16 +164,30 @@ export function SorotMutasiKas(props: {
 const gaya = StyleSheet.create({
   terkunci: { fontSize: 28, lineHeight: 34, fontWeight: TEBAL.ekstra, color: WARNA.teksSorot },
   arus: { flexDirection: "row", alignItems: "center", gap: RUANG[2], paddingVertical: RUANG[1] },
-  tanda: {
-    ...HURUF.sm,
-    width: 12,
-    textAlign: "center",
-    fontWeight: TEBAL.ekstra,
-    color: WARNA.komposisiSorot1,
-  },
   arusNilai: {
     ...HURUF.sm,
+    maxWidth: "55%",
     fontWeight: TEBAL.tebal,
+    color: WARNA.teksSorot,
+    fontVariant: ["tabular-nums"],
+  },
+  /** Uang masuk hijau, keluar merah (terang di atas kartu pekat). */
+  masuk: { color: WARNA.suksesDiAtasFoto },
+  keluar: { color: WARNA.bahayaDiAtasFoto },
+  total: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: RUANG[2],
+    marginTop: RUANG[1.5],
+    paddingTop: RUANG[2],
+    borderTopWidth: 2,
+    borderTopColor: WARNA.isiSorot,
+  },
+  totalLabel: { flex: 1, fontWeight: TEBAL.tebal },
+  totalNilai: {
+    ...HURUF.base,
+    maxWidth: "55%",
+    fontWeight: TEBAL.ekstra,
     color: WARNA.teksSorot,
     fontVariant: ["tabular-nums"],
   },

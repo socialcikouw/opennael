@@ -8,15 +8,15 @@ import type { BulanPerforma } from "@/lib/bulan";
 import { type RingkasPerforma, susunPerforma } from "./inti/performa";
 
 /**
- * Bacaan layar PERFORMA (Mode Rekap) untuk satu bulan & saringan jenis (`null` = semua
- * jenis): deret performa tagihan murni bulan itu (aturan-usaha N: N1 harian, N3 mingguan &
+ * Bacaan layar PERFORMA (Mode Rekap) untuk satu bulan & SATU jenis (pil Semua membaca ketiganya:
+ * tiga ukuran berdampingan, N4): deret performa tagihan murni bulan itu (aturan-usaha N: N1 harian, N3 mingguan &
  * tempoan, N4 semua) disaring ke hari yang dinilai (N5: hari tagih kantor, bukan hari kolektor
  * tidak kerja — dari riwayat absen sebulan); dan — untuk Bulan Ini — rasio
  * bayar hari ini & jatuh tempo tempoan. Semua kueri berawalan kunci `lapangan`, jadi tiap
  * transaksi lapangan & tarik-segarkan menyegarkannya bersama. Ganti bulan/jenis menahan
  * angka lama (`keepPreviousData`, layar meredupkannya) sampai yang baru tiba.
  */
-export function useDataPerforma(bulan: BulanPerforma | null, jenis: JenisPinjaman | null) {
+export function useDataPerforma(bulan: BulanPerforma | null, jenis: JenisPinjaman) {
   const hariIni = useHariIni();
   const tagihan = useTagihan();
   const tanggal = hariIni.data?.kalender.tanggal;
@@ -25,7 +25,7 @@ export function useDataPerforma(bulan: BulanPerforma | null, jenis: JenisPinjama
     placeholderData: keepPreviousData,
   });
   const deret = useQuery({
-    ...kueri.lapangan.performa(bulan?.mulai, bulan?.selesai, jenis ?? "semua"),
+    ...kueri.lapangan.performa(bulan?.mulai, bulan?.selesai, jenis),
     placeholderData: keepPreviousData,
   });
   // Absen sebulan: hari kolektor tidak kerja tak dinilai (N5, seperti aplikasi lama).

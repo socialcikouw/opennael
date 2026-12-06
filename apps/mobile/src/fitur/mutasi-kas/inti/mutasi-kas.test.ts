@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { HariKas, KartuTagih, TransaksiHari } from "@opennael/contracts";
-import { barisArusKas, keadaanKas } from "./arus-kas";
+import { barisArusKas, barisArusTampil, keadaanKas } from "./arus-kas";
 import { barisDroping, dropingHariIni, ringkasDroping } from "./droping";
 import { hitungPerJenis, saringJenis } from "./jenis";
 import { barisStorting, ringkasStorting } from "./storting";
@@ -186,6 +186,20 @@ describe("arus kas (I1)", () => {
       "keluar",
       "keluar",
     ]);
+  });
+
+  test("baris tampil: kas lapangan selalu, baris nol disembunyikan, jumlah tetap", () => {
+    const tanpa = {
+      ...rincian,
+      tabunganMasuk: 0,
+      transfer: 0,
+      tunaiSeharusnya: rincian.tunaiSeharusnya,
+    };
+    const tampil = barisArusTampil({ ...tanpa, kasLapangan: 0 });
+    expect(tampil[0]?.kunci).toBe("kasLapangan");
+    expect(tampil.map((b) => b.kunci)).not.toContain("tabunganMasuk");
+    expect(tampil.map((b) => b.kunci)).not.toContain("transfer");
+    expect(barisArusTampil(rincian)).toHaveLength(7);
   });
 
   test("keadaan hari mengikuti alur: absen → laporan → kas diterima", () => {

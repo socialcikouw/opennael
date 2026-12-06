@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { LEGENDA_TINGKAT, tingkatDari } from "../../../komponen/statistik/tingkat";
-import { type BarisPerforma, bandingKinerja, susunPerforma } from "./performa";
+import { type BarisPerforma, bandingKinerja, ringkasUkuran, susunPerforma } from "./performa";
 
 const T = "2026-11-04"; // Rabu
 
@@ -29,7 +29,13 @@ describe("susunPerforma", () => {
   test("hari ini ditandai dan angkanya dibawa", () => {
     const r = susunPerforma(DERET, TAGIH, T);
     expect(r.titik.map((t) => t.hariIni)).toEqual([false, false, true]);
-    expect(r.hariIni).toEqual({ setoranMurni: 600_000, patokan: 2_000_000, persentase: 30 });
+    expect(r.hariIni).toEqual({
+      setoranMurni: 600_000,
+      patokan: 2_000_000,
+      persentase: 30,
+      wajib: null,
+      tepat: null,
+    });
   });
 
   test("rata-rata hanya hari yang sudah lewat — hari ini belum selesai", () => {
@@ -48,6 +54,8 @@ describe("susunPerforma", () => {
       setoranMurni: 0,
       patokan: null,
       persentase: null,
+      wajib: null,
+      tepat: null,
       hariIni: false,
     });
     expect(r.rataRata).toBe(75);
@@ -78,6 +86,8 @@ describe("susunPerforma", () => {
   test("kalender belum dimuat: kosong, bukan semua hari dianggap hari tagih", () => {
     expect(susunPerforma(DERET, undefined, T)).toEqual({
       hariIni: null,
+      ukuran: "rupiah",
+      jumlahOrang: null,
       titik: [],
       rataRata: null,
       rataMurni: null,
@@ -94,7 +104,13 @@ describe("susunPerforma", () => {
     ];
     const r = susunPerforma(deret, TAGIH, T);
     expect(r.titik.map((t) => t.tanggal)).toEqual(["2026-11-03"]);
-    expect(r.hariIni).toEqual({ setoranMurni: 0, patokan: 0, persentase: null });
+    expect(r.hariIni).toEqual({
+      setoranMurni: 0,
+      patokan: 0,
+      persentase: null,
+      wajib: null,
+      tepat: null,
+    });
     expect(r.rataRata).toBe(75);
   });
 
@@ -171,5 +187,45 @@ describe("banding kinerja (poin)", () => {
     expect(bandingKinerja(90, 90)).toEqual({ arah: "tetap", nada: "netral", poin: 0 });
     expect(bandingKinerja(null, 90)).toBeNull();
     expect(bandingKinerja(90, null)).toBeNull();
+  });
+});
+
+describe("per orang (mingguan & tempoan, N3)", () => {
+  // Rabu 4 Nov hari ini; 2–3 Nov lewat. Baris membawa wajib & tepat, patokan null.
+  const orang = (tanggal: string, wajib: number, tepat: number): BarisPerforma => ({
+    tanggal,
+    setoranMurni: 0,
+    patokan: null,
+    persentase: wajib > 0 ? (tepat / wajib) * 100 : null,
+    wajib,
+    tepat,
+  });
+
+  test("rata-rata TERTIMBANG Σ tepat ÷ Σ wajib (bukan rata-rata persen); hari tanpa wajib bukan titik", () => {
+    const deret = [
+      orang("2026-11-02", 2, 2), // 100%
+      orang("2026-11-03", 8, 4), // 50%
+      orang("2026-11-04", 3, 1), // hari ini: tak ikut
+    ];
+    const r = susunPerforma(deret, TAGIH, T);
+    expect(r.ukuran).toBe("orang");
+    expect(r.jumlahOrang).toEqual({ tepat: 6, wajib: 10 });
+    expect(r.rataRata).toBe(60); // bukan (100 + 50) / 2 = 75
+    expect(r.rataMurni).toBeNull();
+    expect(r.hariIni).toMatchObject({ wajib: 3, tepat: 1 });
+    expect(
+      susunPerforma([orang("2026-11-02", 0, 0), ...deret.slice(1)], TAGIH, T).titik,
+    ).toHaveLength(2);
+  });
+
+  test("angka pendamping: rupiah vs tepat dari wajib (mingguan / tempoan)", () => {
+    const rupiah = susunPerforma(DERET, TAGIH, T);
+    expect(ringkasUkuran(rupiah, "harian")).toMatchObject({ nama: "Persen tagihan murni" });
+    const r = susunPerforma([orang("2026-11-02", 5, 4), orang("2026-11-03", 5, 3)], TAGIH, T);
+    expect(ringkasUkuran(r, "mingguan")).toMatchObject({
+      nama: "Tepat hari tagih",
+      angka: "7 dari 10",
+    });
+    expect(ringkasUkuran(r, "tempoan").nama).toBe("Lunas tepat jatuh tempo");
   });
 });

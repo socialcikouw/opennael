@@ -1,4 +1,3 @@
-import { rupiah } from "@opennael/format";
 import { StyleSheet, Text, View } from "react-native";
 import { KapsulTerang } from "@/komponen/statistik/kapsul-terang";
 import { KapsulTingkat } from "@/komponen/statistik/kapsul-tingkat";
@@ -19,7 +18,8 @@ export function HeroPerforma(props: {
   /** "Rata-rata bulan ini · Harian". */
   overline: string;
   persen: number | null;
-  murni: number | null;
+  /** Angka pendamping (rupiah rata-rata murni, atau "tepat dari wajib") + keterangannya. */
+  ringkas: { angka: string; satuan: string };
   catatan: string;
   /** Kinerja vs bulan sebelumnya (poin) + rata-rata bulan itu; null = tak dibandingkan. */
   banding?: { vm: NonNullable<ReturnType<typeof bandingKinerja>>; lalu: number } | null;
@@ -44,9 +44,9 @@ export function HeroPerforma(props: {
         </Cincin>
         <View style={gaya.kolom}>
           <Text style={gaya.angka} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-            {props.murni === null ? "—" : rupiah(props.murni)}
+            {props.ringkas.angka}
           </Text>
-          <Text style={gaya.satuan}>rata-rata tagihan murni per hari tagih</Text>
+          <Text style={gaya.satuan}>{props.ringkas.satuan}</Text>
         </View>
       </View>
 

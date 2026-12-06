@@ -105,8 +105,11 @@ function Rincian({ s }: { s: SelPerforma }) {
         />
       </View>
       <Text style={gaya.rincianTeks}>
-        Tagihan murni {rupiah(s.setoranMurni ?? 0)}
-        {s.patokan !== null ? ` dari patokan ${rupiah(s.patokan)}` : " · belum ada patokan"}
+        {s.wajib !== null
+          ? `Tepat ${s.tepat ?? 0} dari ${s.wajib} nasabah`
+          : `Tagihan murni ${rupiah(s.setoranMurni ?? 0)}${
+              s.patokan !== null ? ` dari patokan ${rupiah(s.patokan)}` : " · belum ada patokan"
+            }`}
       </Text>
     </View>
   );

@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHariIni } from "@/fitur/lapangan";
 import { PilGulir } from "@/komponen/pil-gulir";
+import { KartuRincianKelompok } from "@/komponen/statistik/kartu-rincian-kelompok";
 import { KartuSorot } from "@/komponen/statistik/kartu-sorot";
 import { KartuSorotTerang } from "@/komponen/statistik/kartu-sorot-terang";
 import { KerangkaStatistik } from "@/komponen/statistik/kerangka-statistik";
@@ -16,7 +17,6 @@ import { useBulanRingkasan, useRingkasanBulan } from "./data";
 import { daftarBulanRingkasan } from "./inti/bulan-ringkasan";
 import { kartuDroping, kartuPokokLunas, sorotStorting } from "./inti/kartu-ringkasan";
 import { susunRincian } from "./inti/rincian-ringkasan";
-import { KartuRincianBulan } from "./komponen/kartu-rincian-bulan";
 
 /**
  * RINGKASAN (Mode Rekap › Menu, layar bertumpuk; rekap PER BULAN sejak 6 Des 2026 — pil Hari
@@ -82,7 +82,7 @@ export function LayarRingkasan() {
         <KartuSorotTerang vm={kartuDroping(angka.data, pembanding)} angkaKecil />
         <KartuSorotTerang vm={kartuPokokLunas(angka.data, pembanding)} angkaKecil />
         <Text style={[g.judulBagian, gaya.judulBagian]}>RINCIAN</Text>
-        <KartuRincianBulan kelompok={susunRincian(angka.data)} />
+        <KartuRincianKelompok kelompok={susunRincian(angka.data)} />
         <Text style={g.teksMini}>
           Angka dari catatan yang berlaku; transaksi yang dibatalkan tidak dihitung.
         </Text>

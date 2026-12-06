@@ -92,13 +92,16 @@ export async function performaHarian(
       tanggal: t,
       setoranMurni,
       ...hitungPerforma(setoranMurni, kemarin, matiPer.get(t) ?? 0),
+      wajib: null,
+      tepat: null,
     });
   }
   return deret;
 }
 
 /**
- * Deret mingguan & tempoan N3: patokan = angsuran yang jatuh tagih pada hari itu
+ * Deret mingguan & tempoan RUPIAH (N3 lama, kini hanya bahan `jenis=semua` API — dipertahankan
+ * untuk kompatibilitas; HP memakai `performa-orang.ts`): patokan = angsuran yang jatuh tagih pada hari itu
  * (berjalan pada akhir kemarin, tidak berakhir digulung/diputihkan hari itu).
  * Status akhir kemarin dari `riwayat_status_pinjaman`, bukan potret.
  */

@@ -7,6 +7,8 @@ const titik = (tanggal: string, persentase: number | null, hariIni = false): Tit
   setoranMurni: 1_000_000,
   patokan: persentase === null ? null : 1_100_000,
   persentase,
+  wajib: null,
+  tepat: null,
   hariIni,
 });
 
